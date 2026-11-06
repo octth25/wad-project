@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Static application review screen for SAB Recruitment 2026.">
+  <title>Application Review — SAB Recruitment 2026 | ClubFlow</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="review-page">
+  <header class="review-site-header">
+    <div class="review-container review-header-top">
+      <a class="review-brand" href="index.html" aria-label="ClubFlow campaign screen">
+        <span class="review-brand-logo" aria-hidden="true">CF</span>
+        <span class="review-brand-name">ClubFlow</span>
+      </a>
+      <div class="review-campaign-meta">
+        <p class="review-club-name">Student Activities Board — SAB</p>
+        <p class="review-campaign-badge">SAB Recruitment 2026 · Application Review</p>
+        <p class="review-campaign-dates">Applications: Oct 15–30, 2026 <span aria-hidden="true">·</span> Interviews: Nov 5, 2026</p>
+      </div>
+      <p class="review-user-pill"><span class="review-avatar" aria-hidden="true">MA</span><span>Minh Anh <span class="review-user-role">· SAB Executive</span></span></p>
+    </div>
+    <nav class="review-workflow-nav" aria-label="Recruitment workflow">
+      <div class="review-container">
+        <ol class="review-workflow-list">
+          <li><a class="review-nav-link" href="index.html"><span class="review-step">1</span><span>Create Recruitment Campaign</span></a></li>
+          <li><a class="review-nav-link review-nav-current" href="review.html" aria-current="page"><span class="review-step">2</span><span>Application Review</span></a></li>
+          <li><a class="review-nav-link" href="schedule.html"><span class="review-step">3</span><span>Interview Scheduling</span></a></li>
+        </ol>
+      </div>
+    </nav>
+  </header>
+
+  <main class="review-container review-main" id="main-content">
+    <nav class="review-breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Campaign</a><span aria-hidden="true">›</span><span aria-current="page">Application Review</span>
+    </nav>
+
+    <section class="review-page-heading" aria-labelledby="review-title">
+      <div>
+        <p class="review-eyebrow">STAGE 2 OF 3 · CV SCREENING</p>
+        <h1 id="review-title">Application Review</h1>
+        <p class="review-lede">Review each submission separately. A decision applies only to the selected position.</p>
+      </div>
+      <a class="review-primary-link" href="schedule.html">Continue to Interview Scheduling <span aria-hidden="true">→</span></a>
+    </section>
+
+    <section class="review-stats" aria-label="Application and applicant statistics">
+      <div class="review-stat-card"><p class="review-stat-label">Applications</p><p class="review-stat-value">8</p><p class="review-stat-note">Submitted for this campaign</p></div>
+      <div class="review-stat-card"><p class="review-stat-label">Unique applicants</p><p class="review-stat-value">7</p><p class="review-stat-note">One applicant applied to two positions</p></div>
+      <div class="review-stat-card review-stat-shortlisted"><p class="review-stat-label">Shortlisted</p><p class="review-stat-value">3</p><p class="review-stat-note">Passed CV screening</p></div>
+      <div class="review-stat-card review-stat-rejected"><p class="review-stat-label">Rejected</p><p class="review-stat-value">2</p><p class="review-stat-note">Screening decision recorded</p></div>
+      <div class="review-stat-card review-stat-pending"><p class="review-stat-label">Awaiting review</p><p class="review-stat-value">3</p><p class="review-stat-note">No screening decision yet</p></div>
+    </section>
+
+    <section class="review-workspace" aria-label="Application list and selected application">
+      <div class="review-list-panel">
+        <div class="review-panel-heading">
+          <div><h2>Applications</h2><p>8 records · 7 applicants</p></div>
+          <button class="review-button review-button-secondary" type="button" disabled aria-describedby="review-control-note" title="CSV export is not implemented in this static prototype">Export CSV</button>
+        </div>
+
+        <p class="review-prototype-note" id="review-control-note">Static prototype: search, filters, sorting, pagination, export, and decision controls are display-only and do not change or save records.</p>
+
+        <div class="review-toolbar" role="group" aria-label="Application list controls">
+          <div class="review-control review-search-control">
+            <label for="application-search">Search applications</label>
+            <input id="application-search" type="search" placeholder="Name, application ID, or position">
+          </div>
+          <div class="review-control">
+            <label for="status-filter">Status</label>
+            <select id="status-filter">
+              <option selected>All statuses (8)</option>
+              <option>Shortlisted (3)</option>
+              <option>Rejected (2)</option>
+              <option>Awaiting review (3)</option>
+            </select>
+          </div>
+          <div class="review-control">
+            <label for="position-filter">Position</label>
+            <select id="position-filter">
+              <option selected>All positions</option>
+              <option>Content Team Specialist</option>
+              <option>Event Operations Coordinator</option>
+              <option>Media &amp; Visual Designer</option>
+            </select>
+          </div>
+          <div class="review-control">
+            <label for="application-sort">Sort by</label>
+            <select id="application-sort">
+              <option selected>Newest submission</option>
+              <option>Oldest submission</option>
+              <option>Applicant name</option>
+              <option>Application ID</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="review-list-summary"><span>Showing 8 of 8 applications</span><span>Selected: CF26-001</span></div>
+        <ol class="review-application-list" aria-label="Application records">
+          <li class="review-application-row review-row-selected" aria-current="true">
+            <div class="review-row-main"><div><h3>Nguyễn Gia Hân</h3><p class="review-row-meta"><span>CF26-001</span><span>Content Team Specialist</span></p></div><span class="review-status review-status-shortlisted">Shortlisted</span></div>
+            <p class="review-row-submitted">Submitted Oct 22, 2026 · 10:42 AM</p>
+          </li>
+          <li class="review-application-row">
+            <div class="review-row-main"><div><h3>Nguyễn Gia Hân</h3><p class="review-row-meta"><span>CF26-002</span><span>Event Operations Coordinator</span></p></div><span class="review-status review-status-pending">Awaiting review</span></div>
+            <p class="review-row-submitted">Submitted Oct 23, 2026 · 9:18 AM</p>
+          </li>
+          <li class="review-application-row">
+            <div class="review-row-main"><div><h3>Trần Ngọc Mai</h3><p class="review-row-meta"><span>CF26-003</span><span>Media &amp; Visual Designer</span></p></div><span class="review-status review-status-shortlisted">Shortlisted</span></div>
+            <p class="review-row-submitted">Submitted Oct 24, 2026 · 2:05 PM</p>
+          </li>
+          <li class="review-application-row">
+            <div class="review-row-main"><div><h3>Võ Minh Khang</h3><p class="review-row-meta"><span>CF26-004</span><span>Event Operations Coordinator</span></p></div><span class="review-status review-status-rejected">Rejected</span></div>
+            <p class="review-row-submitted">Submitted Oct 25, 2026 · 11:31 AM</p>
+          </li>
+          <li class="review-application-row">
+            <div class="review-row-main"><div><h3>Lê Thảo Vy</h3><p class="review-row-meta"><span>CF26-005</span><span>Content Team Specialist</span></p></div><span class="review-status review-status-pending">Awaiting review</span></div>
+            <p class="review-row-submitted">Submitted Oct 26, 2026 · 4:47 PM</p>
+          </li>
+          <li class="review-application-row">
+            <div class="review-row-main"><div><h3>Phạm Nhật Nam</h3><p class="review-row-meta"><span>CF26-006</span><span>Media &amp; Visual Designer</span></p></div><span class="review-status review-status-rejected">Rejected</span></div>
+            <p class="review-row-submitted">Submitted Oct 27, 2026 · 8:56 AM</p>
+          </li>
+          <li class="review-application-row">
+            <div class="review-row-main"><div><h3>Đặng Quỳnh Anh</h3><p class="review-row-meta"><span>CF26-007</span><span>Event Operations Coordinator</span></p></div><span class="review-status review-status-pending">Awaiting review</span></div>
+            <p class="review-row-submitted">Submitted Oct 28, 2026 · 1:12 PM</p>
+          </li>
+          <li class="review-application-row">
+            <div class="review-row-main"><div><h3>Bùi Khánh Linh</h3><p class="review-row-meta"><span>CF26-008</span><span>Content Team Specialist</span></p></div><span class="review-status review-status-shortlisted">Shortlisted</span></div>
+            <p class="review-row-submitted">Submitted Oct 29, 2026 · 3:26 PM</p>
+          </li>
+        </ol>
+
+        <nav class="review-pagination" aria-label="Application list pagination">
+          <span>Page 1 of 1 · 8 applications</span>
+          <div><button class="review-page-button" type="button" disabled>Previous</button><button class="review-page-button" type="button" disabled aria-current="page">1</button><button class="review-page-button" type="button" disabled>Next</button></div>
+        </nav>
+      </div>
+
+      <article class="review-detail-panel" id="selected-application" aria-labelledby="selected-application-title">
+        <div class="review-detail-heading">
+          <div><p class="review-eyebrow">SELECTED APPLICATION</p><h2 id="selected-application-title">CF26-001</h2></div>
+          <span class="review-status review-status-shortlisted">Shortlisted</span>
+        </div>
+        <div class="review-applicant-heading"><span class="review-applicant-avatar" aria-hidden="true">GH</span><div><h3>Nguyễn Gia Hân</h3><p>Content Team Specialist · Media &amp; Communications</p></div></div>
+
+        <dl class="review-applicant-facts">
+          <div><dt>Email</dt><dd><a href="mailto:nguyen.giahan@example.edu">nguyen.giahan@example.edu</a></dd></div>
+          <div><dt>Student ID</dt><dd>2610457</dd></div>
+          <div><dt>Submitted</dt><dd>Oct 22, 2026 · 10:42 AM</dd></div>
+          <div><dt>Application</dt><dd>CF26-001 · Content Team Specialist</dd></div>
+        </dl>
+
+        <section class="review-detail-section" aria-labelledby="review-cv-title">
+          <div class="review-section-title"><h3 id="review-cv-title">CV information</h3><span class="review-file-type">PDF</span></div>
+          <div class="review-file-card"><span class="review-file-icon" aria-hidden="true">PDF</span><div><p class="review-file-name">Nguyen_Gia_Han_CV.pdf</p><p class="review-muted">1.8 MB · Uploaded Oct 22, 2026</p></div></div>
+          <p class="review-muted">CV preview and download are unavailable in this static prototype.</p>
+        </section>
+
+        <section class="review-detail-section" aria-labelledby="review-motivation-title">
+          <h3 id="review-motivation-title">Motivation statement</h3>
+          <blockquote class="review-motivation">“I enjoy turning student stories into clear, engaging content. I would like to help the SAB share campus activities in a welcoming voice, learn from an editorial team, and contribute reliable writing and planning support throughout the semester.”</blockquote>
+          <p class="review-word-count">43 words · Maximum 300 words</p>
+        </section>
+
+        <section class="review-detail-section" aria-labelledby="review-notes-title">
+          <div class="review-section-title"><h3 id="review-notes-title">Internal screening notes</h3><span class="review-private-label">Executive only</span></div>
+          <label class="review-visually-hidden" for="internal-notes">Internal screening notes for CF26-001</label>
+          <textarea id="internal-notes" rows="4" readonly>Clear writing samples and thoughtful understanding of the SAB audience. Strong fit for the Content Team. Shortlisted for CV screening.</textarea>
+          <p class="review-muted">Private to the Executive team; not shown to applicants or interviewers.</p>
+        </section>
+
+        <div class="review-decision-actions" role="group" aria-label="Screening actions">
+          <button class="review-button review-button-danger" type="button" disabled aria-describedby="review-action-note" title="Screening decisions are not saved in this static prototype">Reject</button>
+          <button class="review-button review-button-primary" type="button" disabled aria-describedby="review-action-note" title="Screening decisions are not saved in this static prototype">Shortlist Candidate</button>
+        </div>
+        <p class="review-action-note" id="review-action-note">Decision buttons are illustrative only. This page does not save or change application status.</p>
+      </article>
+    </section>
+    <footer class="review-footer"><span>ClubFlow · SAB Recruitment 2026</span><span>Static Application Review prototype</span></footer>
+  </main>
+</body>
+</html>

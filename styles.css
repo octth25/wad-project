@@ -31,6 +31,7 @@
 
   /* Status: Conflict / Danger & Warning */
   --color-conflict-bg: #fee2e2;
+  --color-conflict-row-bg: #fef2f2;
   --color-conflict-border: #b91c1c;
   --color-conflict-text: #7f1d1d;
 
@@ -400,7 +401,8 @@ textarea:focus-visible {
 }
 
 /* Shared Table Scrolling Wrapper */
-.table-wrapper {
+.table-wrapper,
+.table-scroll-wrapper {
   width: 100%;
   overflow-x: auto;
   border: 1px solid var(--color-border);
@@ -420,33 +422,18 @@ textarea:focus-visible {
 .footer-inner {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 
 .footer-campaign-info {
   font-size: var(--text-base);
-  font-weight: 600;
+  font-weight: 700;
   color: var(--color-text-primary);
 }
 
-.footer-workflow-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
-
-.footer-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap-target-min);
-  padding: var(--space-1) var(--space-2);
-  color: var(--color-primary);
-  font-weight: 600;
-  text-decoration: underline;
-}
-
-.footer-link:hover {
-  color: var(--color-primary-hover);
+.footer-workspace-note {
+  font-size: var(--text-base);
+  color: var(--color-text-secondary);
 }
 
 /* ==========================================================================
@@ -816,6 +803,268 @@ textarea:focus-visible {
   color: var(--color-text-muted);
 }
 
+/* Interview Schedule Roster Card & Toolbar */
+.schedule-page .roster-card {
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  box-shadow: var(--shadow-sm);
+}
+
+.schedule-page .roster-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.schedule-page .roster-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  background-color: var(--color-bg-subtle);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.schedule-page .toolbar-filters {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.schedule-page .toolbar-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.schedule-page .candidate-count-text {
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--color-text-secondary);
+}
+
+/* Schedule Table */
+.schedule-page .schedule-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: var(--text-base);
+}
+
+.schedule-page .schedule-table th,
+.schedule-page .schedule-table td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border-subtle);
+  vertical-align: top;
+}
+
+.schedule-page .schedule-table thead th {
+  background-color: var(--color-bg-subtle);
+  color: var(--color-text-secondary);
+  font-weight: 700;
+  border-bottom: 2px solid var(--color-border);
+  white-space: nowrap;
+}
+
+.schedule-page .schedule-table tbody tr:hover {
+  background-color: var(--color-bg-page);
+}
+
+.schedule-page .schedule-table tbody tr.row-conflict {
+  background-color: var(--color-conflict-row-bg);
+}
+
+.schedule-page .schedule-table tbody tr.row-conflict:hover {
+  background-color: var(--color-conflict-bg);
+}
+
+.schedule-page .schedule-table tbody tr.row-unassigned {
+  background-color: var(--color-bg-subtle);
+}
+
+.schedule-page .applicant-cell {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-width: 14rem;
+}
+
+.schedule-page .applicant-initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary-text);
+  font-weight: 700;
+  font-size: var(--text-base);
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+
+.schedule-page .row-conflict .applicant-initials {
+  background-color: var(--color-conflict-bg);
+  color: var(--color-conflict-text);
+}
+
+.schedule-page .row-unassigned .applicant-initials {
+  background-color: var(--color-border-subtle);
+  color: var(--color-text-secondary);
+}
+
+.schedule-page .applicant-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.schedule-page .applicant-name {
+  font-weight: 700;
+  color: var(--color-text-primary);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.schedule-page .applicant-id {
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  color: var(--color-text-muted);
+}
+
+.schedule-page .cell-primary-text {
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.schedule-page .cell-secondary-text {
+  font-size: var(--text-base);
+  color: var(--color-text-secondary);
+}
+
+.schedule-page .cell-conflict-note {
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--color-conflict-text);
+}
+
+.schedule-page .cell-unassigned-note {
+  font-size: var(--text-base);
+  color: var(--color-text-muted);
+}
+
+.schedule-page .slot-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1) var(--space-2);
+  background-color: var(--color-bg-subtle);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: var(--text-base);
+  white-space: nowrap;
+}
+
+.schedule-page .slot-pill-conflict {
+  background-color: var(--color-conflict-bg);
+  color: var(--color-conflict-text);
+  border-color: var(--color-conflict-border);
+}
+
+.schedule-page .slot-pill-unassigned {
+  background-color: var(--color-unassigned-bg);
+  color: var(--color-unassigned-text);
+  border-color: var(--color-unassigned-border);
+}
+
+/* Schedule Status Badges */
+.schedule-page .status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-base);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.schedule-page .status-badge-proposed {
+  background-color: var(--color-success-bg);
+  color: var(--color-success-text);
+  border: 1px solid var(--color-success-border);
+}
+
+.schedule-page .status-badge-conflict {
+  background-color: var(--color-conflict-bg);
+  color: var(--color-conflict-text);
+  border: 1px solid var(--color-conflict-border);
+}
+
+.schedule-page .status-badge-unassigned {
+  background-color: var(--color-unassigned-bg);
+  color: var(--color-unassigned-text);
+  border: 1px solid var(--color-unassigned-border);
+}
+
+.schedule-page .status-cell-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 12rem;
+}
+
+.schedule-page .btn-table-action {
+  padding: var(--space-2) var(--space-3);
+  white-space: nowrap;
+}
+
+/* Table Footer Summary */
+.schedule-page .schedule-table tfoot td {
+  background-color: var(--color-bg-subtle);
+  border-top: 2px solid var(--color-border);
+  border-bottom: 0;
+  padding: var(--space-3) var(--space-4);
+}
+
+.schedule-page .table-footer-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.schedule-page .footer-roster-caption {
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.schedule-page .footer-status-counts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.schedule-page .footer-count-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: 700;
+  color: var(--color-text-secondary);
+}
+
 /* ==========================================================================
    Tablet Viewport (@media (min-width: 768px))
    ========================================================================== */
@@ -904,6 +1153,28 @@ textarea:focus-visible {
   .schedule-page .parameters-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .schedule-page .roster-card {
+    padding: var(--space-5);
+  }
+
+  .schedule-page .toolbar-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .schedule-page .toolbar-actions {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .schedule-page .table-footer-summary {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
 }
 
 /* ==========================================================================
@@ -935,5 +1206,21 @@ textarea:focus-visible {
   .schedule-page .parameters-grid {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     align-items: start;
+  }
+
+  .schedule-page .roster-toolbar {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .schedule-page .toolbar-filters {
+    max-width: 42rem;
+  }
+
+  .schedule-page .toolbar-actions {
+    width: auto;
+    flex-shrink: 0;
+    gap: var(--space-4);
   }
 }

@@ -516,6 +516,7 @@ textarea:focus-visible {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  min-width: 0;
 }
 
 .schedule-page .page-title-heading-wrap {
@@ -547,13 +548,6 @@ textarea:focus-visible {
 .schedule-page .page-subtitle {
   color: var(--color-text-secondary);
   font-size: var(--text-base);
-}
-
-.schedule-page .page-actions-group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  width: 100%;
 }
 
 .schedule-page .page-actions {
@@ -1193,9 +1187,11 @@ textarea:focus-visible {
     justify-content: space-between;
   }
 
-  .schedule-page .page-actions-group {
-    width: auto;
-    align-items: flex-end;
+  .schedule-page .page-title-group {
+    flex: 1 1 0%;
+  }
+
+  .schedule-page .page-actions {
     flex-shrink: 0;
   }
 

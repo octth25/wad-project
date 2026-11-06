@@ -39,6 +39,6 @@ See [checks/review-verification.md](checks/review-verification.md) for the valid
 - The campaign opening date differs between teammate branches: the campaign screen on `origin/Phúc` says September 15, while the scheduling screen on `origin/Trọng` and the agreed Review configuration use October 15, 2026. Review retains the agreed October 15 date.
 - The scheduling screen says 8 applications are shortlisted; Review contains 3. Review's shortlist is `CF26-001` Nguyễn Gia Hân — Content Team Specialist, `CF26-003` Trần Ngọc Mai — Media & Visual Designer, and `CF26-008` Bùi Khánh Linh — Content Team Specialist. Scheduling examples must be reconciled to these records during integration.
 - Teammate branches contain different root `styles.css` versions. The current local stylesheet contains the Review-scoped rules; the shared stylesheet needs a deliberate merge of every page's scoped section.
-- `origin/pa2` has not been created, so the intended integration base is not yet available.
+- `pa2` was created for integration from the latest `origin/main` commit `da03036d86c78f4bf3c9e99a35a569c26b06f370`. The Review PR targets this branch; it is not a claim that the full prototype is integrated.
 
 These dependencies remain open. This document does not claim completion of the full three-screen flow.

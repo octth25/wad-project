@@ -1,0 +1,12 @@
+{
+  "name": "clubflow",
+  "private": true,
+  "workspaces": ["apps/web", "apps/api"],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c blue,green \"npm:dev --workspace @clubflow/api\" \"npm:dev --workspace @clubflow/web\"",
+    "build": "npm run build --workspace @clubflow/api && npm run build --workspace @clubflow/web",
+    "db:generate": "npm run db:generate --workspace @clubflow/api",
+    "db:migrate": "npm run db:migrate --workspace @clubflow/api"
+  },
+  "devDependencies": {"concurrently": "^9.1.2"}
+}

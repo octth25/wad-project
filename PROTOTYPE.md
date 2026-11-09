@@ -10,8 +10,8 @@
 
 | Member | Full Name | Student ID / Git Author | Assigned PA#2 Scope |
 | --- | --- | --- | --- |
-| **Member 1** | Lê Đức Phúc | `ldphuc2432@clc.fitus.edu.vn` (`Phúc Lê Đức`) | `index.html` (Screen 1 — Create Recruitment Campaign), shared design foundations in `styles.css`, `screenshots/index-*.png`, `checks/validator-index.*` |
-| **Member 2** | Hoàng Quang Trung | `trungbg25102006@gmail.com` (`Hoàng Quang Trung` / `octth25`) | `review.html` (Screen 2 — Application Review), `.review-page` styles in `styles.css`, `PROTOTYPE.md`, `screenshots/review-*.png`, `checks/validator-review.*`, `checks/review-verification.md` |
+| **Member 1** | Lê Đức Phúc | `24127107` (`ldphuc2432@clc.fitus.edu.vn`) | `index.html` (Screen 1 — Create Recruitment Campaign), shared design foundations in `styles.css`, `screenshots/index-*.png`, `checks/validator-index.*` |
+| **Member 2** | Hoàng Quang Trung | `24127576` (`trungbg25102006@gmail.com`) | `review.html` (Screen 2 — Application Review), `.review-page` styles in `styles.css`, `PROTOTYPE.md`, `screenshots/review-*.png`, `checks/validator-review.*`, `checks/review-verification.md` |
 | **Member 3** | Nguyễn Hải Trọng | `24127311` (`24127311@student.hcmus.edu.vn`) | `schedule.html` (Screen 3 — Interview Scheduling), `.schedule-page` styles in `styles.css`, `brief.md`, `AI-LOG.md`, `screenshots/schedule-*.png`, `checks/validator-schedule.*`, `checks/responsive-verification.md` |
 
 ---
@@ -49,7 +49,7 @@ We redesigned specific parts of the reference screens to satisfy every item in `
    - Removed `"verified student credentials"`, `"Verified Student"`, `"100% verified"`, and `"Verified Attachments"`, as well as `"© 2025 ClubFlow"`, `"Privacy Policy"`, `"Terms of Service"`, and `"Support Center"` from all three screens, replacing them with internal SAB campaign workspace footers.
 4. **Expanded `<input>` and `<select>` grid columns to prevent clipped form text across `360px`, `768px`, and `1280px`**:
    - In `index.html` (`.campaign-page`), `.position-fields` at `>= 48rem` (`768px` and `1280px`) gives `Role Title` a full-row span (`grid-column: 1 / -1`) above a 2-column row for `Department / Team` and `Vacancies Quota` so long titles (`"Event Operations Coordinator"`) never clip.
-   - In `schedule.html` (`.schedule-page`), `.parameters-grid` spans `#slot-duration`, `#active-rooms`, and `#assigned-panelists` across the full row (`grid-column: 1 / -1`) at `768px` and spans `#assigned-panelists` across 2 columns (`grid-column: span 2`) at `1280px`, while `.toolbar-filters` stacks in 1 full-width column at `768px` so long `<select>` options (`"3 Panelists: Nguyễn Thảo Vy, Phạm Minh Đức, Võ Hoàng Nam"`) and search placeholders remain completely visible without clicking.
+   - In `schedule.html` (`.schedule-page`), `#active-rooms` (`"All 3 Rooms (A, B, C)"`) and `#assigned-panelists` (`"All 3 Department Panelists"`) use concise `<option>` labels with the full room and panelist names displayed in wrapping `.form-helper` text below each control, while `.parameters-grid` stacks in 1 column at `360px`, uses 2 columns with `.form-field:last-child` spanning `1 / -1` at `768px`, and uses 3 columns with `.form-field:last-child` spanning 2 columns at `1280px` so zero `<select>` or `<input>` text is clipped at any width.
 
 ---
 

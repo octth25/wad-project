@@ -210,7 +210,7 @@ Audit `schedule.html` and `styles.css` against AGENTS.md and fix any issues for 
 
 ## Cross-Screen Responsive Refinement & Verification (`styles.css`, `schedule.html`, `checks/`, `screenshots/`, `PROTOTYPE.md`, `AI-LOG.md`)
 
-### Prompt 4 — Branch `pa2` (Final Responsive `<select>`/`<input>` Width Fix, `deviceScaleFactor: 1` Screenshots & Verification Evidence)
+### Prompt 4 — Commit `5020fb1` (Responsive `<select>`/`<input>` Width Fix, `deviceScaleFactor: 1` Screenshots & Verification Evidence)
 
 ```text
 We need to fix the specific rubric deductions identified in our PA#2 evaluation to raise our score across Responsive Design, `brief.md`, and `AI-LOG.md`. Please execute the following 4 tasks in order on our current branch (`pa2`):
@@ -239,4 +239,45 @@ After fixing `styles.css`, run an automated headless browser check (`javaScriptE
 ### Task 4: Update `AI-LOG.md` & `PROTOTYPE.md` on the latest commit
 - Append a new entry to `AI-LOG.md` (using the exact 6-field format: `Tool`, `Asked for`, `Kept`, `Changed`, `Rejected`, `By hand`) documenting this exact fix: fixing the clipped `<select>` controls on `schedule.html` and `.position-fields` inputs on `index.html`, re-capturing all 9 screenshots at `deviceScaleFactor: 1`, and recording reproducible check outputs in `checks/responsive-verification.md`.
 - Update `PROTOTYPE.md` so every file path, screen description, and commit hash referenced in `AI-LOG.md` and `PROTOTYPE.md` exists in the repository and matches `git log`.
+```
+
+
+### Prompt 5 — Branch `pa2` (Shorten `<select>` Option Labels in `schedule.html`, Recapture `schedule-*.png` & Re-validate W3C)
+
+```text
+Please fix the clipped `<select>` text issue in `schedule.html` and `styles.css`, and regenerate the updated screenshots and verification evidence so our ZIP package has zero clipped content at `360px`, `768px`, and `1280px`:
+
+### 1. Shorten `<select>` option labels in `schedule.html` and move full details to `.form-helper`
+In `schedule.html` inside `.parameters-grid`:
+- Native `<select>` controls cannot wrap text on narrow viewports (`360px`), so long `<option>` strings like `"3 Panelists: Nguyễn Thảo Vy, Phạm Minh Đức, Võ Hoàng Nam"` get clipped.
+- Update `#active-rooms` (`schedule.html` around line 213) to use concise, non-clipping option labels while keeping the full room names in the `.form-helper` below it:
+  ```html
+  <select id="active-rooms" name="active_rooms" class="form-control">
+    <option value="rooms-a-b-c" selected>All 3 Rooms (A, B, C)</option>
+    <option value="rooms-a-b">2 Rooms (A, B)</option>
+    <option value="room-a">1 Room (Room A)</option>
+  </select>
+  <span class="form-helper">Active: Room A (Media Lab), Room B (Conf Rm), Room C (Studio)</span>
+  ```
+- Update `#assigned-panelists` (`schedule.html` around line 224) to use concise summary labels in `<option>` and display the full list of 3 panelist names in `.form-helper` below it (which wraps cleanly at `360px`):
+  ```html
+  <select id="assigned-panelists" name="assigned_panelists" class="form-control">
+    <option value="panelists-all" selected>All 3 Department Panelists</option>
+    <option value="panelists-content-ops">2 Panelists (Content &amp; Ops)</option>
+    <option value="panelists-design-ops">2 Panelists (Design &amp; Ops)</option>
+  </select>
+  <span class="form-helper">Panelists: Nguyễn Thảo Vy, Phạm Minh Đức, Võ Hoàng Nam</span>
+  ```
+
+### 2. Give `.parameters-grid` generous column widths in `styles.css`
+- In `styles.css` under `.schedule-page`, ensure `.parameters-grid` stacks in 1 column (`grid-template-columns: minmax(0, 1fr)`) below `768px`, uses 2 columns at `768px` with the 5th field (`.schedule-page .parameters-grid .form-field:last-child`) spanning the full row (`grid-column: 1 / -1`), and uses a spacious 3-column layout at `1280px` where no `<select>` or `<input>` text is ever clipped.
+
+### 3. Recapture screenshots & re-validate `schedule.html`
+1. With JavaScript disabled and `deviceScaleFactor: 1`, recapture full-page screenshots of `schedule.html` at `360px`, `768px`, and `1280px` and overwrite:
+   - `screenshots/schedule-360.png`
+   - `screenshots/schedule-768.png`
+   - `screenshots/schedule-1280.png`
+   Verify visually that `"All 3 Department Panelists"` and `"All 3 Rooms (A, B, C)"` are 100% visible inside their `<select>` boxes without any truncation at all three widths, and that the `.form-helper` text below them shows all three panelist names clearly.
+2. Re-run the W3C Nu HTML Checker on the updated `schedule.html` (`0 errors`) and update `checks/validator-schedule.png` (and any verification markdown in `checks/`).
+3. Update `AI-LOG.md` and `brief.md` to record this exact fix and commit hash so the repository state, screenshots, and documentation match 100%.
 ```

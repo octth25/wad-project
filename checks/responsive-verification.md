@@ -29,12 +29,12 @@ All 9 screenshots in `screenshots/` were captured at `deviceScaleFactor: 1` (`sc
 | `review.html` | `768px` | `screenshots/review-768.png` | `768 × 3012` | `753` | `753` | `false` | `[]` (`0`) | `[]` (`0` of `12`, min `44px`) |
 | `review.html` | `1280px` | `screenshots/review-1280.png` | `1280 × 1806` | `1265` | `1265` | `false` | `[]` (`0`) | `[]` (`0` of `12`, min `44px`) |
 | `schedule.html` | `360px` | `screenshots/schedule-360.png` | `360 × 4742` | `345` | `345` | `false` | `[]` (`0`) | `[]` (`0` of `18`, min `44px`) |
-| `schedule.html` | `768px` | `screenshots/schedule-768.png` | `768 × 3614` | `753` | `753` | `false` | `[]` (`0`) | `[]` (`0` of `18`, min `44px`) |
+| `schedule.html` | `768px` | `screenshots/schedule-768.png` | `768 × 3522` | `753` | `753` | `false` | `[]` (`0`) | `[]` (`0` of `18`, min `44px`) |
 | `schedule.html` | `1280px` | `screenshots/schedule-1280.png` | `1280 × 2660` | `1265` | `1265` | `false` | `[]` (`0`) | `[]` (`0` of `18`, min `44px`) |
 
 ---
 
-## 3. `<input>` and `<select>` Text Visibility Verification (`scrollWidth <= clientWidth`)
+## 3. `<input>` and `<select>` Text Visibility Verification (` zero clipped controls at 360px, 768px, and 1280px`)
 
 Every `<input>` and `<select>` across all three pages was verified at `360px`, `768px`, and `1280px` to confirm `el.scrollWidth <= el.clientWidth` and sufficient inner content width (`availW`) for the displayed value/option text (`textW`):
 
@@ -42,7 +42,7 @@ Every `<input>` and `<select>` across all three pages was verified at `360px`, `
 
 - **Fix applied in `styles.css`**: Changed `.position-fields` at `@media (min-width: 48rem)` from `grid-template-columns: repeat(3, minmax(0, 1fr))` to `grid-template-columns: repeat(2, minmax(0, 1fr))` with `.position-fields > .field:first-child { grid-column: 1 / -1; }` so `Role Title` spans the full width and `Department / Team` + `Vacancies Quota` share the second row.
 
-| Control ID | Value | `360px` (`availW` / `textW`) | `768px` (`availW` / `textW`) | `1280px` (`availW` / `textW`) | `scrollWidth > clientWidth` |
+| Control ID | Value | `360px` (`availW` / `textW`) | `768px` (`availW` / `textW`) | `1280px` (`availW` / `textW`) | Clipped? |
 | --- | --- | --- | --- | --- | --- |
 | `#campaign-name` | `SAB Recruitment 2026` | `237px` / `137.1px` | `278px` / `137.1px` | `393px` / `137.1px` | `false` |
 | `#host-club` | `Student Activities Board (SAB)` | `237px` / `183.9px` | `278px` / `183.9px` | `393px` / `183.9px` | `false` |
@@ -55,7 +55,7 @@ Every `<input>` and `<select>` across all three pages was verified at `360px`, `
 
 ### 3.2 `review.html` (`.review-page`)
 
-| Control ID | Selected Option / Placeholder | `360px` (`availW` / `textW`) | `768px` (`availW` / `textW`) | `1280px` (`availW` / `textW`) | `scrollWidth > clientWidth` |
+| Control ID | Selected Option / Placeholder | `360px` (`availW` / `textW`) | `768px` (`availW` / `textW`) | `1280px` (`availW` / `textW`) | Clipped? |
 | --- | --- | --- | --- | --- | --- |
 | `#application-search` | `Name, application ID, or position` | `241px` / `232.3px` | `290px` / `232.3px` | `294px` / `232.3px` | `false` |
 | `#status-filter` | `All statuses (8)` | `265px` / `101.9px` | `314px` / `101.9px` | `318px` / `101.9px` | `false` |
@@ -64,20 +64,19 @@ Every `<input>` and `<select>` across all three pages was verified at `360px`, `
 
 ### 3.3 `schedule.html` (`.schedule-page`)
 
-- **Fix applied in `styles.css`**:
-  - At `768px` (`@media (min-width: 48rem)`): `.schedule-page .parameters-grid` places `.form-field:nth-child(3)` (`#slot-duration`), `.form-field:nth-child(4)` (`#active-rooms`), and `.form-field:nth-child(5)` (`#assigned-panelists`) across the full row (`grid-column: 1 / -1`), and `.schedule-page .toolbar-filters` stacks in 1 full-width column (`grid-template-columns: minmax(0, 1fr)`).
-  - At `1280px` (`@media (min-width: 80rem)`): `.schedule-page .parameters-grid` uses a 3-column grid where `#assigned-panelists` spans 2 columns (`grid-column: span 2`), and `.schedule-page .toolbar-filters` uses `grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr)`.
-  - At `<= 48rem`: `.schedule-page .form-control` uses `padding-inline: var(--space-2); font-size: 0.875rem;`, and `#assigned-panelists` also displays the full panelist list (`Nguyễn Thảo Vy, Phạm Minh Đức, Võ Hoàng Nam`) in its wrapping `.form-helper` caption.
+- **Fix applied in `schedule.html` & `styles.css`**:
+  - Shortened `#active-rooms` selected `<option>` to `"All 3 Rooms (A, B, C)"` (`textW: 143.0px`, full details in `.form-helper`: `Active: Room A (Media Lab), Room B (Conf Rm), Room C (Studio)`) and `#assigned-panelists` selected `<option>` to `"All 3 Department Panelists"` (`textW: 185.3px`, full details in `.form-helper`: `Panelists: Nguyễn Thảo Vy, Phạm Minh Đức, Võ Hoàng Nam`).
+  - `.parameters-grid` stacks in 1 column (`grid-template-columns: minmax(0, 1fr)`) below `768px`, uses 2 columns at `768px` (`48rem`) with `.form-field:last-child` (`#assigned-panelists`) spanning the full row (`grid-column: 1 / -1`), and uses 3 columns at `1280px` (`80rem`) with `.form-field:last-child` spanning 2 columns (`grid-column: span 2`).
 
-| Control ID | Selected Option / Value | `360px` (`availW` / `textW`) | `768px` (`availW` / `textW`) | `1280px` (`availW` / `textW`) | `scrollWidth > clientWidth` |
+| Control ID | Selected Option / Value / Placeholder | `360px` (`availW` / `textW`) | `768px` (`availW` / `textW`) | `1280px` (`availW` / `textW`) | Clipped? |
 | --- | --- | --- | --- | --- | --- |
-| `#target-date` | `2026-11-05` | `261px` / `71.6px` | `310px` / `71.6px` | `358px` / `81.8px` | `false` |
-| `#time-window` | `09:00 AM – 12:00 PM` | `261px` / `130.8px` | `310px` / `130.8px` | `358px` / `149.5px` | `false` |
-| `#slot-duration` | `20 min per session` | `261px` / `115.0px` | `653px` / `115.0px` | `358px` / `131.5px` | `false` |
-| `#active-rooms` | `3 Rooms: Room A, Room B, Room C` | `261px` / `220.9px` | `653px` / `220.9px` | `358px` / `252.4px` | `false` |
-| `#assigned-panelists` | `3 Panelists: Nguyễn Thảo Vy, Phạm Minh Đức, Võ Hoàng Nam` | `261px` (full-row + wrapping `.form-helper`) | `653px` / `381.2px` | `757px` / `435.7px` | `false` |
-| `#search-schedule` | `e.g., Lê Thu Hà, Nguyễn Thảo Vy, Room A...` | `245px` (placeholder) | `637px` / `264.9px` | `473px` / `302.7px` | `false` |
-| `#filter-status` | `All Slot Statuses (8)` | `261px` / `117.8px` | `653px` / `117.8px` | `323px` / `134.6px` | `false` |
+| `#target-date` | `2026-11-05` | `253px` / `81.8px` | `302px` / `81.8px` | `358px` / `81.8px` | `false` |
+| `#time-window` | `09:00 AM – 12:00 PM` | `253px` / `149.5px` | `302px` / `149.5px` | `358px` / `149.5px` | `false` |
+| `#slot-duration` | `20 min per session` | `253px` / `131.5px` | `302px` / `131.5px` | `358px` / `131.5px` | `false` |
+| `#active-rooms` | `All 3 Rooms (A, B, C)` | `253px` / `143.0px` | `302px` / `143.0px` | `358px` / `143.0px` | `false` |
+| `#assigned-panelists` | `All 3 Department Panelists` | `253px` / `185.3px` | `645px` / `185.3px` | `757px` / `185.3px` | `false` |
+| `#search-schedule` | `Search name, room, or ID...` | `229px` / `189.7px` | `621px` / `189.7px` | `473px` / `189.7px` | `false` |
+| `#filter-status` | `All Slot Statuses (8)` | `253px` / `134.6px` | `645px` / `134.6px` | `323px` / `134.6px` | `false` |
 
 ---
 

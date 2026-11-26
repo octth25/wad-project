@@ -47,7 +47,7 @@ Content-Type: application/json
 
 ## PUT /api/schedule/assignments/A02
 
-Edit or assign using known interviewerId and roomId and a startsAt aligned to the configured slot grid. Send `{assignment:null}` to clear a slot. End time is derived. Invalid qualification, availability or invalid fields return 400. Valid but overlapping time is stored as Conflict within the draft. Missing shortlisted ID returns 404 NOT_SHORTLISTED. No draft returns 409 NO_DRAFT; confirmed returns 409 SCHEDULE_LOCKED.
+Edit or assign using known interviewerId and roomId and a valid HH:mm startsAt within the draft window. Send `{assignment:null}` to clear a slot. End time is derived from the common duration. Invalid qualification, availability or invalid fields return 400. Valid but overlapping time is stored as Conflict within the draft, with a reason naming shared resources. Missing shortlisted ID returns 404 NOT_SHORTLISTED. No draft returns 409 NO_DRAFT; confirmed returns 409 SCHEDULE_LOCKED.
 
 Request
 
@@ -65,12 +65,35 @@ Response
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"schedule":{"date":"2026-11-05","startsAt":"09:00","endsAt":"11:00","duration":20,"status":"Draft","saved":false,"counts":{"proposed":0,"conflict":2,"unassigned":0,"total":2},"rows":[{"applicationId":"A01","interviewerId":"U-CONTENT","roomId":"R201","startsAt":"09:00","endsAt":"09:20","status":"Conflict","conflictWith":["A02"],"applicantName":"Nguyen Minh Student A","positionId":"content","positionTitle":"Content","interviewerName":"Trần Bảo Ngọc","roomName":"Room 201","reason":"Overlapping applicant, interviewer or room assignment."},{"applicationId":"A02","interviewerId":"U-COMMS","roomId":"R202","startsAt":"09:00","endsAt":"09:20","status":"Conflict","conflictWith":["A01"],"applicantName":"Nguyen Minh Student A","positionId":"communications","positionTitle":"Communications","interviewerName":"Phạm Đức Tùng","roomName":"Room 202","reason":"Overlapping applicant, interviewer or room assignment."}]}}
+{"schedule":{"date":"2026-11-05","startsAt":"09:00","endsAt":"11:00","duration":20,"status":"Draft","saved":false,"counts":{"proposed":0,"conflict":2,"unassigned":0,"total":2},"rows":[{"applicationId":"A01","interviewerId":"U-CONTENT","roomId":"R201","startsAt":"09:00","endsAt":"09:20","status":"Conflict","conflictWith":["A02"],"applicantName":"Nguyen Minh Student A","positionId":"content","positionTitle":"Content","interviewerName":"Trần Bảo Ngọc","roomName":"Room 201","reason":"Overlapping applicant."},{"applicationId":"A02","interviewerId":"U-COMMS","roomId":"R202","startsAt":"09:00","endsAt":"09:20","status":"Conflict","conflictWith":["A01"],"applicantName":"Nguyen Minh Student A","positionId":"communications","positionTitle":"Communications","interviewerName":"Phạm Đức Tùng","roomName":"Room 202","reason":"Overlapping applicant."}]}}
 ```
 
 ## PUT /api/schedule/assignments/A02
 
-Resolve the overlap while retaining the same application ID.
+Clear an assignment. The table retains the application, marks it Unassigned and identifies why.
+
+Request
+
+```http
+PUT /api/schedule/assignments/A02
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"assignment":null}
+```
+
+Response
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"schedule":{"date":"2026-11-05","startsAt":"09:00","endsAt":"11:00","duration":20,"status":"Draft","saved":false,"counts":{"proposed":1,"conflict":0,"unassigned":1,"total":2},"rows":[{"applicationId":"A01","interviewerId":"U-CONTENT","roomId":"R201","startsAt":"09:00","endsAt":"09:20","status":"Proposed","applicantName":"Nguyen Minh Student A","positionId":"content","positionTitle":"Content","interviewerName":"Trần Bảo Ngọc","roomName":"Room 201","reason":null,"conflictWith":[]},{"applicationId":"A02","interviewerId":null,"roomId":null,"startsAt":null,"endsAt":null,"status":"Unassigned","applicantName":"Nguyen Minh Student A","positionId":"communications","positionTitle":"Communications","interviewerName":null,"roomName":null,"reason":"No slot has been selected.","conflictWith":[]}]}}
+```
+
+## PUT /api/schedule/assignments/A02
+
+Assign a valid slot while retaining the same application ID.
 
 Request
 
@@ -193,3 +216,6 @@ Content-Type: text/csv; charset=utf-8
 
 - 2026-11-26 — Initial PA#3 contract for team review.
 - 2026-11-26 — Aligned executable examples with the supplied course checker, including full response fields and canonical endpoint paths.
+- 2026-11-26 — Allowed minute-precision manual edits within the draft window so partial overlaps can be detected and reported. The generator still uses the regular duration grid.
+
+- 2026-11-26 — Added a runnable Unassigned response before the successful reassignment.

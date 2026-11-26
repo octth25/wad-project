@@ -43,6 +43,49 @@ Content-Type: application/json
 
 ## PUT /api/campaign/draft
 
+Save a working copy with dates that are ordered but still conflict with the interview configuration.
+
+Request
+
+```http
+PUT /api/campaign/draft
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"title":"SAB Recruitment 2026","description":"Join SAB to plan activities and tell student stories.","instructions":"Upload a PDF CV and write a motivation statement.","opensOn":"2026-10-15","closesOn":"2026-11-05","departments":[{"id":"media","name":"Media & Communications","positions":[{"id":"content","title":"Content","quota":3,"description":"Write student stories.","requirements":"Clear writing."},{"id":"communications","title":"Communications","quota":2,"description":"Coordinate outreach.","requirements":"Team communication."}]},{"id":"operations","name":"Event Operations","positions":[{"id":"events","title":"Chuyên viên Điều phối Truyền thông và Hoạt động Sinh viên","quota":5,"description":"Plan campus events.","requirements":"Organization skills."}]}]}
+```
+
+Response
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"draft":{"id":"sab-2026","club":{"id":"sab","name":"Student Activities Board — SAB"},"title":"SAB Recruitment 2026","description":"Join SAB to plan activities and tell student stories.","instructions":"Upload a PDF CV and write a motivation statement.","opensOn":"2026-10-15","closesOn":"2026-11-05","departments":[{"id":"media","name":"Media & Communications","positions":[{"id":"content","title":"Content","quota":3,"description":"Write student stories.","requirements":"Clear writing."},{"id":"communications","title":"Communications","quota":2,"description":"Coordinate outreach.","requirements":"Team communication."}]},{"id":"operations","name":"Event Operations","positions":[{"id":"events","title":"Chuyên viên Điều phối Truyền thông và Hoạt động Sinh viên","quota":5,"description":"Plan campus events.","requirements":"Organization skills."}]}],"status":"Draft"}}
+```
+
+## POST /api/campaign/publish
+
+Refuse to publish if the closing date reaches the configured interview date. The published campaign and the working copy are unchanged.
+
+Request
+
+```http
+POST /api/campaign/publish
+Authorization: Bearer {{token:exec}}
+```
+
+Response
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error":{"code":"VALIDATION_ERROR","message":"Check the submitted fields.","fields":{"closesOn":"Close applications before the interview date."}}}
+```
+
+## PUT /api/campaign/draft
+
 Save the working copy for preview. Body requires title (1–120 chars), description and instructions (1–2000 chars each), valid opening and closing dates with opening no later than closing, and nonempty departments and positions (max 30 per array). Department name and position title are 1–120 chars. Position description and requirements are 1–2000 chars. Quota is an integer from 1 to 500. Department and position IDs are unique within their respective collections and match `[a-z0-9-]{1,40}`. The host is the fixed SAB club. Invalid fields return 400. Confirmation returns 409 SCHEDULE_LOCKED.
 
 Request
@@ -88,3 +131,5 @@ Content-Type: application/json
 
 - 2026-11-26 — Initial PA#3 contract for team review.
 - 2026-11-26 — Aligned executable examples with the supplied course checker, including full response fields and canonical endpoint paths.
+
+- 2026-11-26 — Added an executable failed-publish case for date validation.

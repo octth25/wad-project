@@ -24,7 +24,7 @@ Content-Type: application/json
 
 ## PUT /api/interview-setup
 
-Replace the configuration and return `{setup,catalog}`. Requires date later than the published application closing date, valid `startsAt` and `endsAt` with space for a full slot, duration 15, 20 or 30, `interviewers` (known interviewer IDs with unique `positionIds` and `availabilityIds`), and `roomIds` (distinct existing rooms). Empty assignment and room arrays can lead to unassigned rows. Invalid fields return 400. Confirmation returns 409 SCHEDULE_LOCKED.
+Replace the configuration and return `{setup,catalog}`. Requires date later than the published application closing date and on or after the current demo date, valid `startsAt` and `endsAt` with space for a full slot, duration 15, 20 or 30, `interviewers` (known interviewer IDs with unique `positionIds` and `availabilityIds`), and `roomIds` (distinct existing rooms). Empty assignment and room arrays can lead to unassigned rows. Invalid fields return 400. Confirmation returns 409 SCHEDULE_LOCKED.
 
 Request
 
@@ -49,3 +49,4 @@ Content-Type: application/json
 
 - 2026-11-26 — Initial PA#3 contract for team review.
 - 2026-11-26 — Aligned executable examples with the supplied course checker, including full response fields and canonical endpoint paths.
+- 2026-11-26 — Clarified the interview date guard against the demo clock.

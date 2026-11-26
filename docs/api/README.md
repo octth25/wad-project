@@ -8,14 +8,14 @@ Protected calls use `Authorization: Bearer <token>`. Roles are `Executive`, `App
 |---|---|
 | 200 | Successful query or change, including returning an existing application |
 | 201 | New application or interview assessment |
-| 400 | Invalid payload, field, query or reference in the request body |
+| 400 | Invalid payload, field, query, URL encoding or reference in the request body |
 | 401 | Missing or invalid token on a protected request, or invalid credentials |
 | 403 | Valid token with an unauthorized role or record ownership |
 | 404 | Unknown route/entity, unpublished public campaign or unconfirmed interview |
 | 409 | Current lifecycle or state blocks the change |
 | 500 | Mock error mode or internal failure |
 
-Errors use `{"error":{"code":"VALIDATION_ERROR","message":"Check the submitted fields.","fields":{"departments.0.positions.1.quota":"Use a positive integer."}}}`. Codes are stable strings. Field names use dotted paths and zero-based array indexes, with `body` for malformed JSON. The `fields` object is empty for non-field errors. Confirmation errors can include `applicationIds` (array of strings) inside `error`. Each resource lists additional lifecycle errors. JSON requests are limited to 8 MiB and decoded PDFs to 5 MiB.
+Errors use `{"error":{"code":"VALIDATION_ERROR","message":"Check the submitted fields.","fields":{"departments.0.positions.1.quota":"Use a positive integer."}}}`. Codes are stable strings. Field names use dotted paths and zero-based array indexes, with `body` for malformed JSON. The `fields` object is empty for non-field errors. Shared codes include `INVALID_PATH` (400), `UNAUTHENTICATED` (401), `FORBIDDEN` (403), `ROUTE_NOT_FOUND` (404), and `MOCK_ERROR` or `INTERNAL_ERROR` (500). Confirmation errors can include `applicationIds` (array of strings) inside `error`. Each resource lists additional lifecycle errors. JSON requests are limited to 8 MiB and decoded PDFs to 5 MiB.
 
 ## Endpoint index
 
@@ -56,11 +56,12 @@ Paths below include the `/api` base.
 
 ## Running the examples
 
-Use a fresh normal server. Read this README first, then run the request and response pairs in filename and top-to-bottom order. Substitute `{{token:exec}}`, `{{token:studentA}}`, `{{token:int-content}}` and `{{token:int-comms}}` with the tokens from the corresponding sign-ins. HTTP response examples show status, relevant headers and full JSON fields. For binary and CSV examples, check the media type. The repository integration suite replays these exchanges in order, checks JSON values, and tests guards and modes separately.
+Use a fresh normal server. Read this README first, then run the request and response pairs in filename and top-to-bottom order. Substitute `{{token:exec}}`, `{{token:studentA}}`, `{{token:int-content}}` and `{{token:int-comms}}` with the tokens from the corresponding sign-ins. HTTP response examples show status, relevant headers and full JSON fields. For PDF and CSV examples the checker compares status and notes the presence of a body. Verify the media type and content separately. The repository integration suite replays these exchanges in order, checks JSON values, and tests guards and modes separately.
 
-Normal responses use about 150 ms latency. Slow mode uses about 2 seconds. Error mode returns a common 500 error for every request except sign-in. Empty mode returns empty arrays recursively in successful responses while preserving objects and stored state. Collection totals are zero when their collections are empty. CSV exports in empty mode return the header only. Restart the process to change modes or reset state. Demo tokens survive a restart with the same account seed.
+Normal responses use about 150 ms latency. Slow mode uses about 2 seconds. Error mode returns a common 500 error for every request except sign-in. Empty mode returns empty arrays recursively in JSON responses while preserving objects and stored state. Collection totals are zero when their collections are empty. CSV exports in empty mode return the header only. Restart the process to change modes or reset state. Demo tokens survive a restart with the same account seed.
 
 ## Changes
 
 - 2026-11-26 — Initial endpoint index, shared types and response conventions for PA#3.
 - 2026-11-26 — Aligned executable examples with the supplied course checker, including full response fields and canonical endpoint paths.
+- 2026-11-26 — Documented non-JSON checker notes and the shared URL encoding error.

@@ -1,7 +1,11 @@
 import { Link } from "react-router-dom";
+import { ApplicantPositions } from "../features/applicant/ApplicationsPages.jsx";
+import { applicantRoutes } from "../features/applicant/routes.jsx";
 import { useAuth } from "../features/auth/AuthContext.jsx";
 import LoginPage from "../features/auth/LoginPage.jsx";
 import { roleHome } from "../features/auth/paths.js";
+import { resultRoutes } from "../features/results/routes.jsx";
+import { createReviewRoutes } from "../features/review/ReviewPage.jsx";
 
 const homeTitle = {
   Executive: "Điều hành tuyển dụng",
@@ -10,11 +14,25 @@ const homeTitle = {
 };
 
 function RoleHome() {
-  const { user } = useAuth();
+  const { user, token } = useAuth();
   return (
     <section className="panel">
       <h1>{homeTitle[user.role]}</h1>
       <p>Xin chào, {user.name}.</p>
+      {user.role === "Executive" && (
+        <ul>
+          <li><Link className="button" to="/executive/applications">Duyệt hồ sơ ứng tuyển</Link></li>
+          <li><Link className="button" to="/executive/results">Kết quả tuyển dụng</Link></li>
+        </ul>
+      )}
+      {user.role === "Applicant" && (
+        <>
+          <Link className="button" to="/applications">Hồ sơ của tôi</Link>
+          {" "}
+          <Link className="button" to="/notifications">Thông báo kết quả</Link>
+          <ApplicantPositions key={JSON.stringify([user.id, token])} />
+        </>
+      )}
     </section>
   );
 }
@@ -44,5 +62,8 @@ export const routes = [
   { path: "/", Component: Home },
   { path: "/login", Component: LoginPage },
   ...Object.entries(roleHome).map(([role, path]) => ({ path, Component: RoleHome, roles: [role] })),
+  ...applicantRoutes,
+  ...createReviewRoutes(),
+  ...resultRoutes,
   { path: "*", Component: NotFound },
 ];

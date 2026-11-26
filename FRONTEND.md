@@ -43,8 +43,8 @@ The foundation registers `/` as a landing page, `/login` as the sign-in page, an
 | `/executive/applications`, `/executive/applications/:id` | Executive | C7 | `GET /screening`, `GET /screening/export`, `GET /applications/:id`, `GET /applications/:id/cv`, `PATCH /screening/:id`. |
 | `/executive/schedule` | Executive | C8–C9 | `GET /schedule`, `POST /schedule/generate`, `PUT /schedule/assignments/:id`, `POST /schedule/save`, `GET /schedule/export`, `POST /schedule/confirm`. Generate after shortlisting. |
 | `/interviewer/interviews`, `/interviewer/interviews/:id` | Interviewer | C10 | `GET /interviews/mine`, `GET /interviews/:id`, `GET /applications/:id/cv`, `POST /interviews/:id/assessment`. Confirm first and reach interview end before submitting. |
-| `/executive/results` | Executive | C11 | `GET /results`, `PUT /results/:id`, `POST /results/publish`. Requires completed interview assessments for results being published. |
-| `/notifications` | Applicant | C11 | `GET /notifications`. Published results also appear in C6. |
+| `/executive/results` | Executive | C11 | Registered and linked from `/executive`. `GET /results`, `PUT /results/:id`, `POST /applications/:id/result/publish`. Recording and publication require a shortlisted application, its confirmed interview, and a submitted assessment. |
+| `/notifications` | Applicant | C11 | Registered and linked from `/applicant`. `GET /notifications`. Each published result links to that application's C6 detail. |
 | Unmatched paths | Any | C2 | Render a not-found page. |
 
 Feature modules export an array of `{ path, Component, roles }` for registration in `client/src/app/routes.jsx`. Omit `roles` for public routes. Use the exact role names from the API for protected routes.
@@ -61,4 +61,4 @@ Node.js built-ins cover HTTP, filesystem loading and test execution without mock
 
 ## Not done
 
-The foundation includes sign-in, role homes, route guards and the shared layout. Campaign browsing and editing, the other feature screens, their navigation links and full-flow verification remain pending. Team cross-review remains pending.
+The foundation includes sign-in, role homes, route guards and the shared layout. The C11 Executive results and Applicant notifications screens are registered. Campaign browsing and editing, remaining feature screens and their navigation links, and full-flow verification remain pending. Team cross-review remains pending.

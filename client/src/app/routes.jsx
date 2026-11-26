@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../features/auth/AuthContext.jsx";
 import LoginPage from "../features/auth/LoginPage.jsx";
 import { roleHome } from "../features/auth/paths.js";
+import { interviewSetupRoutes } from "../features/interview-setup/InterviewSetupPage.jsx";
 
 const homeTitle = {
   Executive: "Điều hành tuyển dụng",
@@ -44,5 +45,6 @@ export const routes = [
   { path: "/", Component: Home },
   { path: "/login", Component: LoginPage },
   ...Object.entries(roleHome).map(([role, path]) => ({ path, Component: RoleHome, roles: [role] })),
+  ...interviewSetupRoutes,
   { path: "*", Component: NotFound },
 ];

@@ -187,3 +187,22 @@ By hand: Visually inspected the recaptured `screenshots/schedule-360.png`, `scre
 **Rejected** None.
 
 **By hand** No manual browser checks recorded. Automated checks and their results are in checks/pa3/phuc/client-foundation.md.
+
+---
+
+### Member 3 (Trọng — 24127311) — PA#3 Implementation Log
+
+### November 26, 2026 — Implement Step C4 Interview Setup (`client/src/api/interviewSetup.js`, `client/src/features/interview-setup/`, `client/src/app/routes.jsx`)
+
+**Tool** Antigravity (Gemini)
+
+**Asked for** Implement Step C4 (Interview Setup) for ClubFlow PA#3 owned by Nguyễn Hải Trọng (`24127311`) under `client/src/api/interviewSetup.js` and `client/src/features/interview-setup/`, wire `/executive/interview-setup` into `client/src/app/routes.jsx` for the `Executive` role only without modifying `docs/api/` or `mock/`, support loading/saving interview setup, client and server (`400`) field validation with `aria-invalid`/`aria-describedby`, post-confirmation (`409 SCHEDULE_LOCKED`) read-only mode, all four mock modes (`normal`, `slow`, `error` + Retry, `empty`), and responsive/semantic requirements at `360px`, `768px`, and `1280px`.
+
+**Kept** Kept `client/src/api/interviewSetup.js` calling only documented relative `/api/interview-setup` (`GET` and `PUT`) via `request` in `client/src/api/http.js`. Kept `InterviewSetupPage.jsx` and locally scoped `interviewSetup.css` using `:root` tokens and the spacing scale (`--space-1` through `--space-7`), explicit `<label htmlFor="...">` bindings on every `<input>` and `<select>`, `<fieldset>`/`<legend>` groupings for interviewer positions, availability windows, and active rooms, client-side validation and API `400` field error mapping (`aria-invalid` and `aria-describedby`), input retention on error, pending submit disable, in-place UI update from the `PUT /api/interview-setup` response without `window.location.reload()`, read-only lock upon `409 SCHEDULE_LOCKED`, and `LoadingState`/`ErrorState`/`EmptyState` handling across all four mock modes.
+
+**Changed** During contract inspection of `docs/api/03-interview-setup.md`, noted that `GET /api/interview-setup` returns `catalog: { windows, rooms, interviewers }` and `setup.interviewers[*].positionIds` without a separate `catalog.positions` array or a read-time `confirmed` flag. Rather than editing `docs/api/` or `mock/` or hardcoding position records, implemented `extractPositionOptions` to derive and retain selectable position IDs dynamically from the API payload (`catalog.positions` if provided plus distinct `setup.interviewers[*].positionIds`) while resetting to `0` items in `empty` mode. During headless Chrome verification of the `409 SCHEDULE_LOCKED` transition, fixed the test harness token lookup to read the foundation's `"clubflow.pa3.session"` key from `sessionStorage`.
+
+**Rejected** Rejected calling endpoints outside `docs/api/03-interview-setup.md` or hardcoding fallback campaign position IDs/titles in React, rejected placing `aria-invalid` on `<fieldset>` containers (placing `aria-invalid` directly on `<input>` and `<select>` controls so W3C Nu HTML validation passes with `0 errors`), and rejected using `window.location.reload()` after `PUT /api/interview-setup` or `Retry`.
+
+**By hand** Ran `git diff -- docs/api mock` (confirming zero edits to contract or mock), `npm --prefix client test` (`4/4` passing), `npm --prefix client run build` (clean production bundle in `client/dist/`), and headless Chrome verification against `node mock/server.mjs` and `vite preview` across `normal`, `slow`, `error` (+ Retry recovery without reload), and `empty` modes, plus `360px`, `768px`, and `1280px` overflow/tap-target checks, W3C Nu HTML validation on rendered HTML (`0 errors`, `0 warnings`), and Chrome DevTools Accessibility tree inspection.
+

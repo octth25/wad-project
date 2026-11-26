@@ -3,6 +3,7 @@ import { useAuth } from "../features/auth/AuthContext.jsx";
 import LoginPage from "../features/auth/LoginPage.jsx";
 import { roleHome } from "../features/auth/paths.js";
 import { applicationHandoff, campaignRoutes } from "../features/campaigns/PublicCampaignPage.jsx";
+import { campaignEditorRoutes } from "../features/campaigns/CampaignEditorPage.jsx";
 
 const homeTitle = {
   Executive: "Điều hành tuyển dụng",
@@ -35,7 +36,7 @@ function NotFound() {
 }
 
 // Register feature-owned arrays here. homeLabel adds a link for eligible roles.
-const featureRoutes = [...campaignRoutes];
+export const featureRoutes = [...campaignRoutes, ...campaignEditorRoutes];
 export const routes = [
   ...featureRoutes,
   ...(!featureRoutes.some(({ path }) => path === applicationHandoff.path) ? [applicationHandoff] : []),

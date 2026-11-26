@@ -53,7 +53,7 @@ function validateDraft(body) {
 function saveDraft({ state, body }) {
   requireUnlocked(state);
   validateDraft(body);
-  const { id, club } = state.published;
+  const { id, club } = state.campaignIdentity;
   const { title, description, instructions, opensOn, closesOn, departments } = body;
   state.draft = {
     id, club, title: title.trim(), description: description.trim(), instructions: instructions.trim(), opensOn, closesOn,
@@ -73,8 +73,8 @@ function publish({ state }) {
   const { status, ...draft } = state.draft;
   if (draft.closesOn >= state.setup.date) invalid({ closesOn: "Close applications before the interview date." });
 
-  const { opensOn, closesOn } = state.published;
-  if (phase(state) === "Closed" && (draft.opensOn !== opensOn || draft.closesOn !== closesOn)) {
+  if (phase(state) === "Closed" &&
+      (draft.opensOn !== state.published.opensOn || draft.closesOn !== state.published.closesOn)) {
     fail(409, "CAMPAIGN_IN_USE", "Application dates cannot change after the campaign closes.");
   }
   const before = new Map(positions(state.published).map((item) => [item.id, item.departmentId]));
@@ -114,6 +114,7 @@ export const routes = [
   }),
   route("GET", "/campaign", executive, ({ state }) => ok({
     published: publicCampaign(state), draft: state.draft, ...phaseInfo(state),
+    club: state.campaignIdentity.club, interviewDate: state.setup.date, locked: state.schedule?.confirmed === true,
   })),
   route("PUT", "/campaign/draft", executive, saveDraft),
   route("POST", "/campaign/publish", executive, publish),

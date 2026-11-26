@@ -12,9 +12,9 @@ const credentials = {
 const params = { date: "2026-11-05", startsAt: "09:00", endsAt: "11:00", duration: 20 };
 const cases = JSON.parse(await readFile(new URL("./applications.json", import.meta.url), "utf8"));
 
-async function start(t, mode = "normal") {
+async function start(t, mode = "normal", scenario = "seeded") {
   const child = spawn(process.execPath, ["mock/server.mjs"], {
-    env: { ...process.env, MOCK_MODE: mode, PORT: "0" },
+    env: { ...process.env, MOCK_MODE: mode, MOCK_SCENARIO: scenario, PORT: "0" },
     stdio: ["ignore", "pipe", "pipe"],
   });
   const closed = once(child, "close");
@@ -225,4 +225,66 @@ test("mock modes, restart-safe token and reset", { timeout: 18000 }, async (t) =
   assert.equal(status, 200);
   assert.equal(data.phase, "Open");
   assert.ok(performance.now() - then >= 1800, "slow mode delays requests");
+});
+
+test("first-run creates and publishes one campaign, then completes recruitment without resetting", { timeout: 20000 }, async (t) => {
+  const {request, login} = await start(t, "normal", "first-run");
+  const [exec, applicant, interviewer] = await Promise.all(Object.keys(credentials).map(login));
+  const api = async (path, token, method = "GET", body, expected = 200) => {
+    const {status, data} = await request(path, {token, method, body});
+    assert.equal(status, expected, `${method} ${path}: ${JSON.stringify(data)}`);
+    return data;
+  };
+  const campaign = await api("/campaign", exec);
+  assert.equal(campaign.published, null);
+  assert.equal(campaign.draft, null);
+  assert.deepEqual(campaign.club, {id: "sab", name: "Student Activities Board — SAB"});
+  assert.equal(campaign.phase, "NotPublished");
+  assert.equal(campaign.locked, false);
+  assert.equal(campaign.canAdvance, false);
+  await api("/campaign/public", undefined, "GET", undefined, 404);
+  await api("/demo/advance", exec, "POST", undefined, 409);
+  await api("/interview-setup", exec, "PUT", {}, 409);
+  assert.deepEqual((await api("/applications/mine", applicant)).applications, []);
+
+  const position = {quota: 2, description: "Organize club activities", requirements: "Teamwork"};
+  const draft = {
+    title: "First ClubFlow campaign", description: "Activities this semester", instructions: "Upload your CV",
+    opensOn: "2026-10-15", closesOn: "2026-10-30",
+    departments: [{id: "media", name: "Media", positions: [
+      {...position, id: "content", title: "Content"},
+      {...position, id: "communications", title: "Communications"},
+    ]}],
+  };
+  const saved = (await api("/campaign/draft", exec, "PUT", draft)).draft;
+  assert.equal((await api("/campaign", exec)).draft.id, saved.id);
+  await api("/campaign/public", undefined, "GET", undefined, 404);
+  const published = (await api("/campaign/publish", exec, "POST")).campaign;
+  assert.equal(published.id, saved.id);
+  assert.equal((await api("/campaign/public")).campaign.acceptingApplications, true);
+  assert.equal((await api("/campaign", exec)).draft, null);
+  assert.deepEqual((await api("/applications/mine", applicant)).applications, []);
+  for (const [positionId, id] of [["content", "A01"], ["communications", "A02"]]) {
+    const {application} = await api("/applications", applicant, "POST", {...cases, positionId}, 201);
+    assert.equal(application.id, id);
+    await api(`/screening/${id}`, exec, "PATCH", {decision: "Shortlisted"});
+  }
+  await api("/interview-setup", exec, "PUT", {
+    ...params,
+    interviewers: [{id: "U-CONTENT", positionIds: ["content","communications"], availabilityIds: ["morning"]}],
+    roomIds: ["R201"],
+  });
+  assert.equal((await api("/demo/advance", exec, "POST")).phase, "Closed");
+  await api("/schedule/generate", exec, "POST", params);
+  await api("/schedule/save", exec, "POST");
+  await api("/schedule/confirm", exec, "POST");
+  assert.equal((await api("/campaign", exec)).locked, true);
+  await api("/campaign/draft", exec, "PUT", draft, 409);
+  assert.equal((await api("/demo/advance", exec, "POST")).phase, "PostInterview");
+  for (const applicationId of ["A01", "A02"]) {
+    await api(`/interviews/${applicationId}/assessment`, interviewer, "POST", {score: 5, feedback: "Ready"}, 201);
+    await api(`/results/${applicationId}`, exec, "PUT", {decision: "Pass"});
+  }
+  await api("/results/publish", exec, "POST");
+  assert.deepEqual((await api("/applications/mine", applicant)).applications.map(({id,result})=>[id,result]), [["A01","Pass"],["A02","Pass"]]);
 });

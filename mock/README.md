@@ -17,6 +17,16 @@ The server defaults to port 3001. Set `$env:PORT` to override it. Setting `$env:
 
 Restart the process to reset state or change modes. Tokens from the fixture accounts in [FRONTEND.md](../FRONTEND.md#demo-accounts) remain valid across restarts. These accounts and tokens are for local development and grading.
 
+The default startup scenario is `seeded`, with the published campaign and records A01 and A02 for direct-route checks and the course checker. Start the following scenario once for the create-to-results demonstration:
+
+```powershell
+$env:MOCK_SCENARIO = "first-run"
+$env:MOCK_MODE = "normal"
+node mock/server.mjs
+```
+
+There is no campaign or application initially. Sign in as Executive and save, preview and publish the first campaign before configuring interviews. The virtual date starts on October 16, 2026. Use October 15 through October 30 for the campaign and retain the November 5 interview date to follow the shared demo timeline. With Content and Communications in the campaign, the Applicant can submit them in that order to create A01 and A02. Use the Executive clock action to transition without restarting the server. Clear the scenario variable or set it back to `seeded` before running the course checker in a separate session.
+
 ## Demo lifecycle
 
 1. Sign in and use the published campaign or save and publish a working copy. Republishing retains A01 and A02. Apply to Events to demonstrate a new submission, then retry Content to see the existing A01.

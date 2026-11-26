@@ -4,6 +4,7 @@ import { applicantRoutes } from "../features/applicant/routes.jsx";
 import { useAuth } from "../features/auth/AuthContext.jsx";
 import LoginPage from "../features/auth/LoginPage.jsx";
 import { roleHome } from "../features/auth/paths.js";
+import { createReviewRoutes } from "../features/review/ReviewPage.jsx";
 
 const homeTitle = {
   Executive: "Điều hành tuyển dụng",
@@ -17,6 +18,7 @@ function RoleHome() {
     <section className="panel">
       <h1>{homeTitle[user.role]}</h1>
       <p>Xin chào, {user.name}.</p>
+      {user.role === "Executive" && <Link className="button" to="/executive/applications">Duyệt hồ sơ ứng tuyển</Link>}
       {user.role === "Applicant" && (
         <>
           <Link className="button" to="/applications">Hồ sơ của tôi</Link>
@@ -53,5 +55,6 @@ export const routes = [
   { path: "/login", Component: LoginPage },
   ...Object.entries(roleHome).map(([role, path]) => ({ path, Component: RoleHome, roles: [role] })),
   ...applicantRoutes,
+  ...createReviewRoutes(),
   { path: "*", Component: NotFound },
 ];

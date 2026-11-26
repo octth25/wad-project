@@ -1,4 +1,6 @@
 import { Link } from "react-router-dom";
+import { ApplicantPositions } from "../features/applicant/ApplicationsPages.jsx";
+import { applicantRoutes } from "../features/applicant/routes.jsx";
 import { useAuth } from "../features/auth/AuthContext.jsx";
 import LoginPage from "../features/auth/LoginPage.jsx";
 import { roleHome } from "../features/auth/paths.js";
@@ -10,11 +12,17 @@ const homeTitle = {
 };
 
 function RoleHome() {
-  const { user } = useAuth();
+  const { user, token } = useAuth();
   return (
     <section className="panel">
       <h1>{homeTitle[user.role]}</h1>
       <p>Xin chào, {user.name}.</p>
+      {user.role === "Applicant" && (
+        <>
+          <Link className="button" to="/applications">Hồ sơ của tôi</Link>
+          <ApplicantPositions key={JSON.stringify([user.id, token])} />
+        </>
+      )}
     </section>
   );
 }
@@ -44,5 +52,6 @@ export const routes = [
   { path: "/", Component: Home },
   { path: "/login", Component: LoginPage },
   ...Object.entries(roleHome).map(([role, path]) => ({ path, Component: RoleHome, roles: [role] })),
+  ...applicantRoutes,
   { path: "*", Component: NotFound },
 ];

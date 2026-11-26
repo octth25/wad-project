@@ -173,3 +173,17 @@ By hand: Visually inspected the recaptured `screenshots/schedule-360.png`, `scre
 **Rejected** Characterizing the three PDF/CSV body notes as JSON value mismatches. The official README allows no response body in non-JSON examples, and the HTTP tests separately check those downloads.
 
 **By hand** Phúc supplied the original files. The course checker transcript records 46/46 examples, 30/30 endpoint coverage and zero FAIL lines.
+
+### November 26, 2026 — PA#3 client foundation
+
+**Tool** Codex
+
+**Asked for** Finish the missing foundation after G2 so the team can connect its screens to the existing mock.
+
+**Kept** The G0 integration contract. The client is under client/, calls relative /api endpoints, and shares one AuthContext, request helper and route catalog.
+
+**Changed** A unit test caught a normalized return path that could start with two slashes. The return-path guard now checks the normalized path. A Chrome smoke test caught the sign-out navigation being overtaken by a protected-route redirect. The layout now schedules the auth and navigation updates in the same transition and the smoke test passed on rerun.
+
+**Rejected** None.
+
+**By hand** No manual browser checks recorded. Automated checks and their results are in checks/pa3/phuc/client-foundation.md.

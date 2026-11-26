@@ -21,3 +21,7 @@ hãy chốt phương án tối ưu cho nhóm tôi ở g0, sau đó viết tất 
 ```text
 tôi đã cập nhật file contract-check.mjs và file rubric 3 của pa3, và file readme trong folder C:\Users\Legion\Documents\javascript\wad-project, hãy đọc lại file
 ```
+
+```text
+hãy làm thêm những phần còn thiếu để hoàn thiện phần g0-g2
+```

@@ -1,0 +1,194 @@
+# Interview schedules and demo clock
+
+Schedule contains `status` (NotGenerated, Draft or Confirmed), `date,startsAt,endsAt,duration,saved,rows,counts`. Each row represents one currently Shortlisted application with `applicationId,applicantName,positionId,positionTitle,interviewerId,interviewerName,roomId,roomName,startsAt,endsAt,status,reason,conflictWith`. Unassigned slot and resource fields are null, `reason` describes the blocker, and `conflictWith` lists affected application IDs. Counts are `proposed,conflict,unassigned,total`. Valid rows remain Proposed after confirmation with the separate schedule-level Confirmed status. One overlapping interval with a shared applicant, interviewer or room marks both rows Conflict.
+
+## GET /api/schedule
+
+Return `{schedule}` and derive current assignments, conflicts and counts from the campaign.
+
+Request
+
+```http
+GET /api/schedule HTTP/1.1
+Authorization: Bearer {{token:exec}}
+```
+
+Response
+
+```http
+HTTP/1.1 200
+Content-Type: application/json
+
+{"schedule":{"status":"NotGenerated","rows":[],"counts":{"proposed":0,"conflict":0,"unassigned":0,"total":0}}}
+```
+
+## POST /api/schedule/generate
+
+Generate a new unsaved draft, with first-fit slots in chronological order, sorted application IDs, sorted qualified interviewer IDs and sorted room IDs. Body requires date matching setup.date, a time window within the configured window, and duration matching setup.duration. Invalid settings return 400, no shortlist returns 409 NO_SHORTLIST, and confirmed returns 409 SCHEDULE_LOCKED.
+
+Request
+
+```http
+POST /api/schedule/generate HTTP/1.1
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"date":"2026-11-05","startsAt":"09:00","endsAt":"11:00","duration":20}
+```
+
+Response
+
+```http
+HTTP/1.1 200
+Content-Type: application/json
+
+{"schedule":{"status":"Draft","saved":false,"rows":[{"applicationId":"A01","interviewerId":"U-CONTENT","roomId":"R201","startsAt":"09:00","endsAt":"09:20","status":"Proposed"},{"applicationId":"A02","interviewerId":"U-COMMS","roomId":"R201","startsAt":"09:20","endsAt":"09:40","status":"Proposed"}],"counts":{"proposed":2,"conflict":0,"unassigned":0,"total":2}}}
+```
+
+## PUT /api/schedule/assignments/A02
+
+Edit or assign using known interviewerId and roomId and a startsAt aligned to the configured slot grid. Send `{assignment:null}` to clear a slot. End time is derived. Invalid qualification, availability or invalid fields return 400. Valid but overlapping time is stored as Conflict within the draft. Missing shortlisted ID returns 404 NOT_SHORTLISTED. No draft returns 409 NO_DRAFT; confirmed returns 409 SCHEDULE_LOCKED.
+
+Request
+
+```http
+PUT /api/schedule/assignments/A02 HTTP/1.1
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"interviewerId":"U-COMMS","roomId":"R202","startsAt":"09:00"}
+```
+
+Response
+
+```http
+HTTP/1.1 200
+Content-Type: application/json
+
+{"schedule":{"saved":false,"rows":[{"applicationId":"A01","interviewerId":"U-CONTENT","roomId":"R201","startsAt":"09:00","endsAt":"09:20","status":"Conflict","conflictWith":["A02"]},{"applicationId":"A02","interviewerId":"U-COMMS","roomId":"R202","startsAt":"09:00","endsAt":"09:20","status":"Conflict","conflictWith":["A01"]}],"counts":{"proposed":0,"conflict":2,"unassigned":0,"total":2}}}
+```
+
+## PUT /api/schedule/assignments/A02
+
+Resolve the overlap while retaining the same application ID.
+
+Request
+
+```http
+PUT /api/schedule/assignments/A02 HTTP/1.1
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"interviewerId":"U-COMMS","roomId":"R202","startsAt":"09:20"}
+```
+
+Response
+
+```http
+HTTP/1.1 200
+Content-Type: application/json
+
+{"schedule":{"saved":false,"rows":[{"applicationId":"A01","interviewerId":"U-CONTENT","roomId":"R201","startsAt":"09:00","endsAt":"09:20","status":"Proposed"},{"applicationId":"A02","interviewerId":"U-COMMS","roomId":"R202","startsAt":"09:20","endsAt":"09:40","status":"Proposed"}]}}
+```
+
+## POST /api/schedule/save
+
+Save the draft, including any unresolved states, and return `{schedule}`. No payload. Returns 409 NO_DRAFT or SCHEDULE_LOCKED.
+
+Request
+
+```http
+POST /api/schedule/save HTTP/1.1
+Authorization: Bearer {{token:exec}}
+```
+
+Response
+
+```http
+HTTP/1.1 200
+Content-Type: application/json
+
+{"schedule":{"status":"Draft","saved":true}}
+```
+
+## POST /api/schedule/confirm
+
+Confirm a saved valid draft. Returns 409 CONFIRMATION_BLOCKED until the campaign is closed, all applications are reviewed, at least one shortlist exists, and every shortlisted application is validly assigned without conflicts. The error includes relevant applicationIds, or an empty list for phase/save blockers. Already confirmed returns 409 SCHEDULE_LOCKED.
+
+Request
+
+```http
+POST /api/schedule/confirm HTTP/1.1
+Authorization: Bearer {{token:exec}}
+```
+
+Response
+
+```http
+HTTP/1.1 409
+Content-Type: application/json
+
+{"error":{"code":"CONFIRMATION_BLOCKED","applicationIds":[]}}
+```
+
+## POST /api/demo/advance
+
+Mock-only control. With no body, move Upcoming to opening or Open to 00:00 on the day after closing. Closed can advance to the day after the interview once confirmed. No records are removed. Returns `{phase,now,canAdvance}` or 409 DEMO_PHASE_BLOCKED when no transition is available.
+
+Request
+
+```http
+POST /api/demo/advance HTTP/1.1
+Authorization: Bearer {{token:exec}}
+```
+
+Response
+
+```http
+HTTP/1.1 200
+Content-Type: application/json
+
+{"phase":"Closed","now":"2026-10-31T00:00:00+07:00","canAdvance":false}
+```
+
+## POST /api/schedule/confirm
+
+Confirm after closing. UI reads the draft in GET /schedule for its summary before calling confirm. The campaign, setup, screening and schedule are read-only after success.
+
+Request
+
+```http
+POST /api/schedule/confirm HTTP/1.1
+Authorization: Bearer {{token:exec}}
+```
+
+Response
+
+```http
+HTTP/1.1 200
+Content-Type: application/json
+
+{"schedule":{"status":"Confirmed","saved":true,"rows":[{"applicationId":"A01","interviewerId":"U-CONTENT","roomId":"R201","startsAt":"09:00","endsAt":"09:20","status":"Proposed"},{"applicationId":"A02","interviewerId":"U-COMMS","roomId":"R202","startsAt":"09:20","endsAt":"09:40","status":"Proposed"}],"counts":{"proposed":2,"conflict":0,"unassigned":0,"total":2}}}
+```
+
+## GET /api/schedule/export
+
+Download CSV for the current table, including status and reason. Columns are Application ID, Applicant, Position, Interviewer, Room, Start, End, Status and Reason.
+
+Request
+
+```http
+GET /api/schedule/export HTTP/1.1
+Authorization: Bearer {{token:exec}}
+```
+
+Response
+
+```http
+HTTP/1.1 200
+Content-Type: text/csv; charset=utf-8
+```
+
+## Changes
+
+- 2026-11-26 — Initial PA#3 contract for team review.

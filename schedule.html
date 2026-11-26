@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interview Scheduling — SAB Recruitment 2026 | ClubFlow</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="schedule-page">
+  <header class="site-header">
+    <div class="container header-top">
+      <div class="brand-group">
+        <div class="brand-identity">
+          <span class="brand-logo" aria-hidden="true">CF</span>
+          <span class="brand-name">ClubFlow</span>
+          <span class="brand-club">Student Activities Board — SAB</span>
+        </div>
+        <div class="campaign-header-meta">
+          <span class="campaign-badge">SAB — Recruitment 2026 · Draft Schedule</span>
+          <p class="campaign-timeline-text">
+            Applications: Oct 15 – Oct 30, 2026 · Interview Date: Nov 5, 2026
+          </p>
+        </div>
+      </div>
+      <div class="user-profile-pill">
+        <span class="user-avatar" aria-hidden="true">MA</span>
+        <span class="user-info-text">Minh Anh — SAB Executive</span>
+      </div>
+    </div>
+
+    <nav class="site-nav" aria-label="Recruitment campaign workflow">
+      <div class="container">
+        <ul class="nav-list">
+          <li class="nav-item">
+            <a href="index.html" class="nav-link">
+              <span class="nav-step-badge">1</span>
+              <span>Create Recruitment Campaign</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="review.html" class="nav-link">
+              <span class="nav-step-badge">2</span>
+              <span>Application Review</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="schedule.html" class="nav-link nav-link-active" aria-current="page">
+              <span class="nav-step-badge">3</span>
+              <span>Interview Schedule</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container main-content">
+    <!-- 2. Page Header -->
+    <section class="page-header" aria-labelledby="page-main-heading">
+      <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+        <ol class="breadcrumb-list">
+          <li class="breadcrumb-item">
+            <a href="index.html" class="breadcrumb-link">Create Recruitment Campaign</a>
+          </li>
+          <li class="breadcrumb-item">
+            <a href="review.html" class="breadcrumb-link">Application Review</a>
+          </li>
+          <li class="breadcrumb-item" aria-current="page">
+            <span class="breadcrumb-current">Interview Scheduling</span>
+          </li>
+        </ol>
+      </nav>
+
+      <div class="page-title-row">
+        <div class="page-title-group">
+          <div class="page-title-heading-wrap">
+            <h1 id="page-main-heading" class="page-title">Interview Scheduling</h1>
+            <span class="status-pill-draft">Status: Draft Schedule</span>
+          </div>
+          <p class="page-subtitle">
+            Generate and review proposed interview sessions for shortlisted SAB Recruitment 2026 candidates on Nov 5, 2026, resolve room or interviewer overlaps, and confirm the final schedule.
+          </p>
+        </div>
+
+        <div class="page-actions">
+          <button type="button" class="btn btn-secondary">Export Timetable</button>
+          <button
+            type="button"
+            class="btn btn-primary"
+            aria-describedby="confirm-guard-note"
+          >Approve &amp; Confirm Schedule</button>
+        </div>
+      </div>
+
+      <p id="confirm-guard-note" class="confirmation-guard-note">
+        Confirmation guard: Approval requires closed applications (Oct 30, 2026), all applications reviewed, 0 conflicts, and 0 unassigned shortlisted applications. Currently blocked by 2 conflicts and 2 unassigned slots (static prototype state).
+      </p>
+    </section>
+
+    <!-- 3. 4 Summary Cards -->
+    <section class="section-block" aria-labelledby="summary-section-heading">
+      <div class="section-header">
+        <h2 id="summary-section-heading" class="section-title">Schedule Overview &amp; Status Summary</h2>
+        <span class="section-badge">Interview Date: Nov 5, 2026</span>
+      </div>
+
+      <div class="summary-grid">
+        <article class="summary-card">
+          <div class="summary-card-header">
+            <h3 class="summary-card-title">Shortlisted Applications</h3>
+          </div>
+          <div class="summary-metric">
+            <span class="summary-number">8</span>
+            <span class="summary-unit">candidates</span>
+          </div>
+          <p class="summary-meta">From Stage 2 Review · Eligible for interview</p>
+        </article>
+
+        <article class="summary-card summary-card-proposed">
+          <div class="summary-card-header">
+            <h3 class="summary-card-title">Scheduled Interviews</h3>
+          </div>
+          <div class="summary-metric">
+            <span class="summary-number">4</span>
+            <span class="summary-unit">sessions</span>
+          </div>
+          <p class="summary-meta">Status: Proposed · Assigned valid slot &amp; room</p>
+        </article>
+
+        <article class="summary-card summary-card-conflict">
+          <div class="summary-card-header">
+            <h3 class="summary-card-title">Scheduling Conflicts</h3>
+          </div>
+          <div class="summary-metric">
+            <span class="summary-number">2</span>
+            <span class="summary-unit">overlaps</span>
+          </div>
+          <p class="summary-meta">Interviewer &amp; room overlap at 09:20–09:40</p>
+        </article>
+
+        <article class="summary-card summary-card-unassigned">
+          <div class="summary-card-header">
+            <h3 class="summary-card-title">Unassigned Applications</h3>
+          </div>
+          <div class="summary-metric">
+            <span class="summary-number">2</span>
+            <span class="summary-unit">unscheduled</span>
+          </div>
+          <p class="summary-meta">Needs manual slot allocation</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. Conflict Alert Banner -->
+    <section class="conflict-banner" aria-labelledby="conflict-alert-heading">
+      <div class="conflict-banner-content">
+        <div class="conflict-banner-header">
+          <h2 id="conflict-alert-heading" class="conflict-banner-title">Action Needed: Scheduling Conflict</h2>
+          <span class="conflict-tag">2 Overlapping Rows</span>
+        </div>
+        <p class="conflict-banner-message">
+          Scheduling conflict detected: Interviewer Nguyễn Thảo Vy and Room A (Media Lab) are double-booked at 09:20–09:40 on Nov 5, 2026 (affecting Lê Thu Hà and Đặng Nguyễn Hoàng Phúc Huyền Trân).
+        </p>
+      </div>
+      <div class="conflict-banner-actions">
+        <button type="button" class="btn btn-warning">Resolve Conflict</button>
+      </div>
+    </section>
+
+    <!-- 5. Automated Scheduling Parameters Section -->
+    <section class="parameters-card" aria-labelledby="parameters-section-heading">
+      <form class="parameters-form" action="schedule.html" method="get">
+        <div class="parameters-header">
+          <div class="parameters-title-group">
+            <h2 id="parameters-section-heading" class="section-title">Automated Scheduling Parameters</h2>
+            <span class="section-badge">Auto-Assign Engine</span>
+          </div>
+          <div class="parameters-submit-wrap">
+            <button type="button" class="btn btn-secondary">Regenerate Schedule</button>
+          </div>
+        </div>
+
+        <div class="parameters-grid">
+          <div class="form-field">
+            <label class="form-label" for="target-date">Target Date</label>
+            <input
+              type="date"
+              id="target-date"
+              name="target_date"
+              class="form-control"
+              value="2026-11-05"
+            >
+            <span class="form-helper">Nov 5, 2026 (Single campaign interview day)</span>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="time-window">Time Window</label>
+            <select id="time-window" name="time_window" class="form-control">
+              <option value="09:00-12:00" selected>09:00 AM – 12:00 PM</option>
+              <option value="13:30-16:30">01:30 PM – 04:30 PM</option>
+              <option value="09:00-17:00">09:00 AM – 05:00 PM</option>
+            </select>
+            <span class="form-helper">Morning interview block</span>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="slot-duration">Slot Duration</label>
+            <select id="slot-duration" name="slot_duration" class="form-control">
+              <option value="15">15 min per session</option>
+              <option value="20" selected>20 min per session</option>
+              <option value="30">30 min per session</option>
+            </select>
+            <span class="form-helper">Uniform duration across campaign</span>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="active-rooms">Active Rooms</label>
+            <select id="active-rooms" name="active_rooms" class="form-control">
+              <option value="rooms-a-b-c" selected>All 3 Rooms (A, B, C)</option>
+              <option value="rooms-a-b">2 Rooms (A, B)</option>
+              <option value="room-a">1 Room (Room A)</option>
+            </select>
+            <span class="form-helper">Active: Room A (Media Lab), Room B (Conf Rm), Room C (Studio)</span>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="assigned-panelists">Assigned Panelists</label>
+            <select id="assigned-panelists" name="assigned_panelists" class="form-control">
+              <option value="panelists-all" selected>All 3 Department Panelists</option>
+              <option value="panelists-content-ops">2 Panelists (Content &amp; Ops)</option>
+              <option value="panelists-design-ops">2 Panelists (Design &amp; Ops)</option>
+            </select>
+            <span class="form-helper">Panelists: Nguyễn Thảo Vy, Phạm Minh Đức, Võ Hoàng Nam</span>
+          </div>
+        </div>
+
+        <p class="prototype-note">
+          Prototype note: Controls above display the configured draft parameters for SAB Recruitment 2026. Dynamic regeneration and CSV export are represented statically without JavaScript.
+        </p>
+      </form>
+    </section>
+
+    <!-- 6. Interview Schedule Roster & Search/Filter Toolbar -->
+    <section class="roster-card" aria-labelledby="roster-section-heading">
+      <div class="roster-header">
+        <div class="section-header">
+          <h2 id="roster-section-heading" class="section-title">Interview Schedule Roster</h2>
+          <span class="section-badge">8 Shortlisted Applications</span>
+        </div>
+        <p class="page-subtitle">
+          Only applications marked Shortlisted in Stage 2 appear below. Applicants and panel interviewers are strictly distinct roles.
+        </p>
+      </div>
+
+      <!-- Search & Filter Toolbar -->
+      <form class="roster-toolbar" action="schedule.html" method="get" aria-label="Filter interview schedule roster">
+        <div class="toolbar-filters">
+          <div class="form-field">
+            <label class="form-label" for="search-schedule">Search Applicant, Interviewer, or Room</label>
+            <input
+              type="search"
+              id="search-schedule"
+              name="q"
+              class="form-control"
+              placeholder="Search name, room, or ID..."
+            >
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="filter-status">Filter by Schedule Status</label>
+            <select id="filter-status" name="status" class="form-control">
+              <option value="all" selected>All Slot Statuses (8)</option>
+              <option value="proposed">Proposed Only (4)</option>
+              <option value="conflict">Conflict Only (2)</option>
+              <option value="unassigned">Unassigned Only (2)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="toolbar-actions">
+          <p class="candidate-count-text">Showing 8 of 8 candidates</p>
+          <button type="button" class="btn btn-secondary">Save Changes</button>
+        </div>
+      </form>
+
+      <!-- Schedule Table (wrapped in .table-scroll-wrapper with overflow-x: auto) -->
+      <div class="table-wrapper table-scroll-wrapper" role="region" aria-labelledby="roster-section-heading" tabindex="0">
+        <table class="schedule-table">
+          <thead>
+            <tr>
+              <th scope="col">Applicant Name &amp; ID</th>
+              <th scope="col">Position Applied</th>
+              <th scope="col">Date</th>
+              <th scope="col">Time Slot</th>
+              <th scope="col">Assigned Interviewer</th>
+              <th scope="col">Assigned Room / Table</th>
+              <th scope="col">Schedule Status</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Row 1: Proposed (1 of 4) -->
+            <tr>
+              <td>
+                <div class="applicant-cell">
+                  <span class="applicant-initials" aria-hidden="true">GH</span>
+                  <div class="applicant-details">
+                    <span class="applicant-name">Trần Gia Huy</span>
+                    <span class="applicant-id">ID: 24120012 · App: APP-101</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <p class="cell-primary-text">Content Team Specialist</p>
+                <p class="cell-secondary-text">Media &amp; Communications</p>
+              </td>
+              <td>
+                <p class="cell-primary-text">Nov 5, 2026</p>
+              </td>
+              <td>
+                <span class="slot-pill">09:00 – 09:20</span>
+              </td>
+              <td>
+                <p class="cell-primary-text">Nguyễn Thảo Vy</p>
+                <p class="cell-secondary-text">Media &amp; Communications Lead</p>
+              </td>
+              <td>
+                <p class="cell-primary-text">Room A (Media Lab)</p>
+                <p class="cell-secondary-text">20 min session</p>
+              </td>
+              <td>
+                <div class="status-cell-wrap">
+                  <span class="status-badge status-badge-proposed">Proposed</span>
+                  <span class="cell-secondary-text">Mutual availability matched</span>
+                </div>
+              </td>
+              <td>
+                <button type="button" class="btn btn-secondary btn-table-action">Edit</button>
+              </td>
+            </tr>
+
+            <!-- Row 2: Conflict (1 of 2 — Overlaps with Row 3 at 09:20–09:40) -->
+            <tr class="row-conflict">
+              <td>
+                <div class="applicant-cell">
+                  <span class="applicant-initials" aria-hidden="true">TH</span>
+                  <div class="applicant-details">
+                    <span class="applicant-name">Lê Thu Hà</span>
+                    <span class="applicant-id">ID: 24120034 · App: APP-102</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <p class="cell-primary-text">Content Team Specialist</p>
+                <p class="cell-secondary-text">Media &amp; Communications</p>
+              </td>
+              <td>
+                <p class="cell-primary-text">Nov 5, 2026</p>
+              </td>
+              <td>
+                <span class="slot-pill slot-pill-conflict">09:20 – 09:40</span>
+              </td>
+              <td>
+                <p class="cell-primary-text">Nguyễn Thảo Vy</p>
+                <p class="cell-conflict-note">Double-booked at 09:20–09:40</p>
+              </td>
+              <td>
+                <p class="cell-primary-text">Room A (Media Lab)</p>
+                <p class="cell-conflict-note">Room overlap with APP-103</p>
+              </td>
+              <td>
+                <div class="status-cell-wrap">
+                  <span class="status-badge status-badge-conflict">Conflict</span>
+                  <span class="cell-conflict-note">Overlaps APP-103 (same interviewer &amp; room)</span>
+                </div>
+              </td>
+              <td>
+                <button type="button" class="btn btn-warning btn-table-action">Resolve</button>
+              </td>
+            </tr>
+
+            <!-- Row 3: Conflict (2 of 2 — Overlaps with Row 2 at 09:20–09:40; Long Vietnamese Name) -->
+            <tr class="row-conflict">
+              <td>
+                <div class="applicant-cell">
+                  <span class="applicant-initials" aria-hidden="true">HT</span>
+                  <div class="applicant-details">
+                    <span class="applicant-name">Đặng Nguyễn Hoàng Phúc Huyền Trân</span>
+                    <span class="applicant-id">ID: 24120056 · App: APP-103</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <p class="cell-primary-text">Content Team Specialist</p>
+                <p class="cell-secondary-text">Media &amp; Communications</p>
+              </td>
+              <td>
+                <p class="cell-primary-text">Nov 5, 2026</p>
+              </td>
+              <td>
+                <span class="slot-pill slot-pill-conflict">09:20 – 09:40</span>
+              </td>
+              <td>
+                <p class="cell-primary-text">Nguyễn Thảo Vy</p>
+                <p class="cell-conflict-note">Double-booked at 09:20–09:40</p>
+              </td>
+              <td>
+                <p class="cell-primary-text">Room A (Media Lab)</p>
+                <p class="cell-conflict-note">Room overlap with APP-102</p>
+              </td>
+              <td>
+                <div class="status-cell-wrap">
+                  <span class="status-badge status-badge-conflict">Conflict</span>
+                  <span class="cell-conflict-note">Overlaps APP-102 (same interviewer &amp; room)</span>
+                </div>
+              </td>
+              <td>
+                <button type="button" class="btn btn-warning btn-table-action">Resolve</button>
+              </td>
+            </tr>
+
+            <!-- Row 4: Proposed (2 of 4 — Second distinct application by Trần Gia Huy for Event Operations) -->
+            <tr>
+              <td>
+                <div class="applicant-cell">
+                  <span class="applicant-initials" aria-hidden="true">GH</span>
+                  <div class="applicant-details">
+                    <span class="applicant-name">Trần Gia Huy</span>
+                    <span class="applicant-id">ID: 24120012 · App: APP-104</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <p class="cell-primary-text">Event Operations Coordinator</p>
+                <p class="cell-secondary-text">Logistics &amp; Planning</p>
+              </td>
+              <td>
+                <p class="cell-primary-text">Nov 5, 2026</p>
+              </td>
+              <td>
+                <span class="slot-pill">10:00 – 10:20</span>
+              </td>
+              <td>
+                <p class="cell-primary-text">Phạm Minh Đức</p>
+                <p class="cell-secondary-text">Logistics &amp; Planning Lead</p>
+              </td>
+              <td>
+                <p class="cell-primary-text">Room B (Conf Rm)</p>
+                <p class="cell-secondary-text">Non-overlapping with APP-101</p>
+              </td>
+              <td>
+                <div class="status-cell-wrap">
+                  <span class="status-badge status-badge-proposed">Proposed</span>
+                  <span class="cell-secondary-text">Separate slot for 2nd position</span>
+                </div>
+              </td>
+              <td>
+                <button type="button" class="btn btn-secondary btn-table-action">Edit</button>
+              </td>
+            </tr>
+
+            <!-- Row 5: Proposed (3 of 4) -->
+            <tr>
+              <td>
+                <div class="applicant-cell">
+                  <span class="applicant-initials" aria-hidden="true">QB</span>
+                  <div class="applicant-details">
+                    <span class="applicant-name">Phạm Quốc Bảo</span>
+                    <span class="applicant-id">ID: 24120078 · App: APP-105</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <p class="cell-primary-text">Media &amp; Visual Designer</p>
+                <p class="cell-secondary-text">Creative Arts</p>
+              </td>
+              <td>
+                <p class="cell-primary-text">Nov 5, 2026</p>
+              </td>
+              <td>
+                <span class="slot-pill">10:20 – 10:40</span>
+              </td>
+              <td>
+                <p class="cell-primary-text">Võ Hoàng Nam</p>
+                <p class="cell-secondary-text">Creative Arts Lead</p>
+              </td>
+              <td>
+                <p class="cell-primary-text">Room C (Studio)</p>
+                <p class="cell-secondary-text">20 min session</p>
+              </td>
+              <td>
+                <div class="status-cell-wrap">
+                  <span class="status-badge status-badge-proposed">Proposed</span>
+                  <span class="cell-secondary-text">Mutual availability matched</span>
+                </div>
+              </td>
+              <td>
+                <button type="button" class="btn btn-secondary btn-table-action">Edit</button>
+              </td>
+            </tr>
+
+            <!-- Row 6: Proposed (4 of 4) -->
+            <tr>
+              <td>
+                <div class="applicant-cell">
+                  <span class="applicant-initials" aria-hidden="true">ĐT</span>
+                  <div class="applicant-details">
+                    <span class="applicant-name">Đỗ Đức Thắng</span>
+                    <span class="applicant-id">ID: 24120091 · App: APP-106</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <p class="cell-primary-text">Event Operations Coordinator</p>
+                <p class="cell-secondary-text">Logistics &amp; Planning</p>
+              </td>
+              <td>
+                <p class="cell-primary-text">Nov 5, 2026</p>
+              </td>
+              <td>
+                <span class="slot-pill">10:40 – 11:00</span>
+              </td>
+              <td>
+                <p class="cell-primary-text">Phạm Minh Đức</p>
+                <p class="cell-secondary-text">Logistics &amp; Planning Lead</p>
+              </td>
+              <td>
+                <p class="cell-primary-text">Room B (Conf Rm)</p>
+                <p class="cell-secondary-text">20 min session</p>
+              </td>
+              <td>
+                <div class="status-cell-wrap">
+                  <span class="status-badge status-badge-proposed">Proposed</span>
+                  <span class="cell-secondary-text">Mutual availability matched</span>
+                </div>
+              </td>
+              <td>
+                <button type="button" class="btn btn-secondary btn-table-action">Edit</button>
+              </td>
+            </tr>
+
+            <!-- Row 7: Unassigned (1 of 2 — Clear reason displayed) -->
+            <tr class="row-unassigned">
+              <td>
+                <div class="applicant-cell">
+                  <span class="applicant-initials" aria-hidden="true">QH</span>
+                  <div class="applicant-details">
+                    <span class="applicant-name">Bùi Quang Huy</span>
+                    <span class="applicant-id">ID: 24120115 · App: APP-107</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <p class="cell-primary-text">Media &amp; Visual Designer</p>
+                <p class="cell-secondary-text">Creative Arts</p>
+              </td>
+              <td>
+                <p class="cell-primary-text">Nov 5, 2026</p>
+              </td>
+              <td>
+                <span class="slot-pill slot-pill-unassigned">Unassigned</span>
+              </td>
+              <td>
+                <p class="cell-primary-text">Unassigned</p>
+                <p class="cell-unassigned-note">Võ Hoàng Nam unavailable 11:20–12:00</p>
+              </td>
+              <td>
+                <p class="cell-primary-text">Unassigned</p>
+                <p class="cell-unassigned-note">Pending interviewer match</p>
+              </td>
+              <td>
+                <div class="status-cell-wrap">
+                  <span class="status-badge status-badge-unassigned">Unassigned</span>
+                  <span class="cell-unassigned-note">Reason: No shared availability with Creative Arts interviewer</span>
+                </div>
+              </td>
+              <td>
+                <button type="button" class="btn btn-primary btn-table-action">+ Assign Slot</button>
+              </td>
+            </tr>
+
+            <!-- Row 8: Unassigned (2 of 2 — Clear reason displayed) -->
+            <tr class="row-unassigned">
+              <td>
+                <div class="applicant-cell">
+                  <span class="applicant-initials" aria-hidden="true">ML</span>
+                  <div class="applicant-details">
+                    <span class="applicant-name">Vũ Mai Linh</span>
+                    <span class="applicant-id">ID: 24120142 · App: APP-108</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <p class="cell-primary-text">Event Operations Coordinator</p>
+                <p class="cell-secondary-text">Logistics &amp; Planning</p>
+              </td>
+              <td>
+                <p class="cell-primary-text">Nov 5, 2026</p>
+              </td>
+              <td>
+                <span class="slot-pill slot-pill-unassigned">Unassigned</span>
+              </td>
+              <td>
+                <p class="cell-primary-text">Unassigned</p>
+                <p class="cell-unassigned-note">Phạm Minh Đức booked at 10:40–11:00</p>
+              </td>
+              <td>
+                <p class="cell-primary-text">Unassigned</p>
+                <p class="cell-unassigned-note">Room B occupied at 10:40–11:00</p>
+              </td>
+              <td>
+                <div class="status-cell-wrap">
+                  <span class="status-badge status-badge-unassigned">Unassigned</span>
+                  <span class="cell-unassigned-note">Reason: Interviewer &amp; Room B occupied during candidate's only slot</span>
+                </div>
+              </td>
+              <td>
+                <button type="button" class="btn btn-primary btn-table-action">+ Assign Slot</button>
+              </td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="8">
+                <div class="table-footer-summary">
+                  <p class="footer-roster-caption">
+                    Showing all 8 shortlisted applications in SAB Recruitment 2026 Interview Roster (Nov 5, 2026)
+                  </p>
+                  <div class="footer-status-counts">
+                    <span class="footer-count-item">
+                      <span class="status-badge status-badge-proposed">4 Proposed</span>
+                    </span>
+                    <span class="footer-count-item">
+                      <span class="status-badge status-badge-conflict">2 Conflict</span>
+                    </span>
+                    <span class="footer-count-item">
+                      <span class="status-badge status-badge-unassigned">2 Unassigned</span>
+                    </span>
+                    <span class="footer-count-item">Total: 8 Candidates</span>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- 3. Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-campaign-info">
+        Student Activities Board (SAB) · SAB Recruitment 2026 Internal Executive Workspace
+      </p>
+      <p class="footer-workspace-note">
+        Stage 3 of 3: Interview Scheduling · Application Period: Oct 15 – Oct 30, 2026 · Interview Day: Nov 5, 2026
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

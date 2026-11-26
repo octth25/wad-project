@@ -1,0 +1,6 @@
+W3C Nu HTML Checker (https://validator.w3.org/nu/)
+File: schedule.html
+Checked at: 2026-11-09T11:21:12.530Z
+HTTP Status: 200
+Result: 0 errors, 0 warnings
+Messages: The document validates according to the specified schema(s).

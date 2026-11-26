@@ -1,5 +1,18 @@
 # ClubFlow — Agent Instructions
 
+## PA#3 Application
+
+- Use the ClubFlow final project brief and the PA#3 rubric for the Visitor, Executive, Applicant and Interviewer flow C1–C11. The PA#2 rules below apply to the root prototype. Preserve the root HTML/CSS and the existing `apps/web` and `apps/api` scaffold.
+- Put the React/Vite app in `client/`. Use JavaScript, BrowserRouter and locally bundled plain CSS. Configure the development and preview proxies for relative `/api` requests. Keep the app usable without external network assets.
+- Define the HTTP contract in `docs/api/` and commit it first. Implement and check the dependency-free Node mock next. Commit client consumers after the relevant contract and mock. Record contract and mock changes in each affected resource's `## Changes` and shared changes in the API README.
+- Keep domain data in `mock/data/`. Do not hard-code fixture data or fallback records in React. Use one auth context and a shared API client. Enforce roles and record ownership at the mock boundary. Use fictional accounts and CVs.
+- Support the complete flow in one normal mock session. Only shortlisted applications enter scheduling. Confirmation requires closed applications, completed screening and valid assignments without overlaps, then locks configuration, screening and scheduling. Keep assessments and published outcomes separate.
+- Never call undocumented endpoints, hard-code absolute localhost API URLs in client code, expose notes to Applicants or Interviewers, or claim checks that were not performed.
+- In Chromium with JavaScript enabled, check direct routes, role guards, reload and Back. Verify all four mock modes and error recovery. Check the three viewport widths below, rendered HTML in Nu and the Accessibility tree. Preserve semantic landmarks, visible labels, 44px standalone targets at 360px and readable list/drawer layout. Record actual results and evidence under `checks/pa3/` and `screenshots/pa3/`.
+- Work on a member branch based on `pa3`, with review and integration into `pa3`. Keep PA#3 contract, mock and client commits separate. Preserve truthful authorship and record real prompts/checks in `brief.md` and `AI-LOG.md`.
+
+## PA#2 Static Prototype
+
 ## Product Source & Scope
 Use `docs/ClubFlow-final-project-brief.pdf` as the product specification. It describes a single-club semester application with pre-created accounts for Executives, Applicants, and Interviewers. Public visitors may browse published campaigns; only signed-in Applicants can apply.
 
@@ -58,16 +71,24 @@ Do not introduce React, JSX, TypeScript rendering, Vite entry points, JavaScript
 - Use safe fictional CV assets if supplied; report missing files instead of inventing download targets. Internal notes belong only to the Executive view.
 
 ## Team Ownership and Git Workflow
-- Member 1: `index.html`, project rules, and shared design foundations.
-- Member 2: `review.html`, `PROTOTYPE.md`, and their reference/test evidence.
-- Member 3: `schedule.html` and the agreed consolidated hand-in materials.
-- Reuse shared `:root` tokens. Append Review styles in a labelled section of `styles.css`, scoped to `.review-page` or review-prefixed classes. Preserve teammates' selectors and files.
-- Use branch `Trung` for this user's changes, inspect existing local/remote work, and open or update a PR into `main`. Do not force-push or merge automatically. Commits must reflect real work; do not fabricate responsive-fix commits or evidence.
-- Work in the existing checkout; do not create a Git worktree unless explicitly requested. Never commit secrets, `.env`, node_modules, private CVs, or local databases.
+- **Member 1**: `index.html` (Create Recruitment Campaign), project rules, shared design foundations, and `index-*` screenshots/checks.
+- **Member 2**: `review.html` (Application Review), `PROTOTYPE.md`, and `review-*` screenshots/checks.
+- **Member 3**: `schedule.html` (Interview Scheduling), consolidated hand-in materials (`brief.md`, `AI-LOG.md`, `SELF_ASSESSMENT_REPORT.md`), and `schedule-*` screenshots/checks.
+- **Shared CSS Scoping**: Reuse shared `:root` tokens and common layout/component classes in `styles.css`. Append page-specific styles in clearly labelled sections of `styles.css`, scoped to `.campaign-page`, `.review-page`, or `.schedule-page` (or page-prefixed classes) so teammates' styles never collide. Preserve teammates' selectors and files.
+- **Git & Branches**: Each member works on their own feature/member branch (e.g., `Trung`, `Trong`, etc.) or pulls the latest `main` before committing under their own configured `user.name` and `@student.hcmus.edu.vn` email, then opens/merges a PR into `main`. Do not force-push or overwrite teammates' work. Commits must reflect real work (rules file -> page implementation -> responsive/validation fixes).
+- Work in the existing checkout; do not create a Git worktree unless explicitly requested. Never commit secrets, `.env`, `node_modules`, private CVs, or local databases.
 
 ## Preview and Hand-in
-Open root `review.html` directly in a browser, or optionally serve the static project locally. No npm installation, React build, Prisma migration, or `dist/` is required for this static deliverable.
+Open root `index.html`, `review.html`, and `schedule.html` directly in a browser with JavaScript disabled (or via a local static server). No npm installation, React build, Prisma migration, or `dist/` is required for this static deliverable.
 
-`PROTOTYPE.md` must describe the actual root paths `index.html`, `review.html`, and `schedule.html`, how to open them, the fictional dataset, static controls, changes from the reference screens, and known limitations. Mark missing/unimplemented screens honestly. Keep reference images in `docs/pa1/` distinct from implementation screenshots.
+`PROTOTYPE.md` must contain the 6 required rubric sections:
+1. **Team**: Full name and student ID of every member.
+2. **How to open it**: `"open index.html"` and state that no network connection is required.
+3. **Screens**: One row per page (`index.html`, `review.html`, `schedule.html`), the ClubFlow screen it comes from, what the user does there, and which page each of its links opens.
+4. **Your design choices**: Main ways the pages differ from the brief's reference screens, and why.
+5. **Not wired yet**: Controls that lead outside the three screens (e.g., search, settings, log out, export) left for later milestones.
+6. **CSS**: Plain CSS (`styles.css`), the spacing scale, and the breakpoints (`360px`, `768px`, `1280px`).
 
-Member 2's evidence uses `screenshots/review-360.png`, `screenshots/review-768.png`, and `screenshots/review-1280.png` when those images have actually been captured; record checks in `checks/`. Follow the current assignment/rubric for final packaging. Do not treat an earlier AI conversation's claims about grading, deadlines, or ZIP contents as verified requirements.
+Evidence directories at the repository root:
+- `screenshots/`: Full-page screenshots with JavaScript disabled for all 3 pages at 3 widths (`index-360.png`, `index-768.png`, `index-1280.png`, `review-360.png`, `review-768.png`, `review-1280.png`, `schedule-360.png`, `schedule-768.png`, `schedule-1280.png`). Keep reference images in `docs/` distinct from `screenshots/`.
+- `checks/`: W3C Nu HTML Checker results by File Upload (`0 errors`) for each page (`validator-index.png`/`.txt`, `validator-review.png`/`.txt`, `validator-schedule.png`/`.txt`).

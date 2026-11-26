@@ -1,0 +1,228 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+
+const credentials = {
+  executive: { email: "executive@example.test", password: "Exec-demo-2026" },
+  applicant: { email: "student-a@example.test", password: "Applicant-demo-2026" },
+  interviewer: { email: "interviewer-content@example.test", password: "Content-demo-2026" },
+};
+const params = { date: "2026-11-05", startsAt: "09:00", endsAt: "11:00", duration: 20 };
+const cases = JSON.parse(await readFile(new URL("./applications.json", import.meta.url), "utf8"));
+
+async function start(t, mode = "normal") {
+  const child = spawn(process.execPath, ["mock/server.mjs"], {
+    env: { ...process.env, MOCK_MODE: mode, PORT: "0" },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  const closed = once(child, "close");
+  t.after(async () => {
+    child.kill();
+    await closed;
+  });
+  const base = await new Promise((resolve, reject) => {
+    let output = "";
+    let error = "";
+    child.stdout.on("data", (chunk) => {
+      output += chunk;
+      const match = output.match(/listening at (http:\/\/[^\s]+)/);
+      if (match) resolve(match[1]);
+    });
+    child.stderr.on("data", (chunk) => { error += chunk; });
+    child.once("error", reject);
+    child.once("close", (code) => reject(new Error(`Mock exited with ${code}: ${error}`)));
+  });
+  async function request(path, { method = "GET", token, body } = {}) {
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    if (body !== undefined) headers["Content-Type"] = "application/json";
+    const response = await fetch(`${base}/api${path}`, {
+      method, headers, body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const type = response.headers.get("content-type");
+    const data = type?.startsWith("application/json") ? await response.json() : await response.text();
+    return { status: response.status, data, type };
+  }
+  const login = async (role) => {
+    const { status, data } = await request("/auth/login", { method: "POST", body: credentials[role] });
+    assert.equal(status, 200);
+    return data.token;
+  };
+  return { request, login };
+}
+
+test("roles, validation, scheduling guards and published outcomes in a single normal session", { timeout: 30000 }, async (t) => {
+  const { request, login } = await start(t);
+  const [exec, applicant, interviewer] = await Promise.all(Object.keys(credentials).map(login));
+  async function api(path, { status = 200, ...options } = {}) {
+    const result = await request(path, options);
+    assert.equal(result.status, status, `${options.method ?? "GET"} ${path}: ${JSON.stringify(result.data)}`);
+    return result.data;
+  }
+  const post = (path, body, status) => api(path, { method: "POST", token: exec, body, status });
+  const review = (id, body, status) => api(`/screening/${id}`, { method: "PATCH", token: exec, body, status });
+  const assign = (id, body, status) => api(`/schedule/assignments/${id}`, { method: "PUT", token: exec, body, status });
+  const submit = (body, status) => api("/applications", { method: "POST", token: applicant, body, status });
+  const setup = await api("/interview-setup", { token: exec });
+  const saveSetup = (body) => api("/interview-setup", { method: "PUT", token: exec, body });
+
+  await api("/campaign", { status: 401 });
+  await api("/screening", { token: applicant, status: 403 });
+  await api("/applications/A01/cv", { token: interviewer, status: 403 });
+  assert.deepEqual((await api("/interviews/mine", { token: interviewer })).interviews, []);
+
+  const { campaign } = await api("/campaign/public");
+  const { title, description, instructions, opensOn, closesOn, departments } = campaign;
+  const goodDraft = { title, description, instructions, opensOn, closesOn, departments };
+  const badDraft = structuredClone(goodDraft);
+  badDraft.departments[0].positions[0].quota = 0;
+  const draft = (body) => api("/campaign/draft", { method: "PUT", token: exec, body, status: body === badDraft ? 400 : 200 });
+  const bad = await draft(badDraft);
+  assert.ok(bad.error.fields["departments.0.positions.0.quota"]);
+  const changedTitle = title + " — updated";
+  const extraPosition = { ...departments[1].positions[0], id: "extra", title: "Extra position" };
+  const editedDepartments = [
+    departments[0],
+    { ...departments[1], positions: [...departments[1].positions, extraPosition] },
+  ];
+  await draft({ ...goodDraft, title: changedTitle, departments: editedDepartments });
+  assert.equal((await api("/campaign/public")).campaign.title, title);
+  await post("/campaign/publish");
+  assert.equal((await api("/campaign/public")).campaign.title, changedTitle);
+
+  const tooLong = await submit({ ...cases, motivation: Array(301).fill("word").join(" ") }, 400);
+  assert.ok(tooLong.error.fields.motivation);
+  const badPdf = await submit({ ...cases, cv: { ...cases.cv, base64: "dGV4dA==" } }, 400);
+  assert.ok(badPdf.error.fields["cv.base64"]);
+  const oversized = await submit({
+    ...cases, cv: { ...cases.cv, base64: Buffer.alloc(5 * 1024 * 1024 + 1).toString("base64") },
+  }, 400);
+  assert.ok(oversized.error.fields["cv.base64"]);
+  const created = await submit({ ...cases, motivation: Array(300).fill("word").join(" ") }, 201);
+  assert.equal(created.application.id, "A03");
+  assert.deepEqual((await submit({ positionId: "events" }, 200)).application, created.application);
+
+  await review("A01", { decision: "Shortlisted", internalNote: "Executive only" });
+  assert.equal((await api("/applications/A02", { token: applicant })).application.screeningStatus, "Pending");
+  assert.equal("internalNote" in (await api("/applications/A01", { token: applicant })).application, false);
+  await review("A02", { decision: "Shortlisted" });
+  await saveSetup({ ...setup.setup, interviewers: [] });
+  const { schedule: noQualification } = await post("/schedule/generate", params);
+  assert.equal(noQualification.rows[0].reason, "No qualified interviewer.");
+  await saveSetup({ ...setup.setup, interviewers: setup.setup.interviewers.map((person) => ({
+    ...person, availabilityIds: ["afternoon"],
+  })) });
+  const { schedule: noAvailability } = await post("/schedule/generate", params);
+  assert.equal(noAvailability.rows[0].reason, "No shared applicant and interviewer availability.");
+  await saveSetup({ ...setup.setup, roomIds: [] });
+  const { schedule: noRoom } = await post("/schedule/generate", params);
+  assert.equal(noRoom.rows[0].reason, "No selected room available at a shared time.");
+  await saveSetup(setup.setup);
+  const { schedule: generated } = await post("/schedule/generate", params);
+  assert.equal(generated.counts.proposed, 2);
+  assert.equal(generated.rows[0].endsAt, generated.rows[1].startsAt);
+  assert.equal((await api("/applications/A01", { token: applicant })).application.interview, null);
+  await post("/schedule/save");
+  assert.deepEqual((await post("/schedule/confirm", undefined, 409)).error.applicationIds, []);
+  await post("/demo/advance");
+  const closed = await submit({ ...cases, positionId: "extra" }, 409);
+  assert.equal(closed.error.code, "APPLICATIONS_NOT_OPEN");
+  assert.deepEqual((await post("/schedule/confirm", undefined, 409)).error.applicationIds, ["A03"]);
+  await review("A03", { decision: "Rejected" });
+
+  await assign("A02", { interviewerId: "U-CONTENT", roomId: "R201", startsAt: "09:20" }, 400);
+  const { schedule: partial } = await assign("A02", { interviewerId: "U-COMMS", roomId: "R202", startsAt: "09:10" });
+  assert.equal(partial.counts.conflict, 2);
+  assert.equal(partial.rows[0].reason, "Overlapping applicant.");
+  await saveSetup({ ...setup.setup, interviewers: [
+    { ...setup.setup.interviewers[0], positionIds: ["content", "communications"] },
+    setup.setup.interviewers[1],
+  ] });
+  const { schedule: shared } = await assign("A02", { interviewerId: "U-CONTENT", roomId: "R201", startsAt: "09:10" });
+  assert.equal(shared.rows[1].reason, "Overlapping applicant, interviewer, room.");
+  await post("/schedule/save");
+  assert.deepEqual((await post("/schedule/confirm", undefined, 409)).error.applicationIds, ["A01", "A02"]);
+  await assign("A02", { assignment: null });
+  await post("/schedule/save");
+  assert.deepEqual((await post("/schedule/confirm", undefined, 409)).error.applicationIds, ["A02"]);
+  await assign("A02", { interviewerId: "U-COMMS", roomId: "R202", startsAt: "09:20" });
+
+  await saveSetup({ ...setup.setup, roomIds: ["R201"] });
+  const { schedule: invalidated } = await api("/schedule", { token: exec });
+  assert.equal(invalidated.saved, false);
+  assert.equal(invalidated.rows[1].status, "Unassigned");
+  await assign("A02", { interviewerId: "U-COMMS", roomId: "R201", startsAt: "09:20" });
+  await post("/schedule/save");
+  const { schedule: confirmed } = await post("/schedule/confirm");
+  assert.equal(confirmed.status, "Confirmed");
+  const scheduleCsv = await request("/schedule/export", { token: exec });
+  assert.equal(scheduleCsv.type, "text/csv; charset=utf-8");
+  assert.match(scheduleCsv.data, /"A02".*"09:20","09:40","Proposed"/);
+  const screeningCsv = await request("/screening/export?status=Rejected", { token: exec });
+  assert.equal(screeningCsv.type, "text/csv; charset=utf-8");
+  assert.match(screeningCsv.data, /"A03".*"Rejected"/);
+  assert.doesNotMatch(screeningCsv.data, /A01|Executive only/);
+  await post("/schedule/generate", params, 409);
+  await review("A01", { internalNote: "No update after confirm" }, 409);
+  assert.equal((await api("/applications/A02", { token: applicant })).application.interview.startsAt, "09:20");
+  const pdf = await request("/applications/A01/cv", { token: interviewer });
+  assert.equal(pdf.type, "application/pdf");
+  assert.match(pdf.data, /^%PDF/);
+  await api("/applications/A02/cv", { token: interviewer, status: 403 });
+  await api("/interviews/A02", { token: interviewer, status: 403 });
+
+  const assessment = (status) => api("/interviews/A01/assessment", {
+    token: interviewer, status, method: "POST", body: { score: 5, feedback: "Strong writing." },
+  });
+  assert.equal((await assessment(409)).error.code, "INTERVIEW_NOT_FINISHED");
+  await post("/demo/advance");
+  await assessment(201);
+  assert.equal((await assessment(409)).error.code, "ASSESSMENT_EXISTS");
+  await api("/results/A01", { method: "PUT", token: exec, body: { decision: "Pass" } });
+  assert.equal((await api("/applications/A01", { token: applicant })).application.result, null);
+  assert.deepEqual((await api("/notifications", { token: applicant })).notifications, []);
+  await post("/results/publish");
+  assert.equal((await api("/applications/A01", { token: applicant })).application.result, "Pass");
+  assert.equal((await api("/applications/A02", { token: applicant })).application.result, null);
+  assert.deepEqual((await api("/notifications", { token: applicant })).notifications.map(({ applicationId }) => applicationId), ["A01"]);
+});
+
+test("mock modes, restart-safe token and reset", { timeout: 18000 }, async (t) => {
+  const normal = await start(t);
+  const token = await normal.login("executive");
+  assert.equal((await normal.request("/demo/advance", { method: "POST", token })).data.phase, "Closed");
+
+  const empty = await start(t, "empty");
+  const { data: publicData } = await empty.request("/campaign/public");
+  assert.equal(publicData.campaign.acceptingApplications, true);
+  assert.deepEqual(publicData.campaign.departments, []);
+  const { data: setup } = await empty.request("/interview-setup", { token });
+  assert.deepEqual(setup.setup.interviewers, []);
+  assert.deepEqual(setup.catalog.rooms, []);
+  const { data: screening } = await empty.request("/screening", { token });
+  assert.deepEqual(screening.applications, []);
+  assert.equal(screening.total, 0);
+  assert.deepEqual(screening.stats, { applications: 0, applicants: 0, pending: 0, shortlisted: 0, rejected: 0 });
+  const exported = await empty.request("/screening/export", { token });
+  assert.equal(exported.data.trimEnd().split("\n").length, 1);
+  await empty.request("/demo/advance", { method: "POST", token });
+  const confirmationError = await empty.request("/schedule/confirm", { method: "POST", token });
+  assert.equal(confirmationError.status, 409);
+  assert.deepEqual(confirmationError.data.error.applicationIds, []);
+
+  const error = await start(t, "error");
+  assert.equal(await error.login("executive"), token);
+  assert.deepEqual(await error.request("/campaign/public", { token }), {
+    status: 500,
+    data: { error: { code: "MOCK_ERROR", message: "The mock is in error mode.", fields: {} } },
+    type: "application/json; charset=utf-8",
+  });
+
+  const slow = await start(t, "slow");
+  const then = performance.now();
+  const { status, data } = await slow.request("/campaign", { token });
+  assert.equal(status, 200);
+  assert.equal(data.phase, "Open");
+  assert.ok(performance.now() - then >= 1800, "slow mode delays requests");
+});

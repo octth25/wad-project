@@ -9,13 +9,13 @@ Return `{campaign}` for the published snapshot. Returns 404 CAMPAIGN_NOT_PUBLISH
 Request
 
 ```http
-GET /api/campaign/public HTTP/1.1
+GET /api/campaign/public
 ```
 
 Response
 
 ```http
-HTTP/1.1 200
+HTTP/1.1 200 OK
 Content-Type: application/json
 
 {"campaign":{"id":"sab-2026","club":{"id":"sab","name":"Student Activities Board — SAB"},"title":"SAB Recruitment 2026","description":"Join SAB to plan activities and tell student stories.","instructions":"Upload a PDF CV and write a motivation statement.","opensOn":"2026-10-15","closesOn":"2026-10-30","departments":[{"id":"media","name":"Media & Communications","positions":[{"id":"content","title":"Content","quota":3,"description":"Write student stories.","requirements":"Clear writing."},{"id":"communications","title":"Communications","quota":2,"description":"Coordinate outreach.","requirements":"Team communication."}]},{"id":"operations","name":"Event Operations","positions":[{"id":"events","title":"Chuyên viên Điều phối Truyền thông và Hoạt động Sinh viên","quota":5,"description":"Plan campus events.","requirements":"Organization skills."}]}],"status":"Published","acceptingApplications":true}}
@@ -28,17 +28,17 @@ Return `{published,draft,phase,now,canAdvance}`. Either snapshot can be null. `n
 Request
 
 ```http
-GET /api/campaign HTTP/1.1
+GET /api/campaign
 Authorization: Bearer {{token:exec}}
 ```
 
 Response
 
 ```http
-HTTP/1.1 200
+HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"published":{"id":"sab-2026"},"draft":null,"phase":"Open","now":"2026-10-16T10:00:00+07:00","canAdvance":true}
+{"published":{"id":"sab-2026","club":{"id":"sab","name":"Student Activities Board — SAB"},"title":"SAB Recruitment 2026","description":"Join SAB to plan activities and tell student stories.","instructions":"Upload a PDF CV and write a motivation statement.","opensOn":"2026-10-15","closesOn":"2026-10-30","departments":[{"id":"media","name":"Media & Communications","positions":[{"id":"content","title":"Content","quota":3,"description":"Write student stories.","requirements":"Clear writing."},{"id":"communications","title":"Communications","quota":2,"description":"Coordinate outreach.","requirements":"Team communication."}]},{"id":"operations","name":"Event Operations","positions":[{"id":"events","title":"Chuyên viên Điều phối Truyền thông và Hoạt động Sinh viên","quota":5,"description":"Plan campus events.","requirements":"Organization skills."}]}],"status":"Published","acceptingApplications":true},"draft":null,"phase":"Open","now":"2026-10-16T10:00:00+07:00","canAdvance":true}
 ```
 
 ## PUT /api/campaign/draft
@@ -48,7 +48,7 @@ Save the working copy for preview. Body requires title (1–120 chars), descript
 Request
 
 ```http
-PUT /api/campaign/draft HTTP/1.1
+PUT /api/campaign/draft
 Authorization: Bearer {{token:exec}}
 Content-Type: application/json
 
@@ -58,10 +58,10 @@ Content-Type: application/json
 Response
 
 ```http
-HTTP/1.1 200
+HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"draft":{"id":"sab-2026","status":"Draft"}}
+{"draft":{"id":"sab-2026","club":{"id":"sab","name":"Student Activities Board — SAB"},"title":"SAB Recruitment 2026","description":"Join SAB to plan activities and tell student stories.","instructions":"Upload a PDF CV and write a motivation statement.","opensOn":"2026-10-15","closesOn":"2026-10-30","departments":[{"id":"media","name":"Media & Communications","positions":[{"id":"content","title":"Content","quota":3,"description":"Write student stories.","requirements":"Clear writing."},{"id":"communications","title":"Communications","quota":2,"description":"Coordinate outreach.","requirements":"Team communication."}]},{"id":"operations","name":"Event Operations","positions":[{"id":"events","title":"Chuyên viên Điều phối Truyền thông và Hoạt động Sinh viên","quota":5,"description":"Plan campus events.","requirements":"Organization skills."}]}],"status":"Draft"}}
 ```
 
 ## POST /api/campaign/publish
@@ -71,19 +71,20 @@ Publish the saved draft and clear it. Requires no request body. Returns `{campai
 Request
 
 ```http
-POST /api/campaign/publish HTTP/1.1
+POST /api/campaign/publish
 Authorization: Bearer {{token:exec}}
 ```
 
 Response
 
 ```http
-HTTP/1.1 200
+HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"campaign":{"id":"sab-2026","status":"Published","acceptingApplications":true}}
+{"campaign":{"id":"sab-2026","club":{"id":"sab","name":"Student Activities Board — SAB"},"title":"SAB Recruitment 2026","description":"Join SAB to plan activities and tell student stories.","instructions":"Upload a PDF CV and write a motivation statement.","opensOn":"2026-10-15","closesOn":"2026-10-30","departments":[{"id":"media","name":"Media & Communications","positions":[{"id":"content","title":"Content","quota":3,"description":"Write student stories.","requirements":"Clear writing."},{"id":"communications","title":"Communications","quota":2,"description":"Coordinate outreach.","requirements":"Team communication."}]},{"id":"operations","name":"Event Operations","positions":[{"id":"events","title":"Chuyên viên Điều phối Truyền thông và Hoạt động Sinh viên","quota":5,"description":"Plan campus events.","requirements":"Organization skills."}]}],"status":"Published","acceptingApplications":true}}
 ```
 
 ## Changes
 
 - 2026-11-26 — Initial PA#3 contract for team review.
+- 2026-11-26 — Aligned executable examples with the supplied course checker, including full response fields and canonical endpoint paths.

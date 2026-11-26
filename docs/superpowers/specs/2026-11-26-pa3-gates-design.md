@@ -26,4 +26,4 @@ Use one auth context and `useAuth()` with a tab-scoped session and session rehyd
 
 ## Evidence and ownership
 
-The branch publishes an implementation baseline for team review. Team sign-off and the lecturer's original checker must be recorded only after they occur. Repository tests execute every example in document order on a fresh normal server, then exercise schedule guards, privacy, lifecycle changes and all four mock modes. The original checker belongs to Trung to import with its original README and provenance.
+The branch publishes an implementation baseline for team review. Record actual team sign-off when it occurs. The original course checker and its README were supplied in the checkout by Phúc and copied unchanged to `tools/`. Run the checker in document order on a fresh normal server. Supplement it with runtime tests for schedule guards, privacy, lifecycle changes and all four mock modes.

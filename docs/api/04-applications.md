@@ -9,14 +9,14 @@ Return `{campaignId,date,windows}` for the published campaign and current interv
 Request
 
 ```http
-GET /api/application-options HTTP/1.1
+GET /api/application-options
 Authorization: Bearer {{token:studentA}}
 ```
 
 Response
 
 ```http
-HTTP/1.1 200
+HTTP/1.1 200 OK
 Content-Type: application/json
 
 {"campaignId":"sab-2026","date":"2026-11-05","windows":[{"id":"morning","startsAt":"09:00","endsAt":"11:00"},{"id":"afternoon","startsAt":"13:00","endsAt":"15:00"}]}
@@ -29,7 +29,7 @@ Submit a new application while the campaign is Open. Requires known positionId, 
 Request
 
 ```http
-POST /api/applications HTTP/1.1
+POST /api/applications
 Authorization: Bearer {{token:studentA}}
 Content-Type: application/json
 
@@ -39,10 +39,10 @@ Content-Type: application/json
 Response
 
 ```http
-HTTP/1.1 201
+HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"application":{"id":"A03","positionId":"events","screeningStatus":"Pending","student":{"name":"Nguyen Minh Student A","studentId":"DEMO-001","email":"student-a@example.test"},"cv":{"name":"demo-cv.pdf","mediaType":"application/pdf"},"interview":null,"result":null},"existing":false}
+{"application":{"id":"A03","positionId":"events","screeningStatus":"Pending","student":{"name":"Nguyen Minh Student A","studentId":"DEMO-001","email":"student-a@example.test"},"cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600},"interview":null,"result":null,"positionTitle":"Chuyên viên Điều phối Truyền thông và Hoạt động Sinh viên","submittedAt":"2026-10-16T10:00:00+07:00","motivation":"I would like to help organize campus events.","availabilityIds":["morning"]},"existing":false}
 ```
 
 ## POST /api/applications
@@ -52,7 +52,7 @@ Duplicate example. The original application remains unchanged.
 Request
 
 ```http
-POST /api/applications HTTP/1.1
+POST /api/applications
 Authorization: Bearer {{token:studentA}}
 Content-Type: application/json
 
@@ -62,10 +62,10 @@ Content-Type: application/json
 Response
 
 ```http
-HTTP/1.1 200
+HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"application":{"id":"A01","positionId":"content","screeningStatus":"Pending"},"existing":true}
+{"application":{"id":"A01","positionId":"content","screeningStatus":"Pending","positionTitle":"Content","student":{"name":"Nguyen Minh Student A","studentId":"DEMO-001","email":"student-a@example.test"},"submittedAt":"2026-10-15T09:00:00+07:00","motivation":"I want to write stories about student activities.","availabilityIds":["morning"],"cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600},"interview":null,"result":null},"existing":true}
 ```
 
 ## GET /api/applications/mine
@@ -75,17 +75,17 @@ Return `{applications}` with one record per position owned by this account, orde
 Request
 
 ```http
-GET /api/applications/mine HTTP/1.1
+GET /api/applications/mine
 Authorization: Bearer {{token:studentA}}
 ```
 
 Response
 
 ```http
-HTTP/1.1 200
+HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"applications":[{"id":"A01","positionId":"content","screeningStatus":"Pending"},{"id":"A02","positionId":"communications","screeningStatus":"Pending"},{"id":"A03","positionId":"events","screeningStatus":"Pending"}]}
+{"applications":[{"id":"A01","positionId":"content","screeningStatus":"Pending","positionTitle":"Content","student":{"name":"Nguyen Minh Student A","studentId":"DEMO-001","email":"student-a@example.test"},"submittedAt":"2026-10-15T09:00:00+07:00","motivation":"I want to write stories about student activities.","availabilityIds":["morning"],"cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600},"interview":null,"result":null},{"id":"A02","positionId":"communications","screeningStatus":"Pending","positionTitle":"Communications","student":{"name":"Nguyen Minh Student A","studentId":"DEMO-001","email":"student-a@example.test"},"submittedAt":"2026-10-15T09:20:00+07:00","motivation":"I want to coordinate outreach for SAB.","availabilityIds":["morning"],"cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600},"interview":null,"result":null},{"id":"A03","positionId":"events","screeningStatus":"Pending","positionTitle":"Chuyên viên Điều phối Truyền thông và Hoạt động Sinh viên","student":{"name":"Nguyen Minh Student A","studentId":"DEMO-001","email":"student-a@example.test"},"submittedAt":"2026-10-16T10:00:00+07:00","motivation":"I would like to help organize campus events.","availabilityIds":["morning"],"cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600},"interview":null,"result":null}]}
 ```
 
 ## GET /api/applications/A01
@@ -95,17 +95,17 @@ Read `{application}` by ID. Executive or owner only. Returns 404 APPLICATION_NOT
 Request
 
 ```http
-GET /api/applications/A01 HTTP/1.1
+GET /api/applications/A01
 Authorization: Bearer {{token:studentA}}
 ```
 
 Response
 
 ```http
-HTTP/1.1 200
+HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"application":{"id":"A01","positionId":"content","screeningStatus":"Pending","student":{"name":"Nguyen Minh Student A","studentId":"DEMO-001","email":"student-a@example.test"},"interview":null,"result":null}}
+{"application":{"id":"A01","positionId":"content","screeningStatus":"Pending","student":{"name":"Nguyen Minh Student A","studentId":"DEMO-001","email":"student-a@example.test"},"interview":null,"result":null,"positionTitle":"Content","submittedAt":"2026-10-15T09:00:00+07:00","motivation":"I want to write stories about student activities.","availabilityIds":["morning"],"cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600}}}
 ```
 
 ## GET /api/applications/A01/cv
@@ -115,17 +115,18 @@ Download the fictional PDF. Executive, owning Applicant, or the Interviewer assi
 Request
 
 ```http
-GET /api/applications/A01/cv HTTP/1.1
+GET /api/applications/A01/cv
 Authorization: Bearer {{token:studentA}}
 ```
 
 Response
 
 ```http
-HTTP/1.1 200
+HTTP/1.1 200 OK
 Content-Type: application/pdf
 ```
 
 ## Changes
 
 - 2026-11-26 — Initial PA#3 contract for team review.
+- 2026-11-26 — Aligned executable examples with the supplied course checker, including full response fields and canonical endpoint paths.

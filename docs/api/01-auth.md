@@ -9,7 +9,7 @@ Sign in as Executive. Body requires email (string, 1–254 characters, case-inse
 Request
 
 ```http
-POST /api/auth/login HTTP/1.1
+POST /api/auth/login
 Content-Type: application/json
 
 {"email":"executive@example.test","password":"Exec-demo-2026"}
@@ -18,7 +18,7 @@ Content-Type: application/json
 Response
 
 ```http
-HTTP/1.1 200
+HTTP/1.1 200 OK
 Content-Type: application/json
 
 {"token":"clubflow-demo-U-EXEC","user":{"id":"U-EXEC","name":"Nguyễn Minh Anh","role":"Executive","email":"executive@example.test"}}
@@ -31,7 +31,7 @@ Sign in as Applicant. Body requires email (string, 1–254 characters, case-inse
 Request
 
 ```http
-POST /api/auth/login HTTP/1.1
+POST /api/auth/login
 Content-Type: application/json
 
 {"email":"student-a@example.test","password":"Applicant-demo-2026"}
@@ -40,7 +40,7 @@ Content-Type: application/json
 Response
 
 ```http
-HTTP/1.1 200
+HTTP/1.1 200 OK
 Content-Type: application/json
 
 {"token":"clubflow-demo-U-STUDENT-A","user":{"id":"U-STUDENT-A","name":"Nguyen Minh Student A","role":"Applicant","email":"student-a@example.test"}}
@@ -53,7 +53,7 @@ Sign in as Interviewer. Body requires email (string, 1–254 characters, case-in
 Request
 
 ```http
-POST /api/auth/login HTTP/1.1
+POST /api/auth/login
 Content-Type: application/json
 
 {"email":"interviewer-content@example.test","password":"Content-demo-2026"}
@@ -62,7 +62,7 @@ Content-Type: application/json
 Response
 
 ```http
-HTTP/1.1 200
+HTTP/1.1 200 OK
 Content-Type: application/json
 
 {"token":"clubflow-demo-U-CONTENT","user":{"id":"U-CONTENT","name":"Trần Bảo Ngọc","role":"Interviewer","email":"interviewer-content@example.test"}}
@@ -75,7 +75,7 @@ Sign in as Interviewer. Body requires email (string, 1–254 characters, case-in
 Request
 
 ```http
-POST /api/auth/login HTTP/1.1
+POST /api/auth/login
 Content-Type: application/json
 
 {"email":"interviewer-comms@example.test","password":"Comms-demo-2026"}
@@ -84,7 +84,7 @@ Content-Type: application/json
 Response
 
 ```http
-HTTP/1.1 200
+HTTP/1.1 200 OK
 Content-Type: application/json
 
 {"token":"clubflow-demo-U-COMMS","user":{"id":"U-COMMS","name":"Phạm Đức Tùng","role":"Interviewer","email":"interviewer-comms@example.test"}}
@@ -97,14 +97,14 @@ Return the current User as `{user}`. The shared 401 rule applies.
 Request
 
 ```http
-GET /api/auth/me HTTP/1.1
+GET /api/auth/me
 Authorization: Bearer {{token:exec}}
 ```
 
 Response
 
 ```http
-HTTP/1.1 200
+HTTP/1.1 200 OK
 Content-Type: application/json
 
 {"user":{"id":"U-EXEC","name":"Nguyễn Minh Anh","role":"Executive","email":"executive@example.test"}}
@@ -113,3 +113,4 @@ Content-Type: application/json
 ## Changes
 
 - 2026-11-26 — Initial PA#3 contract for team review.
+- 2026-11-26 — Aligned executable examples with the supplied course checker, including full response fields and canonical endpoint paths.

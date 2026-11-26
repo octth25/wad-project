@@ -55,4 +55,4 @@ Node.js built-ins cover HTTP, filesystem loading and test execution without mock
 
 ## Not done
 
-The client and its Chromium, responsive, accessibility and rendered HTML checks follow the gates. Team cross-review and the lecturer's original checker require the team's actual review and source files.
+The client and its Chromium, responsive, accessibility and rendered HTML checks follow the gates. Team cross-review remains pending.

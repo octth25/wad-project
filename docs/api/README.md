@@ -19,47 +19,48 @@ Errors use `{"error":{"code":"VALIDATION_ERROR","message":"Check the submitted f
 
 ## Endpoint index
 
-Paths below omit the `/api` base.
+Paths below include the `/api` base.
 
 | Method and path | Role | Contract |
 |---|---|---|
-| `POST /auth/login` | Public | [01-auth](01-auth.md) |
-| `GET /auth/me` | All signed-in roles | [01-auth](01-auth.md) |
-| `GET /campaign/public` | Public | [02-campaigns](02-campaigns.md) |
-| `GET /campaign` | Executive | [02-campaigns](02-campaigns.md) |
-| `PUT /campaign/draft` | Executive | [02-campaigns](02-campaigns.md) |
-| `POST /campaign/publish` | Executive | [02-campaigns](02-campaigns.md) |
-| `POST /demo/advance` | Executive | [06-schedules](06-schedules.md) |
-| `GET /interview-setup` | Executive | [03-interview-setup](03-interview-setup.md) |
-| `PUT /interview-setup` | Executive | [03-interview-setup](03-interview-setup.md) |
-| `GET /application-options` | Applicant | [04-applications](04-applications.md) |
-| `POST /applications` | Applicant | [04-applications](04-applications.md) |
-| `GET /applications/mine` | Applicant | [04-applications](04-applications.md) |
-| `GET /applications/:id` | Executive, owning Applicant | [04-applications](04-applications.md) |
-| `GET /applications/:id/cv` | Executive, owning Applicant, assigned Interviewer after confirmation | [04-applications](04-applications.md) |
-| `GET /screening` | Executive | [05-screening](05-screening.md) |
-| `PATCH /screening/:id` | Executive | [05-screening](05-screening.md) |
-| `GET /screening/export` | Executive | [05-screening](05-screening.md) |
-| `GET /schedule` | Executive | [06-schedules](06-schedules.md) |
-| `POST /schedule/generate` | Executive | [06-schedules](06-schedules.md) |
-| `PUT /schedule/assignments/:id` | Executive | [06-schedules](06-schedules.md) |
-| `POST /schedule/save` | Executive | [06-schedules](06-schedules.md) |
-| `POST /schedule/confirm` | Executive | [06-schedules](06-schedules.md) |
-| `GET /schedule/export` | Executive | [06-schedules](06-schedules.md) |
-| `GET /interviews/mine` | Interviewer | [07-assessments](07-assessments.md) |
-| `GET /interviews/:id` | Assigned Interviewer | [07-assessments](07-assessments.md) |
-| `POST /interviews/:id/assessment` | Assigned Interviewer | [07-assessments](07-assessments.md) |
-| `GET /results` | Executive | [08-results](08-results.md) |
-| `PUT /results/:id` | Executive | [08-results](08-results.md) |
-| `POST /results/publish` | Executive | [08-results](08-results.md) |
-| `GET /notifications` | Applicant | [08-results](08-results.md) |
+| `POST /api/auth/login` | Public | [01-auth](01-auth.md) |
+| `GET /api/auth/me` | All signed-in roles | [01-auth](01-auth.md) |
+| `GET /api/campaign/public` | Public | [02-campaigns](02-campaigns.md) |
+| `GET /api/campaign` | Executive | [02-campaigns](02-campaigns.md) |
+| `PUT /api/campaign/draft` | Executive | [02-campaigns](02-campaigns.md) |
+| `POST /api/campaign/publish` | Executive | [02-campaigns](02-campaigns.md) |
+| `POST /api/demo/advance` | Executive | [06-schedules](06-schedules.md) |
+| `GET /api/interview-setup` | Executive | [03-interview-setup](03-interview-setup.md) |
+| `PUT /api/interview-setup` | Executive | [03-interview-setup](03-interview-setup.md) |
+| `GET /api/application-options` | Applicant | [04-applications](04-applications.md) |
+| `POST /api/applications` | Applicant | [04-applications](04-applications.md) |
+| `GET /api/applications/mine` | Applicant | [04-applications](04-applications.md) |
+| `GET /api/applications/:id` | Executive, owning Applicant | [04-applications](04-applications.md) |
+| `GET /api/applications/:id/cv` | Executive, owning Applicant, assigned Interviewer after confirmation | [04-applications](04-applications.md) |
+| `GET /api/screening` | Executive | [05-screening](05-screening.md) |
+| `PATCH /api/screening/:id` | Executive | [05-screening](05-screening.md) |
+| `GET /api/screening/export` | Executive | [05-screening](05-screening.md) |
+| `GET /api/schedule` | Executive | [06-schedules](06-schedules.md) |
+| `POST /api/schedule/generate` | Executive | [06-schedules](06-schedules.md) |
+| `PUT /api/schedule/assignments/:id` | Executive | [06-schedules](06-schedules.md) |
+| `POST /api/schedule/save` | Executive | [06-schedules](06-schedules.md) |
+| `POST /api/schedule/confirm` | Executive | [06-schedules](06-schedules.md) |
+| `GET /api/schedule/export` | Executive | [06-schedules](06-schedules.md) |
+| `GET /api/interviews/mine` | Interviewer | [07-assessments](07-assessments.md) |
+| `GET /api/interviews/:id` | Assigned Interviewer | [07-assessments](07-assessments.md) |
+| `POST /api/interviews/:id/assessment` | Assigned Interviewer | [07-assessments](07-assessments.md) |
+| `GET /api/results` | Executive | [08-results](08-results.md) |
+| `PUT /api/results/:id` | Executive | [08-results](08-results.md) |
+| `POST /api/results/publish` | Executive | [08-results](08-results.md) |
+| `GET /api/notifications` | Applicant | [08-results](08-results.md) |
 
 ## Running the examples
 
-Use a fresh normal server. Read this README first, then run the request and response pairs in filename and top-to-bottom order. Substitute `{{token:exec}}`, `{{token:studentA}}`, `{{token:int-content}}` and `{{token:int-comms}}` with the tokens from the corresponding sign-ins. HTTP response examples show status, relevant headers and significant JSON fields. The resource sections define the full shapes. For binary and CSV examples, check the media type. The repository integration suite replays these exchanges in order, checks JSON values, and tests guards and modes separately.
+Use a fresh normal server. Read this README first, then run the request and response pairs in filename and top-to-bottom order. Substitute `{{token:exec}}`, `{{token:studentA}}`, `{{token:int-content}}` and `{{token:int-comms}}` with the tokens from the corresponding sign-ins. HTTP response examples show status, relevant headers and full JSON fields. For binary and CSV examples, check the media type. The repository integration suite replays these exchanges in order, checks JSON values, and tests guards and modes separately.
 
 Normal responses use about 150 ms latency. Slow mode uses about 2 seconds. Error mode returns a common 500 error for every request except sign-in. Empty mode returns empty arrays recursively in successful responses while preserving objects and stored state. Collection totals are zero when their collections are empty. CSV exports in empty mode return the header only. Restart the process to change modes or reset state. Demo tokens survive a restart with the same account seed.
 
 ## Changes
 
 - 2026-11-26 — Initial endpoint index, shared types and response conventions for PA#3.
+- 2026-11-26 — Aligned executable examples with the supplied course checker, including full response fields and canonical endpoint paths.

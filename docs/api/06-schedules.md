@@ -9,17 +9,17 @@ Return `{schedule}` and derive current assignments, conflicts and counts from th
 Request
 
 ```http
-GET /api/schedule HTTP/1.1
+GET /api/schedule
 Authorization: Bearer {{token:exec}}
 ```
 
 Response
 
 ```http
-HTTP/1.1 200
+HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"schedule":{"status":"NotGenerated","rows":[],"counts":{"proposed":0,"conflict":0,"unassigned":0,"total":0}}}
+{"schedule":{"date":"2026-11-05","startsAt":"09:00","endsAt":"11:00","duration":20,"saved":false,"status":"NotGenerated","rows":[],"counts":{"proposed":0,"conflict":0,"unassigned":0,"total":0}}}
 ```
 
 ## POST /api/schedule/generate
@@ -29,7 +29,7 @@ Generate a new unsaved draft, with first-fit slots in chronological order, sorte
 Request
 
 ```http
-POST /api/schedule/generate HTTP/1.1
+POST /api/schedule/generate
 Authorization: Bearer {{token:exec}}
 Content-Type: application/json
 
@@ -39,10 +39,10 @@ Content-Type: application/json
 Response
 
 ```http
-HTTP/1.1 200
+HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"schedule":{"status":"Draft","saved":false,"rows":[{"applicationId":"A01","interviewerId":"U-CONTENT","roomId":"R201","startsAt":"09:00","endsAt":"09:20","status":"Proposed"},{"applicationId":"A02","interviewerId":"U-COMMS","roomId":"R201","startsAt":"09:20","endsAt":"09:40","status":"Proposed"}],"counts":{"proposed":2,"conflict":0,"unassigned":0,"total":2}}}
+{"schedule":{"date":"2026-11-05","startsAt":"09:00","endsAt":"11:00","duration":20,"status":"Draft","saved":false,"counts":{"proposed":2,"conflict":0,"unassigned":0,"total":2},"rows":[{"applicationId":"A01","interviewerId":"U-CONTENT","roomId":"R201","startsAt":"09:00","endsAt":"09:20","status":"Proposed","applicantName":"Nguyen Minh Student A","positionId":"content","positionTitle":"Content","interviewerName":"Trần Bảo Ngọc","roomName":"Room 201","reason":null,"conflictWith":[]},{"applicationId":"A02","interviewerId":"U-COMMS","roomId":"R201","startsAt":"09:20","endsAt":"09:40","status":"Proposed","applicantName":"Nguyen Minh Student A","positionId":"communications","positionTitle":"Communications","interviewerName":"Phạm Đức Tùng","roomName":"Room 201","reason":null,"conflictWith":[]}]}}
 ```
 
 ## PUT /api/schedule/assignments/A02
@@ -52,7 +52,7 @@ Edit or assign using known interviewerId and roomId and a startsAt aligned to th
 Request
 
 ```http
-PUT /api/schedule/assignments/A02 HTTP/1.1
+PUT /api/schedule/assignments/A02
 Authorization: Bearer {{token:exec}}
 Content-Type: application/json
 
@@ -62,10 +62,10 @@ Content-Type: application/json
 Response
 
 ```http
-HTTP/1.1 200
+HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"schedule":{"saved":false,"rows":[{"applicationId":"A01","interviewerId":"U-CONTENT","roomId":"R201","startsAt":"09:00","endsAt":"09:20","status":"Conflict","conflictWith":["A02"]},{"applicationId":"A02","interviewerId":"U-COMMS","roomId":"R202","startsAt":"09:00","endsAt":"09:20","status":"Conflict","conflictWith":["A01"]}],"counts":{"proposed":0,"conflict":2,"unassigned":0,"total":2}}}
+{"schedule":{"date":"2026-11-05","startsAt":"09:00","endsAt":"11:00","duration":20,"status":"Draft","saved":false,"counts":{"proposed":0,"conflict":2,"unassigned":0,"total":2},"rows":[{"applicationId":"A01","interviewerId":"U-CONTENT","roomId":"R201","startsAt":"09:00","endsAt":"09:20","status":"Conflict","conflictWith":["A02"],"applicantName":"Nguyen Minh Student A","positionId":"content","positionTitle":"Content","interviewerName":"Trần Bảo Ngọc","roomName":"Room 201","reason":"Overlapping applicant, interviewer or room assignment."},{"applicationId":"A02","interviewerId":"U-COMMS","roomId":"R202","startsAt":"09:00","endsAt":"09:20","status":"Conflict","conflictWith":["A01"],"applicantName":"Nguyen Minh Student A","positionId":"communications","positionTitle":"Communications","interviewerName":"Phạm Đức Tùng","roomName":"Room 202","reason":"Overlapping applicant, interviewer or room assignment."}]}}
 ```
 
 ## PUT /api/schedule/assignments/A02
@@ -75,7 +75,7 @@ Resolve the overlap while retaining the same application ID.
 Request
 
 ```http
-PUT /api/schedule/assignments/A02 HTTP/1.1
+PUT /api/schedule/assignments/A02
 Authorization: Bearer {{token:exec}}
 Content-Type: application/json
 
@@ -85,10 +85,10 @@ Content-Type: application/json
 Response
 
 ```http
-HTTP/1.1 200
+HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"schedule":{"saved":false,"rows":[{"applicationId":"A01","interviewerId":"U-CONTENT","roomId":"R201","startsAt":"09:00","endsAt":"09:20","status":"Proposed"},{"applicationId":"A02","interviewerId":"U-COMMS","roomId":"R202","startsAt":"09:20","endsAt":"09:40","status":"Proposed"}]}}
+{"schedule":{"date":"2026-11-05","startsAt":"09:00","endsAt":"11:00","duration":20,"status":"Draft","saved":false,"counts":{"proposed":2,"conflict":0,"unassigned":0,"total":2},"rows":[{"applicationId":"A01","interviewerId":"U-CONTENT","roomId":"R201","startsAt":"09:00","endsAt":"09:20","status":"Proposed","applicantName":"Nguyen Minh Student A","positionId":"content","positionTitle":"Content","interviewerName":"Trần Bảo Ngọc","roomName":"Room 201","reason":null,"conflictWith":[]},{"applicationId":"A02","interviewerId":"U-COMMS","roomId":"R202","startsAt":"09:20","endsAt":"09:40","status":"Proposed","applicantName":"Nguyen Minh Student A","positionId":"communications","positionTitle":"Communications","interviewerName":"Phạm Đức Tùng","roomName":"Room 202","reason":null,"conflictWith":[]}]}}
 ```
 
 ## POST /api/schedule/save
@@ -98,17 +98,17 @@ Save the draft, including any unresolved states, and return `{schedule}`. No pay
 Request
 
 ```http
-POST /api/schedule/save HTTP/1.1
+POST /api/schedule/save
 Authorization: Bearer {{token:exec}}
 ```
 
 Response
 
 ```http
-HTTP/1.1 200
+HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"schedule":{"status":"Draft","saved":true}}
+{"schedule":{"date":"2026-11-05","startsAt":"09:00","endsAt":"11:00","duration":20,"status":"Draft","saved":true,"counts":{"proposed":2,"conflict":0,"unassigned":0,"total":2},"rows":[{"applicationId":"A01","interviewerId":"U-CONTENT","roomId":"R201","startsAt":"09:00","endsAt":"09:20","status":"Proposed","applicantName":"Nguyen Minh Student A","positionId":"content","positionTitle":"Content","interviewerName":"Trần Bảo Ngọc","roomName":"Room 201","reason":null,"conflictWith":[]},{"applicationId":"A02","interviewerId":"U-COMMS","roomId":"R202","startsAt":"09:20","endsAt":"09:40","status":"Proposed","applicantName":"Nguyen Minh Student A","positionId":"communications","positionTitle":"Communications","interviewerName":"Phạm Đức Tùng","roomName":"Room 202","reason":null,"conflictWith":[]}]}}
 ```
 
 ## POST /api/schedule/confirm
@@ -118,17 +118,17 @@ Confirm a saved valid draft. Returns 409 CONFIRMATION_BLOCKED until the campaign
 Request
 
 ```http
-POST /api/schedule/confirm HTTP/1.1
+POST /api/schedule/confirm
 Authorization: Bearer {{token:exec}}
 ```
 
 Response
 
 ```http
-HTTP/1.1 409
+HTTP/1.1 409 Conflict
 Content-Type: application/json
 
-{"error":{"code":"CONFIRMATION_BLOCKED","applicationIds":[]}}
+{"error":{"code":"CONFIRMATION_BLOCKED","applicationIds":[],"message":"Applications must be closed before confirmation.","fields":{}}}
 ```
 
 ## POST /api/demo/advance
@@ -138,14 +138,14 @@ Mock-only control. With no body, move Upcoming to opening or Open to 00:00 on th
 Request
 
 ```http
-POST /api/demo/advance HTTP/1.1
+POST /api/demo/advance
 Authorization: Bearer {{token:exec}}
 ```
 
 Response
 
 ```http
-HTTP/1.1 200
+HTTP/1.1 200 OK
 Content-Type: application/json
 
 {"phase":"Closed","now":"2026-10-31T00:00:00+07:00","canAdvance":false}
@@ -158,17 +158,17 @@ Confirm after closing. UI reads the draft in GET /schedule for its summary befor
 Request
 
 ```http
-POST /api/schedule/confirm HTTP/1.1
+POST /api/schedule/confirm
 Authorization: Bearer {{token:exec}}
 ```
 
 Response
 
 ```http
-HTTP/1.1 200
+HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"schedule":{"status":"Confirmed","saved":true,"rows":[{"applicationId":"A01","interviewerId":"U-CONTENT","roomId":"R201","startsAt":"09:00","endsAt":"09:20","status":"Proposed"},{"applicationId":"A02","interviewerId":"U-COMMS","roomId":"R202","startsAt":"09:20","endsAt":"09:40","status":"Proposed"}],"counts":{"proposed":2,"conflict":0,"unassigned":0,"total":2}}}
+{"schedule":{"date":"2026-11-05","startsAt":"09:00","endsAt":"11:00","duration":20,"status":"Confirmed","saved":true,"counts":{"proposed":2,"conflict":0,"unassigned":0,"total":2},"rows":[{"applicationId":"A01","interviewerId":"U-CONTENT","roomId":"R201","startsAt":"09:00","endsAt":"09:20","status":"Proposed","applicantName":"Nguyen Minh Student A","positionId":"content","positionTitle":"Content","interviewerName":"Trần Bảo Ngọc","roomName":"Room 201","reason":null,"conflictWith":[]},{"applicationId":"A02","interviewerId":"U-COMMS","roomId":"R202","startsAt":"09:20","endsAt":"09:40","status":"Proposed","applicantName":"Nguyen Minh Student A","positionId":"communications","positionTitle":"Communications","interviewerName":"Phạm Đức Tùng","roomName":"Room 202","reason":null,"conflictWith":[]}]}}
 ```
 
 ## GET /api/schedule/export
@@ -178,17 +178,18 @@ Download CSV for the current table, including status and reason. Columns are App
 Request
 
 ```http
-GET /api/schedule/export HTTP/1.1
+GET /api/schedule/export
 Authorization: Bearer {{token:exec}}
 ```
 
 Response
 
 ```http
-HTTP/1.1 200
+HTTP/1.1 200 OK
 Content-Type: text/csv; charset=utf-8
 ```
 
 ## Changes
 
 - 2026-11-26 — Initial PA#3 contract for team review.
+- 2026-11-26 — Aligned executable examples with the supplied course checker, including full response fields and canonical endpoint paths.

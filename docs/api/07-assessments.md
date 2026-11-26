@@ -9,17 +9,17 @@ Return `{interviews}` of only this interviewer's confirmed assignments, ordered 
 Request
 
 ```http
-GET /api/interviews/mine HTTP/1.1
+GET /api/interviews/mine
 Authorization: Bearer {{token:int-content}}
 ```
 
 Response
 
 ```http
-HTTP/1.1 200
+HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"interviews":[{"id":"A01","startsAt":"09:00","endsAt":"09:20","assessment":null}]}
+{"interviews":[{"id":"A01","startsAt":"09:00","endsAt":"09:20","assessment":null,"applicationId":"A01","positionId":"content","positionTitle":"Content","applicantName":"Nguyen Minh Student A","date":"2026-11-05","roomId":"R201","roomName":"Room 201","cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600}}]}
 ```
 
 ## GET /api/interviews/A01
@@ -29,17 +29,17 @@ Return `{interview}` for an assigned confirmed interview. Returns 404 INTERVIEW_
 Request
 
 ```http
-GET /api/interviews/A01 HTTP/1.1
+GET /api/interviews/A01
 Authorization: Bearer {{token:int-content}}
 ```
 
 Response
 
 ```http
-HTTP/1.1 200
+HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"interview":{"id":"A01","roomId":"R201"}}
+{"interview":{"id":"A01","roomId":"R201","applicationId":"A01","positionId":"content","positionTitle":"Content","applicantName":"Nguyen Minh Student A","date":"2026-11-05","startsAt":"09:00","endsAt":"09:20","roomName":"Room 201","cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600},"assessment":null}}
 ```
 
 ## POST /api/demo/advance
@@ -49,14 +49,14 @@ Advance the confirmed flow past the interview date. See [Schedules](06-schedules
 Request
 
 ```http
-POST /api/demo/advance HTTP/1.1
+POST /api/demo/advance
 Authorization: Bearer {{token:exec}}
 ```
 
 Response
 
 ```http
-HTTP/1.1 200
+HTTP/1.1 200 OK
 Content-Type: application/json
 
 {"phase":"PostInterview","now":"2026-11-06T00:00:00+07:00","canAdvance":false}
@@ -69,7 +69,7 @@ Submit one assessment for the assigned interview. Body requires integer score 1�
 Request
 
 ```http
-POST /api/interviews/A01/assessment HTTP/1.1
+POST /api/interviews/A01/assessment
 Authorization: Bearer {{token:int-content}}
 Content-Type: application/json
 
@@ -79,10 +79,10 @@ Content-Type: application/json
 Response
 
 ```http
-HTTP/1.1 201
+HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"interview":{"id":"A01","assessment":{"score":5,"feedback":"Strong preparation."}}}
+{"interview":{"id":"A01","assessment":{"score":5,"feedback":"Strong preparation.","submittedAt":"2026-11-06T00:00:00+07:00"},"applicationId":"A01","positionId":"content","positionTitle":"Content","applicantName":"Nguyen Minh Student A","date":"2026-11-05","startsAt":"09:00","endsAt":"09:20","roomId":"R201","roomName":"Room 201","cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600}}}
 ```
 
 ## POST /api/interviews/A02/assessment
@@ -92,7 +92,7 @@ Assess the second interview using its assigned interviewer.
 Request
 
 ```http
-POST /api/interviews/A02/assessment HTTP/1.1
+POST /api/interviews/A02/assessment
 Authorization: Bearer {{token:int-comms}}
 Content-Type: application/json
 
@@ -102,12 +102,13 @@ Content-Type: application/json
 Response
 
 ```http
-HTTP/1.1 201
+HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"interview":{"id":"A02","assessment":{"score":3}}}
+{"interview":{"id":"A02","assessment":{"score":3,"feedback":"Develop clearer outreach examples.","submittedAt":"2026-11-06T00:00:00+07:00"},"applicationId":"A02","positionId":"communications","positionTitle":"Communications","applicantName":"Nguyen Minh Student A","date":"2026-11-05","startsAt":"09:20","endsAt":"09:40","roomId":"R202","roomName":"Room 202","cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600}}}
 ```
 
 ## Changes
 
 - 2026-11-26 — Initial PA#3 contract for team review.
+- 2026-11-26 — Aligned executable examples with the supplied course checker, including full response fields and canonical endpoint paths.

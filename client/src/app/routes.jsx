@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../features/auth/AuthContext.jsx";
 import LoginPage from "../features/auth/LoginPage.jsx";
 import { roleHome } from "../features/auth/paths.js";
+import { applicationHandoff, campaignRoutes } from "../features/campaigns/PublicCampaignPage.jsx";
 
 const homeTitle = {
   Executive: "Điều hành tuyển dụng",
@@ -19,17 +20,6 @@ function RoleHome() {
   );
 }
 
-function Home() {
-  const { user } = useAuth();
-  return (
-    <section className="panel">
-      <h1>ClubFlow</h1>
-      <p>Cổng tuyển dụng câu lạc bộ.</p>
-      <Link className="button" to={user ? roleHome[user.role] : "/login"}>{user ? "Trang của tôi" : "Đăng nhập"}</Link>
-    </section>
-  );
-}
-
 function NotFound() {
   return (
     <section className="panel">
@@ -41,7 +31,8 @@ function NotFound() {
 
 // Add feature-owned arrays of { path, Component, roles } here as they land.
 export const routes = [
-  { path: "/", Component: Home },
+  ...campaignRoutes,
+  applicationHandoff,
   { path: "/login", Component: LoginPage },
   ...Object.entries(roleHome).map(([role, path]) => ({ path, Component: RoleHome, roles: [role] })),
   { path: "*", Component: NotFound },

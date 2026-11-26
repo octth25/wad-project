@@ -143,3 +143,33 @@ Kept: Kept the concise `<option>` labels in `schedule.html` (lines 218–234): `
 Changed: Also shortened `#search-schedule`'s `placeholder` in `schedule.html` (line 265) from `"e.g., Lê Thu Hà, Nguyễn Thảo Vy, Room A..."` (`302.7px` wide) to `"Search name, room, or ID..."` (`189.7px` wide vs `229px` available width at `360px`) after visual inspection of `screenshots/schedule-360.png` showed the old placeholder clipping its last 5 characters at `360px`. Removed the `0.875rem` font-size override on `.schedule-page .form-control` at `@media (max-width: 48rem)` in `styles.css` so all `<input>` and `<select>` controls on `schedule.html` maintain the full `1rem` (`16px`) font size across all viewports.
 Rejected: Rejected keeping 55-character `<option>` strings inside native `<select>` elements that cannot wrap text on a `360px` viewport, and rejected shrinking `<select>` font sizes below `1rem` (`16px`) at `360px`.
 By hand: Visually inspected the recaptured `screenshots/schedule-360.png`, `screenshots/schedule-768.png`, and `screenshots/schedule-1280.png` at `deviceScaleFactor: 1` with JavaScript disabled to confirm that `"All 3 Rooms (A, B, C)"`, `"All 3 Department Panelists"`, and `"Search name, room, or ID..."` render completely inside their controls with zero truncation at all three widths (`143px / 253px`, `185.3px / 253px`, and `189.7px / 229px` at `360px`), while the full room and panelist names wrap cleanly in `.form-helper` below; re-ran the live W3C Nu HTML Checker (`https://validator.w3.org/nu/`) on `schedule.html` confirming `0 errors` and `0 warnings` (`checks/validator-schedule.txt` and `checks/validator-schedule.png`).
+
+## PA#3
+
+### November 26, 2026 — Read the team plan and implement G0–G2
+
+**Tool** Codex
+
+**Asked for** Identify the scope for student 24127107, summarize the mandatory gates, choose the G0 design and implement G0–G2 in the existing checkout.
+
+**Kept** The team plan's ownership and contract-first ordering, separate PA#3 app boundary, shared campaign timeline and independent A01/A02 records. The mock uses one Node process, in-memory state and four response modes.
+
+**Changed** The design review surfaced stale assignments after setup or screening changes. The mock now marks the schedule unsaved and revalidates the current shortlist and constraints. A partial-overlap test uses 09:00–09:20 and 09:10–09:30 to confirm the assignment guard checks intervals. Used a mock-local phase advance action so submissions survive closing and interview completion.
+
+**Rejected** A separate reset for each demo phase would have discarded the session in the middle of the story. Used one advancing clock instead.
+
+**By hand** No manual code edits or browser checks recorded. Codex ran the integration commands in checks/pa3/README.md.
+
+### November 26, 2026 — Recheck supplied course materials
+
+**Tool** Codex
+
+**Asked for** Read the rubric, checker and checker README added to the repository folder.
+
+**Kept** The supplied course checker and README unchanged in tools/. Verified both copies matched their supplied SHA-256 hashes.
+
+**Changed** Reading the checker exposed two mismatches in the initial contract draft. The endpoint index omitted the /api prefix, and several response examples showed subsets even though the checker matches every field name. Expanded the examples and corrected the endpoint table before committing the implementation. Added failed publication and Unassigned examples and ran the full checker.
+
+**Rejected** Characterizing the three PDF/CSV body notes as JSON value mismatches. The official README allows no response body in non-JSON examples, and the HTTP tests separately check those downloads.
+
+**By hand** Phúc supplied the original files. The course checker transcript records 46/46 examples, 30/30 endpoint coverage and zero FAIL lines.

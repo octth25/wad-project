@@ -1,0 +1,146 @@
+{
+  "clock": "2026-10-16T10:00:00+07:00",
+  "campaign": {
+    "id": "sab-2026",
+    "club": {
+      "id": "sab",
+      "name": "Student Activities Board — SAB"
+    },
+    "title": "SAB Recruitment 2026",
+    "description": "Join SAB to plan activities and tell student stories.",
+    "instructions": "Upload a PDF CV and write a motivation statement.",
+    "opensOn": "2026-10-15",
+    "closesOn": "2026-10-30",
+    "departments": [
+      {
+        "id": "media",
+        "name": "Media & Communications",
+        "positions": [
+          {
+            "id": "content",
+            "title": "Content",
+            "quota": 3,
+            "description": "Write student stories.",
+            "requirements": "Clear writing."
+          },
+          {
+            "id": "communications",
+            "title": "Communications",
+            "quota": 2,
+            "description": "Coordinate outreach.",
+            "requirements": "Team communication."
+          }
+        ]
+      },
+      {
+        "id": "operations",
+        "name": "Event Operations",
+        "positions": [
+          {
+            "id": "events",
+            "title": "Chuyên viên Điều phối Truyền thông và Hoạt động Sinh viên",
+            "quota": 5,
+            "description": "Plan campus events.",
+            "requirements": "Organization skills."
+          }
+        ]
+      }
+    ]
+  },
+  "windows": [
+    {
+      "id": "morning",
+      "startsAt": "09:00",
+      "endsAt": "11:00"
+    },
+    {
+      "id": "afternoon",
+      "startsAt": "13:00",
+      "endsAt": "15:00"
+    }
+  ],
+  "rooms": [
+    {
+      "id": "R201",
+      "name": "Room 201",
+      "availabilityIds": [
+        "morning",
+        "afternoon"
+      ]
+    },
+    {
+      "id": "R202",
+      "name": "Room 202",
+      "availabilityIds": [
+        "morning"
+      ]
+    }
+  ],
+  "setup": {
+    "date": "2026-11-05",
+    "startsAt": "09:00",
+    "endsAt": "11:00",
+    "duration": 20,
+    "interviewers": [
+      {
+        "id": "U-CONTENT",
+        "positionIds": [
+          "content",
+          "events"
+        ],
+        "availabilityIds": [
+          "morning"
+        ]
+      },
+      {
+        "id": "U-COMMS",
+        "positionIds": [
+          "communications"
+        ],
+        "availabilityIds": [
+          "morning"
+        ]
+      }
+    ],
+    "roomIds": [
+      "R201",
+      "R202"
+    ]
+  },
+  "applications": [
+    {
+      "id": "A01",
+      "applicantId": "U-STUDENT-A",
+      "positionId": "content",
+      "submittedAt": "2026-10-15T09:00:00+07:00",
+      "motivation": "I want to write stories about student activities.",
+      "student": {
+        "name": "Nguyen Minh Student A",
+        "studentId": "DEMO-001",
+        "email": "student-a@example.test"
+      },
+      "availabilityIds": [
+        "morning"
+      ],
+      "screeningStatus": "Pending",
+      "internalNote": ""
+    },
+    {
+      "id": "A02",
+      "applicantId": "U-STUDENT-A",
+      "positionId": "communications",
+      "submittedAt": "2026-10-15T09:20:00+07:00",
+      "motivation": "I want to coordinate outreach for SAB.",
+      "student": {
+        "name": "Nguyen Minh Student A",
+        "studentId": "DEMO-001",
+        "email": "student-a@example.test"
+      },
+      "availabilityIds": [
+        "morning"
+      ],
+      "screeningStatus": "Pending",
+      "internalNote": ""
+    }
+  ]
+}

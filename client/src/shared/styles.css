@@ -70,6 +70,7 @@ button, input { font: inherit; }
 .button--quiet { background: var(--surface); color: var(--accent); }
 .button:disabled { cursor: wait; }
 .button:hover:not(:disabled) { text-decoration: underline; }
+.role-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 
 @media (min-width: 768px) {
   .page-width { padding-inline: var(--space-6); }

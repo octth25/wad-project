@@ -12,10 +12,15 @@ const homeTitle = {
 
 function RoleHome() {
   const { user } = useAuth();
+  const tools = featureRoutes.filter((route) => route.homeLabel && route.roles?.includes(user.role));
   return (
     <section className="panel">
       <h1>{homeTitle[user.role]}</h1>
       <p>Xin chào, {user.name}.</p>
+      <nav aria-label="Công việc theo vai trò" className="role-actions">
+        <Link className="button button--quiet" to="/campaign">Xem chiến dịch tuyển dụng</Link>
+        {tools.map(({ path, homeLabel }) => <Link className="button" key={path} to={path}>{homeLabel}</Link>)}
+      </nav>
     </section>
   );
 }
@@ -29,10 +34,11 @@ function NotFound() {
   );
 }
 
-// Add feature-owned arrays of { path, Component, roles } here as they land.
+// Register feature-owned arrays here. homeLabel adds a link for eligible roles.
+const featureRoutes = [...campaignRoutes];
 export const routes = [
-  ...campaignRoutes,
-  applicationHandoff,
+  ...featureRoutes,
+  ...(!featureRoutes.some(({ path }) => path === applicationHandoff.path) ? [applicationHandoff] : []),
   { path: "/login", Component: LoginPage },
   ...Object.entries(roleHome).map(([role, path]) => ({ path, Component: RoleHome, roles: [role] })),
   { path: "*", Component: NotFound },

@@ -51,7 +51,7 @@ Paths below include the `/api` base.
 | `POST /api/interviews/:id/assessment` | Assigned Interviewer | [07-assessments](07-assessments.md) |
 | `GET /api/results` | Executive | [08-results](08-results.md) |
 | `PUT /api/results/:id` | Executive | [08-results](08-results.md) |
-| `POST /api/results/publish` | Executive | [08-results](08-results.md) |
+| `POST /api/applications/:id/result/publish` | Executive | [08-results](08-results.md) |
 | `GET /api/notifications` | Applicant | [08-results](08-results.md) |
 
 ## Running the examples
@@ -68,3 +68,4 @@ Normal responses use about 150 ms latency. Slow mode uses about 2 seconds. Error
 - 2026-11-26 — Aligned executable examples with the supplied course checker, including full response fields and canonical endpoint paths.
 - 2026-11-26 — Documented non-JSON checker notes and the shared URL encoding error.
 - 2026-11-26 — Documented default seed and first-run startup scenarios without changing the endpoint table.
+- 2026-11-26 — Updated the C11 endpoint index for per-application publication, per the team’s C11 decision.

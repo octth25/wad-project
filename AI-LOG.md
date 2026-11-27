@@ -229,3 +229,17 @@ By hand: Visually inspected the recaptured `screenshots/schedule-360.png`, `scre
 **Rejected** Using only the pre-published campaign for the first-creation demonstration. The first-run scenario exercises creation while the default seed remains available for checks.
 
 **By hand** Reviewed the 360 px campaign editor capture and the checker notes. The automated browser, Nu and mock results are recorded in checks/pa3/phuc/c3-campaign.md.
+
+### November 27, 2026 — PR #19 integration
+
+**Tool** Codex
+
+**Asked for** Resolve the active merge conflicts between Phúc and pa3.
+
+**Kept** The C1–C3 campaign and auth routes alongside the Applicant, Review, Results and Notifications features from pa3. Preserved first-run and per-application publication in the contract index.
+
+**Changed** Connected the real Apply route and its sign-in return. The initial checker and mock tests caught stale demo passwords. Synchronized the examples and fixtures and updated the first-run test to publish both applications individually.
+
+**Rejected** None.
+
+**Verification** Vite built successfully, all 18 client tests and all 3 mock scenarios passed, and the course checker accepted 49/49 examples for 30/30 endpoints. Headless Chrome confirmed that C1 reaches the real C5 form after sign-in, C3 links to C7, and both role homes retain their application and results links.

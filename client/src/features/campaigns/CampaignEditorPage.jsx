@@ -157,8 +157,10 @@ function CampaignEditor({ initial }) {
         {info.published && (
           <div className="campaign-editor__actions">
             <Link className="button button--quiet" to="/campaign">Xem chiến dịch công khai</Link>
-            {routes.filter(({path,homeLabel}) => nextPaths.has(path) && homeLabel).map(({ path, homeLabel }) =>
-              <Link key={path} className="button button--quiet" to={path}>{homeLabel}</Link>)}
+            {routes.filter(({ path, homePath, homeLabel }) => nextPaths.has(homePath ?? path) && homeLabel)
+              .map(({ path, homePath, homeLabel }) => (
+                <Link key={path} className="button button--quiet" to={homePath ?? path}>{homeLabel}</Link>
+              ))}
           </div>
         )}
       </header>

@@ -20,14 +20,14 @@ These credentials are fictional and only for the local mock.
 
 | Name in examples | Role | E-mail | Password |
 |---|---|---|---|
-| exec | Executive | executive@example.test | Exec-demo-2026 |
-| studentA | Applicant | student-a@example.test | Applicant-demo-2026 |
-| int-content | Interviewer | interviewer-content@example.test | Content-demo-2026 |
-| int-comms | Interviewer | interviewer-comms@example.test | Comms-demo-2026 |
+| exec | Executive | executive@example.test | wad-hcmus2026 |
+| studentA | Applicant | student-a@example.test | wad-hcmus2026 |
+| int-content | Interviewer | interviewer-content@example.test | wad-hcmus2026 |
+| int-comms | Interviewer | interviewer-comms@example.test | wad-hcmus2026 |
 
 ## Routes
 
-C1–C3 register the published campaign at `/` and `/campaign`, the sign-in and role home paths below, and the Executive campaign editor. The other feature routes document where their owners will integrate the screens. HTTP paths are relative to `/api`.
+C1–C3, C5–C7 and C11 are registered. The table also documents the pending C4 and C8–C10 routes. HTTP paths are relative to `/api`.
 
 | Client route | Role | Steps | API and prerequisites |
 |---|---|---|---|
@@ -43,11 +43,11 @@ C1–C3 register the published campaign at `/` and `/campaign`, the sign-in and 
 | `/executive/applications`, `/executive/applications/:id` | Executive | C7 | `GET /screening`, `GET /screening/export`, `GET /applications/:id`, `GET /applications/:id/cv`, `PATCH /screening/:id`. |
 | `/executive/schedule` | Executive | C8–C9 | `GET /schedule`, `POST /schedule/generate`, `PUT /schedule/assignments/:id`, `POST /schedule/save`, `GET /schedule/export`, `POST /schedule/confirm`. Generate after shortlisting. |
 | `/interviewer/interviews`, `/interviewer/interviews/:id` | Interviewer | C10 | `GET /interviews/mine`, `GET /interviews/:id`, `GET /applications/:id/cv`, `POST /interviews/:id/assessment`. Confirm first and reach interview end before submitting. |
-| `/executive/results` | Executive | C11 | `GET /results`, `PUT /results/:id`, `POST /results/publish`. Requires completed interview assessments for results being published. |
-| `/notifications` | Applicant | C11 | `GET /notifications`. Published results also appear in C6. |
+| `/executive/results` | Executive | C11 | Registered and linked from `/executive`. `GET /results`, `PUT /results/:id`, `POST /applications/:id/result/publish`. Recording and publication require a shortlisted application, its confirmed interview, and a submitted assessment. |
+| `/notifications` | Applicant | C11 | Registered and linked from `/applicant`. `GET /notifications`. Each published result links to that application's C6 detail. |
 | Unmatched paths | Any | C2 | Render a not-found page. |
 
-Feature modules export an array of `{ path, Component, roles }` for registration in `client/src/app/routes.jsx`. Omit `roles` for public routes. Use the exact role names from the API for protected routes. Supply `homeLabel` on a feature's entry route to add it to the eligible role home. An actual `/positions/:positionId/apply` feature route automatically replaces the protected C1 handoff. The C3 editor links to registered Interview Setup and Application Review entries that declare `homeLabel`.
+Feature modules export an array of `{ path, Component, roles }` for registration in `client/src/app/routes.jsx`. Omit `roles` for public routes. Use the exact role names from the API for protected routes. Supply `homeLabel` on a feature's entry route to add it to the eligible role home. If the route pattern has a parameter, use `homePath` for its concrete landing URL. The C5 route replaces the protected C1 handoff. The C3 editor links to registered Interview Setup and Application Review entries that declare `homeLabel`.
 
 Read auth through `useAuth()`. The context exposes `user`, `token`, `status`, `error`, `login`, `logout` and `retry`. The shared `request(path, { method, body, signal, responseType })` accepts a relative `/api/...` path and sends the current Bearer token. JSON is the default response type. Use `blob` for PDF and `text` for CSV. Errors expose `status`, `code`, `message` and `fields`.
 
@@ -63,4 +63,4 @@ Node.js built-ins cover HTTP, filesystem loading and test execution without mock
 
 ## Not done
 
-C1–C3 are implemented. The Apply route preserves the selected position and enforces Applicant access. The actual application form and subsequent UI depend on C4–C11 feature integration. The mock supports the first-run flow through results, and the full browser walkthrough remains pending. Team cross-review remains pending.
+C4 and C8–C10 frontend integration, the full browser walkthrough and team cross-review remain pending. The mock supports the first-run flow through per-application result publication.

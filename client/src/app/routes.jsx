@@ -1,9 +1,13 @@
 import { Link } from "react-router-dom";
+import { ApplicantPositions } from "../features/applicant/ApplicationsPages.jsx";
+import { applicantRoutes } from "../features/applicant/routes.jsx";
 import { useAuth } from "../features/auth/AuthContext.jsx";
 import LoginPage from "../features/auth/LoginPage.jsx";
 import { roleHome } from "../features/auth/paths.js";
 import { applicationHandoff, campaignRoutes } from "../features/campaigns/PublicCampaignPage.jsx";
 import { campaignEditorRoutes } from "../features/campaigns/CampaignEditorPage.jsx";
+import { resultRoutes } from "../features/results/routes.jsx";
+import { createReviewRoutes } from "../features/review/ReviewPage.jsx";
 
 const homeTitle = {
   Executive: "Điều hành tuyển dụng",
@@ -12,7 +16,7 @@ const homeTitle = {
 };
 
 function RoleHome() {
-  const { user } = useAuth();
+  const { user, token } = useAuth();
   const tools = featureRoutes.filter((route) => route.homeLabel && route.roles?.includes(user.role));
   return (
     <section className="panel">
@@ -20,8 +24,11 @@ function RoleHome() {
       <p>Xin chào, {user.name}.</p>
       <nav aria-label="Công việc theo vai trò" className="role-actions">
         <Link className="button button--quiet" to="/campaign">Xem chiến dịch tuyển dụng</Link>
-        {tools.map(({ path, homeLabel }) => <Link className="button" key={path} to={path}>{homeLabel}</Link>)}
+        {tools.map(({ path, homeLabel, homePath }) => (
+          <Link className="button" key={path} to={homePath ?? path}>{homeLabel}</Link>
+        ))}
       </nav>
+      {user.role === "Applicant" && <ApplicantPositions key={JSON.stringify([user.id, token])} />}
     </section>
   );
 }
@@ -36,7 +43,13 @@ function NotFound() {
 }
 
 // Register feature-owned arrays here. homeLabel adds a link for eligible roles.
-export const featureRoutes = [...campaignRoutes, ...campaignEditorRoutes];
+export const featureRoutes = [
+  ...campaignRoutes,
+  ...campaignEditorRoutes,
+  ...applicantRoutes,
+  ...createReviewRoutes(),
+  ...resultRoutes,
+];
 export const routes = [
   ...featureRoutes,
   ...(!featureRoutes.some(({ path }) => path === applicationHandoff.path) ? [applicationHandoff] : []),

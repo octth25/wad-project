@@ -5,9 +5,10 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
 const credentials = {
-  executive: { email: "executive@example.test", password: "Exec-demo-2026" },
-  applicant: { email: "student-a@example.test", password: "Applicant-demo-2026" },
-  interviewer: { email: "interviewer-content@example.test", password: "Content-demo-2026" },
+  executive: { email: "executive@example.test", password: "wad-hcmus2026" },
+  applicant: { email: "student-a@example.test", password: "wad-hcmus2026" },
+  interviewer: { email: "interviewer-content@example.test", password: "wad-hcmus2026" },
+  commsInterviewer: { email: "interviewer-comms@example.test", password: "wad-hcmus2026" },
 };
 const params = { date: "2026-11-05", startsAt: "09:00", endsAt: "11:00", duration: 20 };
 const cases = JSON.parse(await readFile(new URL("./applications.json", import.meta.url), "utf8"));
@@ -54,7 +55,7 @@ async function start(t, mode = "normal", scenario = "seeded") {
 
 test("roles, validation, scheduling guards and published outcomes in a single normal session", { timeout: 30000 }, async (t) => {
   const { request, login } = await start(t);
-  const [exec, applicant, interviewer] = await Promise.all(Object.keys(credentials).map(login));
+  const [exec, applicant, interviewer, commsInterviewer] = await Promise.all(Object.keys(credentials).map(login));
   async function api(path, { status = 200, ...options } = {}) {
     const result = await request(path, options);
     assert.equal(result.status, status, `${options.method ?? "GET"} ${path}: ${JSON.stringify(result.data)}`);
@@ -64,6 +65,20 @@ test("roles, validation, scheduling guards and published outcomes in a single no
   const review = (id, body, status) => api(`/screening/${id}`, { method: "PATCH", token: exec, body, status });
   const assign = (id, body, status) => api(`/schedule/assignments/${id}`, { method: "PUT", token: exec, body, status });
   const submit = (body, status) => api("/applications", { method: "POST", token: applicant, body, status });
+  const recordResult = (id, decision, status) => api(`/results/${id}`, {
+    method: "PUT", token: exec, body: { decision }, status,
+  });
+  const publishPath = (id) => `/applications/${id}/result/publish`;
+  const publishResult = (id, status) => post(publishPath(id), undefined, status);
+  async function assertResultEligibilityError(id, status, code) {
+    const [recordError, publishError] = await Promise.all([
+      recordResult(id, "Fail", status), publishResult(id, status),
+    ]);
+    for (const response of [recordError, publishError]) {
+      assert.equal(response.error.code, code);
+      assert.deepEqual(response.error.fields, {});
+    }
+  }
   const setup = await api("/interview-setup", { token: exec });
   const saveSetup = (body) => api("/interview-setup", { method: "PUT", token: exec, body });
 
@@ -106,6 +121,8 @@ test("roles, validation, scheduling guards and published outcomes in a single no
   await review("A01", { decision: "Shortlisted", internalNote: "Executive only" });
   assert.equal((await api("/applications/A02", { token: applicant })).application.screeningStatus, "Pending");
   assert.equal("internalNote" in (await api("/applications/A01", { token: applicant })).application, false);
+  await assertResultEligibilityError("A02", 409, "APPLICATION_NOT_SHORTLISTED");
+  await assertResultEligibilityError("unknown", 404, "APPLICATION_NOT_FOUND");
   await review("A02", { decision: "Shortlisted" });
   await saveSetup({ ...setup.setup, interviewers: [] });
   const { schedule: noQualification } = await post("/schedule/generate", params);
@@ -123,6 +140,8 @@ test("roles, validation, scheduling guards and published outcomes in a single no
   assert.equal(generated.counts.proposed, 2);
   assert.equal(generated.rows[0].endsAt, generated.rows[1].startsAt);
   assert.equal((await api("/applications/A01", { token: applicant })).application.interview, null);
+  assert.deepEqual((await api("/results", { token: exec })).results, []);
+  await assertResultEligibilityError("A01", 409, "SCHEDULE_NOT_CONFIRMED");
   await post("/schedule/save");
   assert.deepEqual((await post("/schedule/confirm", undefined, 409)).error.applicationIds, []);
   await post("/demo/advance");
@@ -172,6 +191,14 @@ test("roles, validation, scheduling guards and published outcomes in a single no
   await api("/applications/A02/cv", { token: interviewer, status: 403 });
   await api("/interviews/A02", { token: interviewer, status: 403 });
 
+  const { results: awaitingAssessments } = await api("/results", { token: exec });
+  assert.deepEqual(awaitingAssessments.map(({ applicationId, assessment }) => [applicationId, assessment]), [
+    ["A01", null], ["A02", null],
+  ]);
+  await assertResultEligibilityError("A01", 409, "ASSESSMENT_REQUIRED");
+  await assertResultEligibilityError("A03", 409, "APPLICATION_NOT_SHORTLISTED");
+  await api(publishPath("A01"), { method: "POST", token: applicant, status: 403 });
+
   const assessment = (status) => api("/interviews/A01/assessment", {
     token: interviewer, status, method: "POST", body: { score: 5, feedback: "Strong writing." },
   });
@@ -179,13 +206,34 @@ test("roles, validation, scheduling guards and published outcomes in a single no
   await post("/demo/advance");
   await assessment(201);
   assert.equal((await assessment(409)).error.code, "ASSESSMENT_EXISTS");
-  await api("/results/A01", { method: "PUT", token: exec, body: { decision: "Pass" } });
-  assert.equal((await api("/applications/A01", { token: applicant })).application.result, null);
+  await api("/interviews/A02/assessment", {
+    token: commsInterviewer, status: 201, method: "POST", body: { score: 3, feedback: "More outreach examples." },
+  });
+  assert.equal((await publishResult("A01", 409)).error.code, "RESULT_NOT_RECORDED");
+  assert.ok((await recordResult("A01", "Pending", 400)).error.fields.decision);
+  const { result: draftA01 } = await recordResult("A01", "Pass");
+  const { result: draftA02 } = await recordResult("A02", "Fail");
+  assert.deepEqual([draftA01.decision, draftA01.publishedAt, draftA02.decision, draftA02.publishedAt], [
+    "Pass", null, "Fail", null,
+  ]);
+  const applicantView = async (id) => (await api(`/applications/${id}`, { token: applicant })).application;
+  assert.equal((await applicantView("A01")).result, null);
+  assert.equal((await applicantView("A02")).result, null);
   assert.deepEqual((await api("/notifications", { token: applicant })).notifications, []);
-  await post("/results/publish");
-  assert.equal((await api("/applications/A01", { token: applicant })).application.result, "Pass");
-  assert.equal((await api("/applications/A02", { token: applicant })).application.result, null);
-  assert.deepEqual((await api("/notifications", { token: applicant })).notifications.map(({ applicationId }) => applicationId), ["A01"]);
+
+  const published = { result: { ...draftA01, publishedAt: "2026-11-06T00:00:00+07:00" } };
+  assert.deepEqual(await Promise.all([publishResult("A01"), publishResult("A01")]), [published, published]);
+  assert.deepEqual(await publishResult("A01"), published);
+  assert.equal((await recordResult("A01", "Pass", 409)).error.code, "RESULT_PUBLISHED");
+  assert.deepEqual((await api("/results", { token: exec })).results, [published.result, draftA02]);
+  assert.equal((await applicantView("A01")).result, "Pass");
+  assert.equal((await applicantView("A02")).result, null);
+  const rejected = await applicantView("A03");
+  assert.equal(rejected.screeningStatus, "Rejected");
+  assert.equal(rejected.result, null);
+  assert.deepEqual((await api("/notifications", { token: applicant })).notifications, [{
+    id: "N-A01", applicationId: "A01", positionTitle: "Content", result: "Pass", publishedAt: published.result.publishedAt,
+  }]);
 });
 
 test("mock modes, restart-safe token and reset", { timeout: 18000 }, async (t) => {
@@ -285,6 +333,6 @@ test("first-run creates and publishes one campaign, then completes recruitment w
     await api(`/interviews/${applicationId}/assessment`, interviewer, "POST", {score: 5, feedback: "Ready"}, 201);
     await api(`/results/${applicationId}`, exec, "PUT", {decision: "Pass"});
   }
-  await api("/results/publish", exec, "POST");
+  for (const id of ["A01", "A02"]) await api(`/applications/${id}/result/publish`, exec, "POST");
   assert.deepEqual((await api("/applications/mine", applicant)).applications.map(({id,result})=>[id,result]), [["A01","Pass"],["A02","Pass"]]);
 });

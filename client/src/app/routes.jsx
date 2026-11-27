@@ -7,6 +7,7 @@ import { roleHome } from "../features/auth/paths.js";
 import { applicationHandoff, campaignRoutes } from "../features/campaigns/PublicCampaignPage.jsx";
 import { campaignEditorRoutes } from "../features/campaigns/CampaignEditorPage.jsx";
 import { interviewSetupRoutes } from "../features/interview-setup/InterviewSetupPage.jsx";
+import { interviewerRoutes } from "../features/interviewer/InterviewerPages.jsx";
 import { resultRoutes } from "../features/results/routes.jsx";
 import { createReviewRoutes } from "../features/review/ReviewPage.jsx";
 import { scheduleRoutes } from "../features/scheduling/InterviewSchedulePage.jsx";
@@ -52,6 +53,7 @@ export const featureRoutes = [
   ...createReviewRoutes({ scheduleAvailable: true }),
   ...interviewSetupRoutes,
   ...scheduleRoutes,
+  ...interviewerRoutes,
   ...resultRoutes,
 ];
 

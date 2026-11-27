@@ -1,4 +1,4 @@
-.schedule-page {
+.panel.schedule-page {
   max-width: 100%;
 }
 
@@ -191,6 +191,7 @@
 
 .schedule-page__table {
   width: 100%;
+  min-width: 60rem;
   border-collapse: collapse;
   text-align: left;
 }
@@ -200,11 +201,17 @@
   padding: var(--space-3);
   border-block-end: 1px solid var(--line);
   vertical-align: top;
+  overflow-wrap: break-word;
 }
 
 .schedule-page__table th {
   font-weight: 700;
   background: var(--surface);
+  white-space: nowrap;
+}
+
+.schedule-page__table .button {
+  white-space: nowrap;
 }
 
 .schedule-page__table tfoot td {

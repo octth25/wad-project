@@ -187,3 +187,59 @@ By hand: Visually inspected the recaptured `screenshots/schedule-360.png`, `scre
 **Rejected** None.
 
 **By hand** No manual browser checks recorded. Automated checks and their results are in checks/pa3/phuc/client-foundation.md.
+
+### November 26, 2026 — C1 public campaign
+
+**Tool** Codex
+
+**Asked for** Implement C1–C3, follow the G0–G2 agreements, and keep each step in its own commit.
+
+**Kept** The existing public campaign endpoint and the Applicant return-path design. Used API data for all campaign copy, position data and dates.
+
+**Changed** Added the campaign page and accessible Apply links. The protected handoff preserves the selected position until the C5 form is integrated.
+
+**Rejected** None.
+
+**By hand** Reviewed the tablet campaign capture. The Chrome, Nu and Node results are recorded in checks/pa3/phuc/c1-campaign.md.
+
+### November 26, 2026 — C2 sign-in and role routing
+
+**Tool** Codex
+
+**Asked for** Complete the sign-in, role access and route behavior in C2.
+
+**Kept** The shared AuthContext, session restoration and sign-out behavior from the foundation.
+
+**Changed** Added field validation, cancellation when navigating away, and a guard against duplicate login submission. Registered feature pages can supply a label for their role home.
+
+**Rejected** None.
+
+**By hand** No manual interaction recorded. Chrome checked all four accounts and mocked response modes. The results are in checks/pa3/phuc/c2-auth.md.
+
+### November 26, 2026 — C3 first publication
+
+**Tool** Codex
+
+**Asked for** Build the campaign editor and implement the agreed first-publication demonstration.
+
+**Kept** The default seeded startup for the checker and direct A01/A02 URLs. Reused the existing campaign endpoints and editor and publishing rules from the contract.
+
+**Changed** Added an opt-in empty startup and tested it first. The test initially received a published fixture where it expected null. Added first-run state loading and verified the sequence through published outcomes. The client handles save, private preview, publish, field errors, demo transitions and read-only after confirmation.
+
+**Rejected** Using only the pre-published campaign for the first-creation demonstration. The first-run scenario exercises creation while the default seed remains available for checks.
+
+**By hand** Reviewed the 360 px campaign editor capture and the checker notes. The automated browser, Nu and mock results are recorded in checks/pa3/phuc/c3-campaign.md.
+
+### November 27, 2026 — PR #19 integration
+
+**Tool** Codex
+
+**Asked for** Resolve the active merge conflicts between Phúc and pa3.
+
+**Kept** The C1–C3 campaign and auth routes alongside the Applicant, Review, Results and Notifications features from pa3. Preserved first-run and per-application publication in the contract index.
+
+**Changed** Connected the real Apply route and its sign-in return. The initial checker and mock tests caught stale demo passwords. Synchronized the examples and fixtures and updated the first-run test to publish both applications individually.
+
+**Rejected** None.
+
+**Verification** Vite built successfully, all 18 client tests and all 3 mock scenarios passed, and the course checker accepted 49/49 examples for 30/30 endpoints. Headless Chrome confirmed that C1 reaches the real C5 form after sign-in, C3 links to C7, and both role homes retain their application and results links.

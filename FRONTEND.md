@@ -20,14 +20,14 @@ These credentials are fictional and only for the local mock.
 
 | Name in examples | Role | E-mail | Password |
 |---|---|---|---|
-| exec | Executive | executive@example.test | Exec-demo-2026 |
-| studentA | Applicant | student-a@example.test | Applicant-demo-2026 |
-| int-content | Interviewer | interviewer-content@example.test | Content-demo-2026 |
-| int-comms | Interviewer | interviewer-comms@example.test | Comms-demo-2026 |
+| exec | Executive | executive@example.test | wad-hcmus2026 |
+| studentA | Applicant | student-a@example.test | wad-hcmus2026 |
+| int-content | Interviewer | interviewer-content@example.test | wad-hcmus2026 |
+| int-comms | Interviewer | interviewer-comms@example.test | wad-hcmus2026 |
 
 ## Routes
 
-The foundation registers `/` as a landing page, `/login` as the sign-in page, and the three role home paths below. The feature routes in this table describe the PA#3 flow as each owner adds their screens. HTTP paths are relative to `/api`.
+C1–C3, C5–C7 and C11 are registered. The table also documents the pending C4 and C8–C10 routes. HTTP paths are relative to `/api`.
 
 | Client route | Role | Steps | API and prerequisites |
 |---|---|---|---|
@@ -47,13 +47,15 @@ The foundation registers `/` as a landing page, `/login` as the sign-in page, an
 | `/notifications` | Applicant | C11 | Registered and linked from `/applicant`. `GET /notifications`. Each published result links to that application's C6 detail. |
 | Unmatched paths | Any | C2 | Render a not-found page. |
 
-Feature modules export an array of `{ path, Component, roles }` for registration in `client/src/app/routes.jsx`. Omit `roles` for public routes. Use the exact role names from the API for protected routes.
+Feature modules export an array of `{ path, Component, roles }` for registration in `client/src/app/routes.jsx`. Omit `roles` for public routes. Use the exact role names from the API for protected routes. Supply `homeLabel` on a feature's entry route to add it to the eligible role home. If the route pattern has a parameter, use `homePath` for its concrete landing URL. The C5 route replaces the protected C1 handoff. The C3 editor links to registered Interview Setup and Application Review entries that declare `homeLabel`.
 
 Read auth through `useAuth()`. The context exposes `user`, `token`, `status`, `error`, `login`, `logout` and `retry`. The shared `request(path, { method, body, signal, responseType })` accepts a relative `/api/...` path and sends the current Bearer token. JSON is the default response type. Use `blob` for PDF and `text` for CSV. Errors expose `status`, `code`, `message` and `fields`.
 
 ## Product owner decisions
 
-The local mock clock and fixture accounts are implementation decisions. See [Foundation design](docs/superpowers/specs/2026-11-26-pa3-gates-design.md). No separate product-owner post is cited for these decisions.
+The local mock clock, fixture accounts and first-run startup are implementation decisions. See [Foundation design](docs/superpowers/specs/2026-11-26-pa3-gates-design.md). No separate product-owner post is cited for these decisions.
+
+For the C3 first-publication demo, start the mock once with `MOCK_SCENARIO=first-run` and `MOCK_MODE=normal`. Sign in as Executive and open the campaign editor. Create one campaign with Content and Communications during the shared October 15–30 application window, save the draft, preview it, and publish it. Verify the public view was empty before publication. Continue on the same mock session and use the editor's demo clock to close applications and advance past the confirmed interview. For seeded direct URLs and the checker, use the default startup scenario. See [Mock commands](mock/README.md).
 
 ## Libraries
 
@@ -61,4 +63,4 @@ Node.js built-ins cover HTTP, filesystem loading and test execution without mock
 
 ## Not done
 
-The foundation includes sign-in, role homes, route guards and the shared layout. The C11 Executive results and Applicant notifications screens are registered. Campaign browsing and editing, remaining feature screens and their navigation links, and full-flow verification remain pending. Team cross-review remains pending.
+C4 and C8–C10 frontend integration, the full browser walkthrough and team cross-review remain pending. The mock supports the first-run flow through per-application result publication.

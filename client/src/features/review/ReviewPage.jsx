@@ -86,5 +86,8 @@ export function createReviewRoutes({ scheduleAvailable = false } = {}) {
     const { user, token } = useAuth();
     return <ReviewSession key={JSON.stringify([user.id, token])} scheduleAvailable={scheduleAvailable} />;
   }
-  return [{ path: reviewPath + "/:id?", Component: ReviewRoute, roles: ["Executive"] }];
+  return [{
+    path: reviewPath + "/:id?", Component: ReviewRoute, roles: ["Executive"],
+    homePath: reviewPath, homeLabel: "Duyệt hồ sơ ứng tuyển",
+  }];
 }

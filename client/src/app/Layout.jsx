@@ -3,7 +3,7 @@ import { Link, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../features/auth/AuthContext.jsx";
 import { roleHome } from "../features/auth/paths.js";
 
-export default function Layout() {
+export default function Layout({ featureRoutes }) {
   const { user, status, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -31,7 +31,7 @@ export default function Layout() {
         </div>
       </header>
       <main className="page-width app-main" id="main" tabIndex={-1}>
-        <Outlet />
+        <Outlet context={featureRoutes} />
       </main>
       <footer className="app-footer">
         <div className="page-width">ClubFlow</div>

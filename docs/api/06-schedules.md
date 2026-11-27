@@ -156,7 +156,7 @@ Content-Type: application/json
 
 ## POST /api/demo/advance
 
-Mock-only control. With no body, move Upcoming to opening or Open to 00:00 on the day after closing. Closed can advance to the day after the interview once confirmed. No records are removed. Returns `{phase,now,canAdvance}` or 409 DEMO_PHASE_BLOCKED when no transition is available.
+Mock-only control. With no body, move Upcoming to opening or Open to 00:00 on the day after closing. Closed can advance to the day after the interview once confirmed. No records are removed. Returns `{phase,now,canAdvance}` or 409 DEMO_PHASE_BLOCKED when no transition is available, including before the first publication.
 
 Request
 
@@ -213,6 +213,8 @@ Content-Type: text/csv; charset=utf-8
 ```
 
 ## Changes
+
+- 2026-11-26 — Documented that the demo clock is blocked before the first campaign publication.
 
 - 2026-11-26 — Initial PA#3 contract for team review.
 - 2026-11-26 — Aligned executable examples with the supplied course checker, including full response fields and canonical endpoint paths.

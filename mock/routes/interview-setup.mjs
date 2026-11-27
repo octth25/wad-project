@@ -1,4 +1,4 @@
-import { invalid, ok, requireUnlocked, route } from "../lib/http.mjs";
+import { fail, invalid, ok, requireUnlocked, route } from "../lib/http.mjs";
 import { executive, markScheduleUnsaved, positions } from "../lib/state.mjs";
 import { isDate, isTime, knownIds, minutes } from "../lib/validation.mjs";
 
@@ -30,6 +30,7 @@ function validateInterviewers(fields, value, state) {
 
 function replaceSetup({ state, body }) {
   requireUnlocked(state);
+  if (!state.published) fail(409, "CAMPAIGN_NOT_PUBLISHED", "Publish a campaign before configuring interviews.");
   const fields = {};
   const { date, startsAt, endsAt, duration, interviewers, roomIds } = body;
   if (!isDate(date) || date <= state.published.closesOn || date < state.clock.slice(0, 10)) {

@@ -1,0 +1,105 @@
+.applicant-page h2 {
+  margin-block: var(--space-5) var(--space-2);
+  line-height: 1.3;
+}
+
+.applicant-page .applicant-list {
+  list-style: none;
+  margin: 0 0 var(--space-5);
+  padding: 0;
+}
+
+.applicant-page .applicant-list > li {
+  border-block-start: 1px solid var(--line);
+  padding-block: var(--space-4);
+}
+
+.applicant-page .applicant-list h2 {
+  margin-block-start: 0;
+}
+
+.applicant-page .applicant-positions > li {
+  border: 0;
+  padding-block: var(--space-1);
+}
+
+.applicant-page .applicant-positions .button {
+  justify-content: start;
+}
+
+.applicant-page .applicant-progress {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+}
+
+.applicant-page .applicant-progress dt {
+  font-weight: 650;
+}
+
+.applicant-page .applicant-progress dd {
+  margin: 0;
+}
+
+.applicant-page .applicant-motivation {
+  white-space: pre-wrap;
+}
+
+.applicant-page .applicant-form {
+  margin-block-end: var(--space-5);
+}
+
+.applicant-page .applicant-fields {
+  min-inline-size: 0;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  border: 0;
+}
+
+.applicant-page .applicant-fields legend {
+  margin-block-end: var(--space-3);
+  padding: 0;
+  font-weight: 650;
+}
+
+.applicant-page .applicant-availability {
+  margin-block-end: 0;
+}
+
+.applicant-page .applicant-window {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  width: fit-content;
+  cursor: pointer;
+}
+
+.applicant-page .form-field textarea {
+  width: 100%;
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--space-1);
+  font: inherit;
+  resize: vertical;
+}
+
+.applicant-page .form-field input[type="file"] {
+  min-inline-size: 0;
+}
+
+.applicant-page #applicant-word-count {
+  margin: 0;
+}
+
+.applicant-page .applicant-form [aria-invalid="true"]:not([type="checkbox"]) {
+  border-color: var(--danger);
+}
+
+@media (min-width: 768px) {
+  .applicant-page .applicant-student {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-4);
+  }
+}

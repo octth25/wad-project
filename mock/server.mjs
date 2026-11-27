@@ -13,12 +13,17 @@ import { routes as results } from "./routes/results.mjs";
 
 const modes = { normal: 150, slow: 2000, error: 150, empty: 150 };
 const mode = process.env.MOCK_MODE ?? "normal";
+const scenario = process.env.MOCK_SCENARIO ?? "seeded";
 const port = Number(process.env.PORT ?? 3001);
 if (!Object.hasOwn(modes, mode) || !Number.isInteger(port) || port < 0 || port > 65535) {
   throw new Error("Use a valid PORT and MOCK_MODE (normal, slow, error, empty).");
 }
 
-const state = await loadState();
+if (!["seeded", "first-run"].includes(scenario)) {
+  throw new Error("Use a valid MOCK_SCENARIO (seeded, first-run).");
+}
+
+const state = await loadState(scenario);
 const routes = [...auth, ...campaigns, ...interviewSetup, ...applications, ...screening, ...scheduling, ...assessments, ...results];
 const apiRoutes = routes.map((entry) => {
   const keys = [];

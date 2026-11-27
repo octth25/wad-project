@@ -25,3 +25,11 @@ tôi đã cập nhật file contract-check.mjs và file rubric 3 của pa3, và 
 ```text
 hãy làm thêm những phần còn thiếu để hoàn thiện phần g0-g2
 ```
+
+```text
+hãy làm tất cả yêu cầu ở mục c1,c2,c3, tuân thủ các mục g0-g2 trước đó, sau khi hoàn thành mỗi bước nên có 1 commit
+```
+
+```text
+hãy sửa các file đang bị confilct cho tôi
+```

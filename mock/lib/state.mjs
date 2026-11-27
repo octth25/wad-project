@@ -2,25 +2,28 @@ import { readFile } from "node:fs/promises";
 
 const read = (name, encoding) => readFile(new URL(`../data/${name}`, import.meta.url), encoding);
 
-export async function loadState() {
+export async function loadState(scenario) {
   const [rawAccounts, rawSeed, cv] = await Promise.all([
     read("accounts.json", "utf8"),
     read("campaign.json", "utf8"),
     read("demo-cv.pdf"),
   ]);
   const { clock, campaign, windows, rooms, setup, applications } = JSON.parse(rawSeed);
+  const firstRun = scenario === "first-run";
+  const initialApplications = firstRun ? [] : applications;
   return {
     accounts: JSON.parse(rawAccounts),
     clock,
-    published: campaign,
+    campaignIdentity: { id: campaign.id, club: campaign.club },
+    published: firstRun ? null : campaign,
     draft: null,
     windows,
     rooms,
-    setup,
-    applications: applications.map((app) => ({
+    setup: firstRun ? { ...setup, interviewers: [], roomIds: [] } : setup,
+    applications: initialApplications.map((app) => ({
       ...app, cv: { name: "demo-cv.pdf", mediaType: "application/pdf", bytes: cv },
     })),
-    nextApplication: applications.length + 1,
+    nextApplication: initialApplications.length + 1,
     schedule: null,
     assessments: new Map(),
     results: new Map(),
@@ -44,6 +47,7 @@ export function nextDay(date) {
 }
 
 export function phase(state) {
+  if (!state.published) return "NotPublished";
   const date = state.clock.slice(0, 10);
   if (date < state.published.opensOn) return "Upcoming";
   if (date <= state.published.closesOn) return "Open";

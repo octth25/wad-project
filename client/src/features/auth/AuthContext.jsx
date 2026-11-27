@@ -37,8 +37,9 @@ export function AuthProvider({ children }) {
     return () => controller.abort();
   }, [token, user, attempt]);
 
-  async function login(credentials) {
-    const session = await signIn(credentials);
+  async function login(credentials, { signal } = {}) {
+    const session = await signIn(credentials, signal);
+    signal?.throwIfAborted();
     updateToken(session.token);
     setUser(session.user);
     setError(null);

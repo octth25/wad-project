@@ -12,7 +12,7 @@ Request
 POST /api/auth/login
 Content-Type: application/json
 
-{"email":"executive@example.test","password":"Exec-demo-2026"}
+{"email":"executive@example.test","password":"wad-hcmus2026"}
 ```
 
 Response
@@ -34,7 +34,7 @@ Request
 POST /api/auth/login
 Content-Type: application/json
 
-{"email":"student-a@example.test","password":"Applicant-demo-2026"}
+{"email":"student-a@example.test","password":"wad-hcmus2026"}
 ```
 
 Response
@@ -56,7 +56,7 @@ Request
 POST /api/auth/login
 Content-Type: application/json
 
-{"email":"interviewer-content@example.test","password":"Content-demo-2026"}
+{"email":"interviewer-content@example.test","password":"wad-hcmus2026"}
 ```
 
 Response
@@ -78,7 +78,7 @@ Request
 POST /api/auth/login
 Content-Type: application/json
 
-{"email":"interviewer-comms@example.test","password":"Comms-demo-2026"}
+{"email":"interviewer-comms@example.test","password":"wad-hcmus2026"}
 ```
 
 Response
@@ -111,6 +111,8 @@ Content-Type: application/json
 ```
 
 ## Changes
+
+- 2026-11-27 — Updated sign-in examples to match the current demo accounts used by both feature branches.
 
 - 2026-11-26 — Initial PA#3 contract for team review.
 - 2026-11-26 — Aligned executable examples with the supplied course checker, including full response fields and canonical endpoint paths.

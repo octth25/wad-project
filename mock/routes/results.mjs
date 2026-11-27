@@ -1,4 +1,5 @@
 import { fail, invalid, ok, route } from "../lib/http.mjs";
+import { confirmedRows } from "../lib/schedule.mjs";
 import { applicant, executive, positions } from "../lib/state.mjs";
 import { applicationById } from "./applications.mjs";
 
@@ -18,29 +19,43 @@ function resultView(state, app) {
   };
 }
 
-function record({ state, params, body }) {
-  const app = applicationById(state, params.id);
-  if (!state.schedule?.confirmed) fail(409, "SCHEDULE_NOT_CONFIRMED", "Confirm the schedule before entering results.");
-  if (state.results.get(app.id)?.publishedAt) fail(409, "RESULT_PUBLISHED", "This result has already been published.");
-  if (!["Pass", "Fail"].includes(body.decision)) invalid({ decision: "Choose Pass or Fail." });
-  if (app.screeningStatus === "Rejected" && body.decision !== "Fail") {
-    invalid({ decision: "A screening-rejected application can only receive Fail." });
+function eligibleApplication(state, id) {
+  const app = applicationById(state, id);
+  if (app.screeningStatus !== "Shortlisted") {
+    fail(409, "APPLICATION_NOT_SHORTLISTED", "Only shortlisted applications can receive a final result.");
   }
-  if (app.screeningStatus === "Shortlisted" && !state.assessments.has(app.id)) {
+  if (!confirmedRows(state).some(({ applicationId }) => applicationId === id)) {
+    fail(409, "SCHEDULE_NOT_CONFIRMED", "Confirm the interview for this application before entering results.");
+  }
+  if (!state.assessments.has(id)) {
     fail(409, "ASSESSMENT_REQUIRED", "Wait for the interviewer's assessment.");
   }
+  return app;
+}
+
+function list({ state }) {
+  const confirmedIds = new Set(confirmedRows(state).map(({ applicationId }) => applicationId));
+  const results = state.applications
+    .filter((app) => app.screeningStatus === "Shortlisted" && confirmedIds.has(app.id))
+    .map((app) => resultView(state, app));
+  return ok({ results });
+}
+
+function record({ state, params, body }) {
+  const app = eligibleApplication(state, params.id);
+  if (state.results.get(app.id)?.publishedAt) fail(409, "RESULT_PUBLISHED", "This result has already been published.");
+  if (!["Pass", "Fail"].includes(body.decision)) invalid({ decision: "Choose Pass or Fail." });
   state.results.set(app.id, { decision: body.decision, publishedAt: null });
   return ok({ result: resultView(state, app) });
 }
 
-function publish({ state }) {
-  const pending = state.applications.filter((app) => {
-    const outcome = state.results.get(app.id);
-    return outcome && !outcome.publishedAt;
-  });
-  if (!pending.length) fail(409, "NO_RESULTS_TO_PUBLISH", "There are no unpublished results.");
-  for (const app of pending) state.results.get(app.id).publishedAt = state.clock;
-  return ok({ results: pending.map((app) => resultView(state, app)) });
+function publish({ state, params }) {
+  const app = eligibleApplication(state, params.id);
+  const outcome = state.results.get(app.id);
+  if (!outcome) fail(409, "RESULT_NOT_RECORDED", "Record a decision for this application before publishing it.");
+  // Notifications use this same timestamp, so one synchronous write exposes both views.
+  outcome.publishedAt ??= state.clock;
+  return ok({ result: resultView(state, app) });
 }
 
 function notifications({ state, user }) {
@@ -59,10 +74,8 @@ function notifications({ state, user }) {
 }
 
 export const routes = [
-  route("GET", "/results", executive, ({ state }) => ok({
-    results: state.schedule?.confirmed ? state.applications.map((app) => resultView(state, app)) : [],
-  })),
+  route("GET", "/results", executive, list),
   route("PUT", "/results/:id", executive, record),
-  route("POST", "/results/publish", executive, publish),
+  route("POST", "/applications/:id/result/publish", executive, publish),
   route("GET", "/notifications", applicant, notifications),
 ];

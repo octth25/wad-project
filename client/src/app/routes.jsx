@@ -6,8 +6,11 @@ import LoginPage from "../features/auth/LoginPage.jsx";
 import { roleHome } from "../features/auth/paths.js";
 import { applicationHandoff, campaignRoutes } from "../features/campaigns/PublicCampaignPage.jsx";
 import { campaignEditorRoutes } from "../features/campaigns/CampaignEditorPage.jsx";
+import { interviewSetupRoutes } from "../features/interview-setup/InterviewSetupPage.jsx";
+import { interviewerRoutes } from "../features/interviewer/InterviewerPages.jsx";
 import { resultRoutes } from "../features/results/routes.jsx";
 import { createReviewRoutes } from "../features/review/ReviewPage.jsx";
+import { scheduleRoutes } from "../features/scheduling/InterviewSchedulePage.jsx";
 
 const homeTitle = {
   Executive: "Điều hành tuyển dụng",
@@ -47,9 +50,13 @@ export const featureRoutes = [
   ...campaignRoutes,
   ...campaignEditorRoutes,
   ...applicantRoutes,
-  ...createReviewRoutes(),
+  ...createReviewRoutes({ scheduleAvailable: true }),
+  ...interviewSetupRoutes,
+  ...scheduleRoutes,
+  ...interviewerRoutes,
   ...resultRoutes,
 ];
+
 export const routes = [
   ...featureRoutes,
   ...(!featureRoutes.some(({ path }) => path === applicationHandoff.path) ? [applicationHandoff] : []),

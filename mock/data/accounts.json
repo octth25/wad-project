@@ -4,27 +4,27 @@
     "name": "Nguyễn Minh Anh",
     "role": "Executive",
     "email": "executive@example.test",
-    "password": "Exec-demo-2026"
+    "password": "wad-hcmus2026"
   },
   {
     "id": "U-STUDENT-A",
     "name": "Nguyen Minh Student A",
     "role": "Applicant",
     "email": "student-a@example.test",
-    "password": "Applicant-demo-2026"
+    "password": "wad-hcmus2026"
   },
   {
     "id": "U-CONTENT",
     "name": "Trần Bảo Ngọc",
     "role": "Interviewer",
     "email": "interviewer-content@example.test",
-    "password": "Content-demo-2026"
+    "password": "wad-hcmus2026"
   },
   {
     "id": "U-COMMS",
     "name": "Phạm Đức Tùng",
     "role": "Interviewer",
     "email": "interviewer-comms@example.test",
-    "password": "Comms-demo-2026"
+    "password": "wad-hcmus2026"
   }
 ]

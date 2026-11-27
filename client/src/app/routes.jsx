@@ -49,7 +49,7 @@ export const featureRoutes = [
   ...campaignRoutes,
   ...campaignEditorRoutes,
   ...applicantRoutes,
-  ...createReviewRoutes(),
+  ...createReviewRoutes({ scheduleAvailable: true }),
   ...interviewSetupRoutes,
   ...scheduleRoutes,
   ...resultRoutes,

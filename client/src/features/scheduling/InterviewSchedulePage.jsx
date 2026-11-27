@@ -1141,5 +1141,10 @@ export default function InterviewSchedulePage() {
 }
 
 export const scheduleRoutes = [
-  { path: "/executive/schedule", Component: InterviewSchedulePage, roles: ["Executive"] },
+  {
+    path: "/executive/schedule",
+    Component: InterviewSchedulePage,
+    roles: ["Executive"],
+    homeLabel: "Lịch phỏng vấn",
+  },
 ];

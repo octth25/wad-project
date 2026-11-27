@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { getExecutiveCampaign } from "../../api/campaigns.js";
 import { getInterviewSetup, updateInterviewSetup } from "../../api/interviewSetup.js";
 import { EmptyState, ErrorState, LoadingState } from "../../shared/Feedback.jsx";
 import { FormField } from "../../shared/FormField.jsx";
@@ -23,7 +24,7 @@ function toMinutes(value) {
   return Number(value.slice(0, 2)) * 60 + Number(value.slice(3));
 }
 
-export function extractPositionOptions(data, previousOptions = []) {
+export function extractPositionOptions(data, previousOptions = [], publishedCampaign = null) {
   const rawSetup = data?.setup ?? {};
   const rawCatalog = data?.catalog ?? {};
   const catalogInterviewers = Array.isArray(rawCatalog.interviewers) ? rawCatalog.interviewers : [];
@@ -31,13 +32,20 @@ export function extractPositionOptions(data, previousOptions = []) {
   const windows = Array.isArray(rawCatalog.windows) ? rawCatalog.windows : [];
   const setupInterviewers = Array.isArray(rawSetup.interviewers) ? rawSetup.interviewers : [];
   const catalogPositions = Array.isArray(rawCatalog.positions) ? rawCatalog.positions : [];
+  const publishedDepartments = Array.isArray(publishedCampaign?.departments)
+    ? publishedCampaign.departments
+    : [];
+  const publishedPositions = publishedDepartments.flatMap((dept) =>
+    Array.isArray(dept?.positions) ? dept.positions : [],
+  );
 
   if (
     catalogInterviewers.length === 0 &&
     rooms.length === 0 &&
     windows.length === 0 &&
     setupInterviewers.length === 0 &&
-    catalogPositions.length === 0
+    catalogPositions.length === 0 &&
+    publishedPositions.length === 0
   ) {
     return [];
   }
@@ -46,9 +54,14 @@ export function extractPositionOptions(data, previousOptions = []) {
   for (const item of previousOptions) {
     if (item?.id) map.set(item.id, item);
   }
+  for (const pos of publishedPositions) {
+    if (pos?.id) {
+      map.set(pos.id, { id: pos.id, title: pos.title || pos.name || pos.id });
+    }
+  }
   for (const pos of catalogPositions) {
     if (typeof pos === "string" && pos) {
-      map.set(pos, { id: pos, title: pos });
+      if (!map.has(pos)) map.set(pos, { id: pos, title: pos });
     } else if (pos?.id) {
       map.set(pos.id, { id: pos.id, title: pos.title || pos.name || pos.id });
     }
@@ -153,7 +166,7 @@ export default function InterviewSetupPage() {
   const [pending, setPending] = useState(false);
   const [isConfirmed, setIsConfirmed] = useState(false);
 
-  function applySetupResponse(data) {
+  function applySetupResponse(data, campaignData = null) {
     const rawSetup = data?.setup ?? {};
     const rawCatalog = data?.catalog ?? {};
     const windows = Array.isArray(rawCatalog.windows) ? rawCatalog.windows : [];
@@ -162,7 +175,8 @@ export default function InterviewSetupPage() {
     const setupInterviewers = Array.isArray(rawSetup.interviewers) ? rawSetup.interviewers : [];
 
     const locked = Boolean(
-      data?.confirmed ||
+      campaignData?.locked ||
+        data?.confirmed ||
         data?.locked ||
         rawSetup.confirmed ||
         rawSetup.locked ||
@@ -175,7 +189,7 @@ export default function InterviewSetupPage() {
     }
 
     setCatalog({ windows, rooms, interviewers: catalogInterviewers });
-    setPositionOptions((prev) => extractPositionOptions(data, prev));
+    setPositionOptions((prev) => extractPositionOptions(data, prev, campaignData?.published ?? null));
 
     const normalizedInterviewers = catalogInterviewers.map((person) => {
       const existing = setupInterviewers.find((entry) => entry?.id === person.id);
@@ -202,10 +216,13 @@ export default function InterviewSetupPage() {
     setLoadStatus("loading");
     setLoadError(null);
 
-    getInterviewSetup(controller.signal)
-      .then((data) => {
+    Promise.all([
+      getInterviewSetup(controller.signal),
+      getExecutiveCampaign(controller.signal).catch(() => null),
+    ])
+      .then(([data, campaignData]) => {
         if (controller.signal.aborted) return;
-        applySetupResponse(data);
+        applySetupResponse(data, campaignData);
         setFieldErrors({});
         setSubmitError(null);
         setLoadStatus("ready");
@@ -726,5 +743,10 @@ export default function InterviewSetupPage() {
 }
 
 export const interviewSetupRoutes = [
-  { path: "/executive/interview-setup", Component: InterviewSetupPage, roles: ["Executive"] },
+  {
+    path: "/executive/interview-setup",
+    Component: InterviewSetupPage,
+    roles: ["Executive"],
+    homeLabel: "Thiết lập phỏng vấn",
+  },
 ];

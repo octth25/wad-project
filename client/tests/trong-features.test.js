@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { ApiError } from "../src/api/http.js";
 import {
   getAssignedApplicationCv,
   getInterview,
@@ -119,4 +120,32 @@ test("C10 assessment validation checks integer score 1–5 and trimmed feedback 
   assert.ok(validateAssessment({ score: "4", feedback: "   " }).feedback);
   assert.ok(validateAssessment({ score: "4", feedback: "x".repeat(ASSESSMENT_FEEDBACK_MAX + 1) }).feedback);
   assert.deepEqual(validateAssessment({ score: "1", feedback: "x".repeat(ASSESSMENT_FEEDBACK_MAX) }), {});
+});
+
+test("ApiError from http.js preserves applicationIds on 409 CONFIRMATION_BLOCKED", async (t) => {
+  setSessionToken("exec-c9-token");
+  t.after(() => setSessionToken(null));
+  t.mock.method(globalThis, "fetch", async () =>
+    Response.json(
+      {
+        error: {
+          code: "CONFIRMATION_BLOCKED",
+          message: "Review every application before confirmation.",
+          applicationIds: ["A02"],
+          fields: {},
+        },
+      },
+      { status: 409 },
+    ),
+  );
+
+  await assert.rejects(confirmSchedule(), (error) => {
+    assert.ok(error instanceof ApiError);
+    assert.equal(error.status, 409);
+    assert.equal(error.code, "CONFIRMATION_BLOCKED");
+    assert.equal(error.message, "Review every application before confirmation.");
+    assert.deepEqual(error.fields, {});
+    assert.deepEqual(error.applicationIds, ["A02"]);
+    return true;
+  });
 });

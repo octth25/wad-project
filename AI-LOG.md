@@ -290,5 +290,20 @@ By hand: Visually inspected the recaptured `screenshots/schedule-360.png`, `scre
 
 **By hand** Visually inspected the rendered PNG screenshots in `screenshots/pa3/trong/` (`c4-interview-setup-1280.png`, `c8-c9-schedule-1280.png`, `c10-interviews-1280.png`, `c10-interview-detail-360.png`) before and after the CSS cascade/table-wrapping fix, and ran `git diff -- docs/api mock` (empty), `npm --prefix client test` (`22/22` passing), `npm --prefix client run build`, headless Chrome verification across all 4 owned routes and 4 mock modes (`normal`, `slow`, `error` + Retry, `empty`), `360px`/`768px`/`1280px` overflow and `44px` tap-target checks, and live W3C Nu HTML Checker validation (`0 errors`, `0 warnings`), recording full results in `checks/pa3/trong/c4-c8-c9-c10-checks.md` and `checks/pa3/trong/trong-verification-summary.json`.
 
+### November 28, 2026 — Address Branch Review Feedback (`client/src/api/http.js`, `client/src/features/scheduling/InterviewSchedulePage.jsx`, `FRONTEND.md`, `client/tests/trong-features.test.js`)
+
+**Tool** Antigravity (Gemini)
+
+**Asked for** Fix two review feedback items on branch `Trọng` without editing `docs/api/`, `mock/`, root PA#2 files, or teammates' feature folders: (1) preserve `applicationIds` (and any extra contract error details) in `client/src/api/http.js` so C9 confirmation blocks for unscreened applications display the exact blocking IDs in `InterviewSchedulePage.jsx`; (2) update `FRONTEND.md` so C4 and C8–C10 reflect their integrated status rather than pending.
+
+**Kept** Kept the existing `ApiError` properties (`status`, `code`, `message`, `fields`) and all teammates' routes, tests, and `FRONTEND.md` documentation conventions intact.
+
+**Changed** Updated `ApiError` and `request()` in `client/src/api/http.js` to copy extra documented error details (such as `applicationIds`) onto the thrown `ApiError` without overwriting built-in properties. Updated `InterviewSchedulePage.jsx` to display a clear summary line (`Hồ sơ đang chặn xác nhận: <IDs>`) and `44px`-tall `.button.button--quiet` links (`Duyệt hồ sơ <ID>`) to `/executive/applications/<id>` for unscreened blocking applications returned in `error.applicationIds`. Updated `FRONTEND.md` (`## Routes` and `## Not done`) to mark C4, C8–C9, and C10 as registered and linked from their role homes and handoff screens. Added a unit test in `client/tests/trong-features.test.js` asserting that `confirmSchedule()` preserves `error.applicationIds = ["A02"]` on `409 CONFIRMATION_BLOCKED`.
+
+**Rejected** Rejected modifying `docs/api/` or `mock/`, and rejected rendering bare inline `<a>` links inside the confirmation error banner that would be shorter than `44px` at `360px`.
+
+**By hand** Ran `git diff -- docs/api mock` (empty), `npm --prefix client test` (`23/23` passing), `npm --prefix client run build`, and a headless Chrome check at `360px` with `A01` shortlisted and `A02` unscreened confirming that `POST /api/schedule/confirm` renders `"Review every application before confirmation."`, `"Hồ sơ đang chặn xác nhận: A02"`, and a `>= 44px` link to `/executive/applications/A02` with zero horizontal overflow.
+
+
 
 

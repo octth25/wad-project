@@ -1,12 +1,19 @@
 import { getSessionToken } from "../features/auth/session.js";
 
 export class ApiError extends Error {
-  constructor(status, code, message, fields = {}) {
+  constructor(status, code, message, fields = {}, details = {}) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
     this.fields = fields;
+    if (details && typeof details === "object") {
+      for (const [key, value] of Object.entries(details)) {
+        if (!["name", "message", "stack", "status", "code", "fields"].includes(key)) {
+          this[key] = value;
+        }
+      }
+    }
   }
 }
 
@@ -35,8 +42,9 @@ export async function request(path, { method = "GET", body, signal, responseType
   if (!response.ok) {
     const payload = await response.json().catch(() => null);
     const error = payload?.error;
-    throw new ApiError(response.status, error?.code ?? "HTTP_ERROR",
-      error?.message ?? "Máy chủ không xử lý được yêu cầu. Hãy thử lại.", error?.fields);
+    const { code, message, fields, ...details } = error && typeof error === "object" ? error : {};
+    throw new ApiError(response.status, code ?? "HTTP_ERROR",
+      message ?? "Máy chủ không xử lý được yêu cầu. Hãy thử lại.", fields, details);
   }
   if (response.status === 204) return null;
   if (responseType === "blob") return response.blob();

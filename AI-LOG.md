@@ -406,3 +406,31 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 **By hand** Lead built a snapshot with `npm --prefix client run build` and observed C1–C11 pass. Student A returned to C5 after sign-in and submitted A01, A02, and A03. Duplicate Content opened A01. C7 screened the applications and opened scheduling. C9 identified pending, overlapping, and unassigned blockers before confirmation. C10 checked assessment timing and interviewer access. After separate C11 publications, Student A saw the matching outcome and notification for each application. CV-rejected A03 remained outside C11.
 
 **Evidence and limits** Lead’s report and local walkthrough note `checks/pa3/integrated-first-run-a3f439f.md` record the run. The note was untracked at the documentation handoff. This integrated run did not repeat all mock modes, all route/viewport pairs, rendered Nu, or the default-seed contract checker.
+
+#### November 28, 2026 — Phúc's final walkthrough and checks (`4644c36`)
+
+**Tool** Codex, headless Chrome via Playwright, Vite preview, and the project mock.
+
+**Asked for** Verify the integrated PA3 flow and rerun the original checker from a fresh mock.
+
+**Kept** The course checker, API contracts and application code. The browser run kept one first-run mock from the empty campaign through per-application publication. The checker used a separate fresh default seed.
+
+**Changed** Linked the recorded walkthrough, browser evidence and default-seed checker output in FRONTEND.md.
+
+**Rejected** None.
+
+**Verification** Ran the production build, 23/23 client tests, 3/3 mock scenarios and the original checker with 49/49 passing examples. Chrome completed the C1–C11 path with four accounts and checked 19 direct routes. Results are recorded in `checks/pa3/phuc/final-validation.md`.
+
+#### November 28, 2026 — Phúc's peer review of Trọng (`4644c36`)
+
+**Tool** Codex and headless Chrome via Playwright.
+
+**Asked for** Review Trọng's C4 and C8–C10 in the integrated PA3 build.
+
+**Kept** The feature code and mock unchanged.
+
+**Changed** Recorded the review cases and limitations in `checks/pa3/phuc/final-review.md`.
+
+**Rejected** None.
+
+**Verification** Checked 12 layout cases, confirmation blockers, post-confirmation write locks, assigned-only interviews and PDF access, internal note privacy, and assessment timing. Nu, Accessibility tree inspection and release packaging were outside this run.

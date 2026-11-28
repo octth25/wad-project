@@ -10,9 +10,25 @@
 
 ## How to run
 
-Run `node mock/server.mjs` at the repository root using Node.js 18 or newer. The mock defaults to port 3001 and mode `normal`. Restart the process to reset the seed. See [Mock setup and modes](mock/README.md) for environment variables and verification.
+Use Node.js 20.19+ in the 20.x series, or Node.js 22.12 or newer for the React client. In the first PowerShell terminal at the repository root, start the mock with:
 
-For the client, use Node.js 20.19+ or 22.12+ as required by Vite. Run `npm --prefix client ci`, then `npm --prefix client run dev`. Build with `npm --prefix client run build` and preview with `npm --prefix client run preview`. Leave the mock running in a second terminal. Both Vite servers forward `/api` to port 3001. Run the foundation tests with `npm --prefix client test`.
+```powershell
+$env:MOCK_MODE = "normal"
+$env:MOCK_SCENARIO = "seeded"
+$env:PORT = "3001"
+node mock/server.mjs
+```
+
+Use `seeded` for direct links to A01 and A02 and for the course checker. Use `first-run` for the walkthrough below. Set it before starting the process. A restart resets the mock data. In Command Prompt, set the same variables with `set "MOCK_SCENARIO=first-run"` or `set "MOCK_SCENARIO=seeded"`, `set "MOCK_MODE=normal"` and `set "PORT=3001"`.
+
+Keep the mock running. From the repository root in a second Windows terminal, install dependencies and start Vite:
+
+```powershell
+npm.cmd --prefix client ci
+npm.cmd --prefix client run dev
+```
+
+Open the Local URL printed by Vite. To test the build, run `npm.cmd --prefix client run build` and `npm.cmd --prefix client run preview`, then open the preview URL. Both servers forward `/api` to port 3001. Run the client tests with `npm.cmd --prefix client test`. See [Mock setup and modes](mock/README.md) for the other response modes.
 
 ## Demo accounts
 
@@ -55,7 +71,22 @@ Read auth through `useAuth()`. The context exposes `user`, `token`, `status`, `e
 
 The local mock clock, fixture accounts and first-run startup are implementation decisions. See [Foundation design](docs/superpowers/specs/2026-11-26-pa3-gates-design.md). No separate product-owner post is cited for these decisions.
 
-For the C3 first-publication demo, start the mock once with `MOCK_SCENARIO=first-run` and `MOCK_MODE=normal`. Sign in as Executive and open the campaign editor. Create one campaign with Content and Communications during the shared October 15–30 application window, save the draft, preview it, and publish it. Verify the public view was empty before publication. Continue on the same mock session and use the editor's demo clock to close applications and advance past the confirmed interview. For seeded direct URLs and the checker, use the default startup scenario. See [Mock commands](mock/README.md).
+## First-run walkthrough
+
+Start one mock with `MOCK_SCENARIO=first-run` and `MOCK_MODE=normal`, then leave it running through C11. Use separate browser profiles or sign out before switching accounts. Start the checker separately with a fresh `seeded` mock.
+
+1. **C1–C3.** Open `/campaign` and confirm the public page has no campaign. Sign in as `exec`. Create a campaign with positions named `Content` and `Communications`. Set the dates to October 15–30, 2026. Save the draft, preview it and publish it. Reload the public page to see the campaign.
+2. **C4.** Open **Thiết lập phỏng vấn**. Assign Content to `int-content` and Communications to `int-comms`. Give both the morning availability window, select rooms R201 and R202, and save November 5, 2026, 09:00–11:00 in 20-minute slots.
+3. **C5–C6.** As a signed-out visitor, click **Ứng tuyển** on Content and sign in as `studentA`. Submit the fictional PDF from `mock/data/demo-cv.pdf` with morning availability. Apply to Communications with the same account. The two submissions create A01 and A02. Check both in **Hồ sơ của tôi**.
+4. **C7–C9.** As `exec`, shortlist both applications in **Duyệt hồ sơ ứng tuyển** and open the scheduling page. In the editor, advance the demo clock past the application deadline. Generate and save the schedule. For the applicant conflict demo, assign A02 the same start time as A01 in R202 while A01 is in R201, then attempt confirmation. Restore a valid distinct slot, save again and confirm. The schedule and interview setup become read-only.
+5. **C10.** The Interviewers see only their own assignments and CVs. As `exec`, advance the demo clock past the interview date from the campaign editor. Sign in as each Interviewer and submit an assessment for the assigned application.
+6. **C11.** As `exec`, save and publish the outcome separately for each application in **Kết quả tuyển dụng**. As `studentA`, open **Thông báo kết quả** and follow the links to the two application records.
+
+## Verification
+
+See [final walkthrough and verification](checks/pa3/phuc/final-validation.md), [first-run browser evidence](checks/pa3/phuc/final-first-run.json), and [original checker output on the default seed](checks/pa3/phuc/final-contract-normal.json).
+
+See [Phúc's peer review of Trọng's C4 and C8–C10](checks/pa3/phuc/final-review.md) for the confirmation locks and interview and CV permissions.
 
 ## Libraries
 
@@ -63,4 +94,4 @@ Node.js built-ins cover HTTP, filesystem loading and test execution without mock
 
 ## Not done
 
-The integrated full-flow C1–C11 browser walkthrough, team cross-review and final release packaging remain pending. The mock supports the first-run flow through per-application result publication.
+Final team release approval, ZIP packaging and the extracted-package check remain with the release owner.

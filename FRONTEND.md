@@ -82,6 +82,10 @@ Start one mock with `MOCK_SCENARIO=first-run` and `MOCK_MODE=normal`, then leave
 5. **C10.** The Interviewers see only their own assignments and CVs. As `exec`, advance the demo clock past the interview date from the campaign editor. Sign in as each Interviewer and submit an assessment for the assigned application.
 6. **C11.** As `exec`, save and publish the outcome separately for each application in **Kết quả tuyển dụng**. As `studentA`, open **Thông báo kết quả** and follow the links to the two application records.
 
+## Verification
+
+See [final walkthrough and verification](checks/pa3/phuc/final-validation.md), [first-run browser evidence](checks/pa3/phuc/final-first-run.json), and [original checker output on the default seed](checks/pa3/phuc/final-contract-normal.json).
+
 ## Libraries
 
 Node.js built-ins cover HTTP, filesystem loading and test execution without mock installation. The client uses React for rendering and shared context, React Router for browser routes, Vite for development and build, and plain CSS for styling.

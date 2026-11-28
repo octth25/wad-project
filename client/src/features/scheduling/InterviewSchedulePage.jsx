@@ -472,16 +472,18 @@ export default function InterviewSchedulePage() {
         const apiIds = Array.isArray(error?.applicationIds) ? error.applicationIds : [];
         const derivedBlockingRows =
           apiIds.length > 0
-            ? apiIds.map(
-                (id) =>
-                  rows.find((r) => r.applicationId === id) ?? {
-                    applicationId: id,
-                    applicantName: "Hồ sơ cần xử lý",
-                    positionTitle: "",
-                    status: "Pending",
-                    reason: error?.message ?? "",
-                  },
-              )
+            ? apiIds.map((id) => {
+                const match = rows.find((r) => r.applicationId === id);
+                if (match) return match;
+                return {
+                  applicationId: id,
+                  applicantName: "",
+                  positionTitle: "",
+                  status: "Pending",
+                  reason: "Hồ sơ chưa hoàn tất duyệt CV hoặc chưa được xếp lịch hợp lệ.",
+                  needsReviewLink: true,
+                };
+              })
             : unresolvedRows;
         setConfirmBlockers(derivedBlockingRows);
         setActionError(error?.message || "Chưa đủ điều kiện để xác nhận lịch phỏng vấn.");
@@ -568,17 +570,38 @@ export default function InterviewSchedulePage() {
             <div className="schedule-page__banner schedule-page__banner--danger">
               <p role="alert">{actionError}</p>
               {confirmBlockers.length > 0 && (
-                <ul className="schedule-page__banner-list">
-                  {confirmBlockers.map((item) => (
-                    <li key={item.applicationId}>
-                      <strong>{item.applicationId}</strong>
-                      {item.applicantName ? ` — ${item.applicantName}` : ""}
-                      {item.positionTitle ? ` (${item.positionTitle})` : ""}
-                      {item.status ? `: ${item.status}` : ""}
-                      {item.reason ? ` — ${item.reason}` : ""}
-                    </li>
-                  ))}
-                </ul>
+                <>
+                  <p>
+                    <strong>Hồ sơ đang chặn xác nhận:</strong>{" "}
+                    {confirmBlockers.map((item) => item.applicationId).join(", ")}
+                  </p>
+                  <ul className="schedule-page__banner-list">
+                    {confirmBlockers.map((item) => (
+                      <li key={item.applicationId}>
+                        <strong>{item.applicationId}</strong>
+                        {item.applicantName ? ` — ${item.applicantName}` : ""}
+                        {item.positionTitle ? ` (${item.positionTitle})` : ""}
+                        {item.status ? `: ${item.status}` : ""}
+                        {item.reason ? ` — ${item.reason}` : ""}
+                      </li>
+                    ))}
+                  </ul>
+                  {confirmBlockers.some((item) => item.needsReviewLink) && (
+                    <div className="schedule-page__chips">
+                      {confirmBlockers
+                        .filter((item) => item.needsReviewLink)
+                        .map((item) => (
+                          <Link
+                            key={item.applicationId}
+                            className="button button--quiet"
+                            to={`/executive/applications/${encodeURIComponent(item.applicationId)}`}
+                          >
+                            Duyệt hồ sơ {item.applicationId}
+                          </Link>
+                        ))}
+                    </div>
+                  )}
+                </>
               )}
             </div>
           )}

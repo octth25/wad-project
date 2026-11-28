@@ -86,6 +86,8 @@ Start one mock with `MOCK_SCENARIO=first-run` and `MOCK_MODE=normal`, then leave
 
 See [final walkthrough and verification](checks/pa3/phuc/final-validation.md), [first-run browser evidence](checks/pa3/phuc/final-first-run.json), and [original checker output on the default seed](checks/pa3/phuc/final-contract-normal.json).
 
+See [Phúc's peer review of Trọng's C4 and C8–C10](checks/pa3/phuc/final-review.md) for the confirmation locks and interview and CV permissions.
+
 ## Libraries
 
 Node.js built-ins cover HTTP, filesystem loading and test execution without mock installation. The client uses React for rendering and shared context, React Router for browser routes, Vite for development and build, and plain CSS for styling.

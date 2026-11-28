@@ -420,3 +420,17 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 **Rejected** None.
 
 **Verification** Ran the production build, 23/23 client tests, 3/3 mock scenarios and the original checker with 49/49 passing examples. Chrome completed the C1–C11 path with four accounts and checked 19 direct routes. Results are recorded in `checks/pa3/phuc/final-validation.md`.
+
+#### November 28, 2026 — Phúc's peer review of Trọng (`4644c36`)
+
+**Tool** Codex and headless Chrome via Playwright.
+
+**Asked for** Review Trọng's C4 and C8–C10 in the integrated PA3 build.
+
+**Kept** The feature code and mock unchanged.
+
+**Changed** Recorded the review cases and limitations in `checks/pa3/phuc/final-review.md`.
+
+**Rejected** None.
+
+**Verification** Checked 12 layout cases, confirmation blockers, post-confirmation write locks, assigned-only interviews and PDF access, internal note privacy, and assessment timing. Nu, Accessibility tree inspection and release packaging were outside this run.

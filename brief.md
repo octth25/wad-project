@@ -162,6 +162,21 @@ Start only when Lead explicitly releases Phase 2 and the existing checkout is cl
 - Run git diff -- docs/api mock, git diff --check, npm.cmd --prefix client test, npm.cmd --prefix client run build to refresh client/dist/, node --test mock/tests/server.test.mjs, and node tools/contract-check.mjs against a fresh isolated normal seeded mock. Return exact counts, failures, notes, exit codes and the unstaged diff. Preserve real prompts and observed results throughout.
 ```
 
+### November 29, 2026 — Phase 2 final documentation and build verification
+
+```text
+ClubFlow PA#3 — Phase 2 final documentation and build verification.
+
+PR #25 has merged. Use the existing clean checkout on pa3 at d2a61d0a53bfd4db29441c52b367ea52383a3072. Verify branch, HEAD, and git status before editing. Leave all changes unstaged for Lead review. Do not stage, commit, push, merge, change branches, or create a worktree.
+
+PR #24 already added the client contract boundary in AGENTS.md, removed the four reconstructed prompt blocks in Phúc's section, added both Trọng evidence links under Verification in FRONTEND.md, and updated the report's prompt provenance and evidence links. Verify these are present. Preserve those files and the concrete Routes table. Keep edits to brief.md and SELF_ASSESSMENT_REPORT.md. Do not modify docs/api/, mock/, tools/, client source, PA2 root files, screenshots, or previously committed evidence. Refresh the local client/dist/ build for packaging.
+
+- Append this actual Phase 2 dispatch verbatim to Trung's PA3 section in brief.md. Preserve the historical Phase 1 dispatch and existing prompts.
+- Update SELF_ASSESSMENT_REPORT.md to assess the pre-edit pa3 baseline d2a61d0, including PRs #24–#25. Keep older runs attributed to their own revisions. Link the existing C7 coordinated Retry log entry and update the stale C7 handoff spacing note because PR #25 fixed that item. Retain the select-control note and other verified limitations. Add a concise "## 6. What we would do differently" grounded in existing evidence. Preserve the agreed 95/100 and pending extracted-ZIP smoke test. Flag any discrepancy for Lead. Verify every cited local file or directory and local anchor, and keep the evidence paths clickable.
+- Run git diff -- docs/api mock, git diff --check, npm.cmd --prefix client test, npm.cmd --prefix client run build, node --test mock/tests/server.test.mjs, and node tools/contract-check.mjs against a new isolated normal seeded mock on its own port. Stop the process you start. Record exact observed counts, failures, notes, exit codes, and build output. Add only the actual new results to the report and distinguish them from historical browser and Nu runs.
+- Return the unstaged diff, changed-file list, verification output, and any remaining gaps. Wait for Lead review and Trung's explicit approval before any commit.
+```
+
 ## PA#3 — Nguyễn Hải Trọng (24127311)
 
 These are the real prompts used in Antigravity (Gemini) for Trọng’s PA#3 scope (C4, C8–C9, C10, post-merge alignment, review fixes, peer review of Trung’s features, and PA#3 release documentation), in chronological order (Vietnam time).

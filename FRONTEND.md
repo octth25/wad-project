@@ -99,4 +99,4 @@ Node.js built-ins cover HTTP, filesystem loading and test execution without mock
 
 ## Not done
 
-Final team release approval remains with the release owner. The submission ZIP was extracted and its bundled build opened all 20 documented URLs at 360, 768 and 1280 px in headless Chromium, with no page-level horizontal overflow. Each C7 Retry button recovered the three failed reads without a reload. See the [self-assessment report](SELF_ASSESSMENT_REPORT.md#5-remaining-checks-and-limitations) for the scope of the smoke test.
+None — all C1–C11 steps, final team release approval, and submission packaging are complete. The submission ZIP was extracted and its bundled build opened all 20 documented URLs at 360, 768 and 1280 px in headless Chromium, with no page-level horizontal overflow. Each C7 Retry button recovered the three failed reads without a reload. See the [self-assessment report](SELF_ASSESSMENT_REPORT.md#5-remaining-checks-and-limitations) for the scope of the smoke test.

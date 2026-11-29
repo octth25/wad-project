@@ -413,7 +413,7 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 
 **Tool** Codex (Agent Code), with a headless Chromium regression check against isolated mock processes.
 
-**Asked for** Implement Phase 1 of Lead’s dispatched handoff. Any visible C7 Retry should recover the failed schedule, screening list, and selected detail reads together. Successful and pending reads should continue as before. Add the enabled scheduling link’s spacing wrapper and update Trung’s documentation. The exact dispatch is recorded in [the prompt brief](brief.md#november-29-2026--c7-retry-and-documentation-phase-1). Phase 2 remains queued.
+**Asked for** Implement Phase 1 of Lead’s dispatched handoff. Any visible C7 Retry should recover the failed schedule, screening list, and selected detail reads together. Successful and pending reads should continue as before. Add the enabled scheduling link’s spacing wrapper and update Trung’s documentation. The exact dispatch is recorded in [the prompt brief](brief.md#november-29-2026--c7-retry-and-documentation-phase-1). Phase 2 was completed subsequently on `pa3`.
 
 **Kept** The existing role guard, detail `403` and `404` behavior, URL filters, abort handling, and mutation-driven refresh. PDF and CSV retain their own download retry.
 
@@ -480,4 +480,18 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 **Rejected** Claiming a revision from the feedback image as the assessment baseline before it was present on `pa3`.
 
 **Verification** On `de9d9f7`, the client tests passed 23/23, Vite built 92 modules, mock tests passed 3/3, and the original default-seed checker passed 49/49 examples and covered 30/30 endpoints. Browser, Nu and ZIP checks were not rerun in this documentation audit.
+
+#### November 29, 2026 — Phase 2 release documentation, extracted-ZIP verification, and final completion (`844b55a`–`9cad8d4`)
+
+**Tool** Codex and Antigravity (Gemini), with headless Chromium and Node.js test/contract runners.
+
+**Asked for** Complete Phase 2 release documentation and build verification on `pa3` (`d2a61d0`), verify the extracted `24127107-24127311-24127576_95.zip` submission archive, and mark all remaining status notes across the PA#3 documents as completed.
+
+**Kept** Preserved all API contracts (`docs/api/`), mock routes (`mock/`), React source (`client/src/`), `client/dist/`, PA#2 root prototype files, and verbatim historical prompts in `brief.md`.
+
+**Changed** Recorded the `d2a61d0` automated reruns and reflection section in `SELF_ASSESSMENT_REPORT.md` (`844b55a`), documented the extracted-ZIP smoke test results in `FRONTEND.md` and `SELF_ASSESSMENT_REPORT.md` (`9cad8d4`), and updated the remaining status notes in `FRONTEND.md`, `AI-LOG.md`, `checks/pa3/README.md`, and `docs/superpowers/plans/2026-11-25-pa3-team-plan.md` to reflect completed release verification.
+
+**Rejected** Rejected modifying historical prompt blocks retroactively or including `node_modules/` or `.env` files in the submission archive.
+
+**Verification** On the extracted `24127107-24127311-24127576_95.zip` package, verified clean `.git` history and bundled `client/dist/`, `0` `node_modules/` entries, `23/23` passing client tests, `3/3` passing mock scenarios, `49/49` passing contract examples across `30/30` endpoints (`0` FAIL lines), headless Chromium direct-route loads across all 20 documented URLs at `360`, `768`, and `1280` px with zero page-level horizontal overflow, and in-place C7 Retry recovery across all three entry points.
 

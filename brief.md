@@ -2,11 +2,9 @@
 
 ## PA#3 — Lê Đức Phúc (24127107)
 
-These are the original Vietnamese prompts recorded from Phúc’s Codex sessions on `pa3` (Vietnam time), followed by reconstructed task briefs grounded in `AI-LOG.md`, `FRONTEND.md`, `checks/pa3/phuc/`, and Git commits on `pa3` for the major milestones where detailed step-by-step transcripts were not stored verbatim.
+These are the original Vietnamese messages recorded from Phúc’s Codex sessions, in chronological order and Vietnam time. Task verification is recorded in [AI-LOG.md](AI-LOG.md).
 
-### November 26–27, 2026 — Original verbatim prompts (G0–G2, C1–C3, and PR #19 conflict resolution)
-
-The following are the original prompts from this conversation, in order.
+### November 25–27, 2026 — G0–G2, C1–C3 and PR #19 conflict resolution
 
 ```text
 nhóm tôi bắt đầu làm pa3, hãy lên link github của nhóm tôi, trong branch pa3, docs/superpowers/plans/ có file teamplan của pa3, hãy đọc và phân tích xem nhiệm vụ của tôi lần này là gì, mssv của tôi là 24127107
@@ -29,6 +27,11 @@ hãy làm thêm những phần còn thiếu để hoàn thiện phần g0-g2
 ```
 
 ```text
+C3 — Create Recruitment Campaign (Phúc): Mock hiện khởi động với campaign đã publish để A01/A02 mở được trực tiếp. Luồng hiện tại chứng minh được Save as Draft → Preview → Publish lại. Phúc cho mình xin cách nhóm sẽ demo tạo campaign lần đầu: bắt đầu từ trạng thái nào, bấm qua những bước nào, và vẫn giữ được luồng chính với một campaign ra sao? Nếu nhóm định dùng luồng chỉnh sửa campaign có sẵn để đáp ứng C3, mình muốn xác nhận cách hiểu đó với giảng viên.
+bạn tôi có câu hỏi như trên, hãy chốt phương án tối ưu và trả lời\
+```
+
+```text
 hãy làm tất cả yêu cầu ở mục c1,c2,c3, tuân thủ các mục g0-g2 trước đó, sau khi hoàn thành mỗi bước nên có 1 commit
 ```
 
@@ -44,44 +47,10 @@ hãy sửa các file đang bị confilct cho tôi
 
 The attached team table assigned Phúc the FRONTEND.md update and full-flow evidence, the demo account and route checks, the original checker on the default seed, and peer review of Trọng's C4 and C8–C10 work.
 
-### November 26, 2026 — G0–G2 contract/mock foundation, shared client foundation, and `MOCK_SCENARIO=first-run` (Reconstructed task brief)
-
-> *Reconstructed from `AI-LOG.md`, `checks/pa3/phuc/client-foundation.md`, and commits `08fe201`, `e296d0b`, `a4e2c56`, `017cf81`, `5abf563`, `c0ca994`, `2a8aa2e`, and `380283d` (not a verbatim prompt transcript).*
+### November 29, 2026 — Documentation audit
 
 ```text
-Record G0 foundation decisions and author the G1 HTTP contract in docs/api/ (ordered runnable examples matching the supplied tools/contract-check.mjs and rubric, including /api endpoint index, failed publishing, and Unassigned schedule examples).
-Implement the dependency-free Node mock API in mock/ with one in-memory server process, four response modes (normal, slow, error, empty), mock-local demo phase advancement, overlap validation, and integration tests in mock/tests/server.test.mjs.
-Build the shared React/Vite/BrowserRouter client foundation under client/ (one AuthContext, relative /api HTTP client, route catalog, shared layout, return-path guard, and sign-out transition).
-Add the C3 first-publication contract amendment (2a8aa2e) and opt-in MOCK_SCENARIO=first-run empty-campaign startup in mock/ (380283d) while keeping the default seeded startup intact for contract-check.mjs and direct A01/A02 URLs.
-```
-
-### November 26–27, 2026 — C1–C3 implementation and PR #19 integration (Reconstructed task brief)
-
-> *Reconstructed from `AI-LOG.md`, `checks/pa3/phuc/c1-campaign.md`, `c2-auth.md`, `c3-campaign.md`, and commits `1202871`, `61e4531`, `3a6d156`, `5fc6908`, `3f50c32`, and `3265f7c` (not a verbatim prompt transcript).*
-
-```text
-Implement C1 (Public Campaign view at / and /campaigns/current with API-backed copy/positions/dates and Apply handoff), C2 (Sign-In at /login, role routing, session restoration, field validation, duplicate-submit guard, and role-home links), and C3 (Executive Campaign Editor at /executive/campaign and private preview at /executive/campaign/preview with save, publish, field errors, demo phase transitions, and confirmed read-only lock) in separate commits with client unit tests, headless Chrome/Nu checks, and screenshots under screenshots/pa3/phuc/.
-Synchronize PA#3 demo account passwords to wad-hcmus2026 in mock/data/accounts.json (5fc6908) and resolve PR #19 merge conflicts with pa3 (3f50c32), connecting C1's Apply links to the real C5 form and verifying client tests, mock scenarios, and the 49/49 contract checker run.
-```
-
-### November 28, 2026 — `FRONTEND.md` documentation, demo accounts, C1–C11 walkthrough, and default-seed checker (Reconstructed task brief)
-
-> *Reconstructed from `AI-LOG.md`, `FRONTEND.md`, `checks/pa3/phuc/final-validation.md`, and commits `f166f60` and `ca25242` (not a verbatim prompt transcript).*
-
-```text
-Update FRONTEND.md with the integrated PA#3 route table, first-run walkthrough guide, and four verified demo credentials (wad-hcmus2026).
-Run an end-to-end headless Chrome walkthrough against the Vite preview build on one MOCK_SCENARIO=first-run, MOCK_MODE=normal mock from empty campaign creation (C1–C3) through setup, application, screening, scheduling/confirmation, assessments, and per-application result publication (C4–C11), recording 19 direct route checks and 114 API responses in checks/pa3/phuc/final-first-run.json.
-Run repeatable verification on pa3 commit 4644c36: client unit tests (23/23), Vite production build, mock tests (3/3 scenarios), and the original tools/contract-check.mjs on a fresh default-seed normal mock (49/49 examples, 30/30 endpoints, 0 failures; recorded in checks/pa3/phuc/final-contract-normal.json and checks/pa3/phuc/final-validation.md).
-```
-
-### November 28, 2026 — Peer review of Trọng's C4 and C8–C10 features (Reconstructed task brief)
-
-> *Reconstructed from `AI-LOG.md`, `checks/pa3/phuc/final-review.md`, and commits `ec2eb05` and `7d89b08` (not a verbatim prompt transcript).*
-
-```text
-Perform a read-only peer review of Trọng's C4 (Interview Setup), C8–C9 (Interview Scheduling & Confirmation), and C10 (Interviewer Assigned Interviews & Assessments) in the integrated PA#3 build at commit 4644c36 without modifying feature or mock code.
-Verify confirmation blockers (open applications, pending A02 with server applicationIds surfaced, applicant overlap, unassigned row), post-confirmation write locks across C3/C4/C7/C8–C9 (409 SCHEDULE_LOCKED), pre-/post-confirmation interviewer schedule and PDF visibility with Executive-only note privacy, assessment timing and duplicate guards (409 INTERVIEW_NOT_FINISHED, 409 ASSESSMENT_EXISTS), wrong-role denial, and 12 responsive layout checks at 360/768/1280 px.
-Record the observed evidence and explicit scope limits in checks/pa3/phuc/final-review.md and link it in FRONTEND.md and AI-LOG.md.
+bạn tôi có những nhận xét như trong hình, hãy kiểm tra các file trong folder C:\Users\Legion\Documents\javascript\wad-project>  xem các nhận xét như trong hình có đúng không, nếu đúng hãy fix lại các lỗi đang được đề cập trong hình, ngoài ra kiểm ra xem file self_assessment_report.md cần sửa chỗ nào không, nếu có hãy sửa
 ```
 
 ## PA#3 — Hoàng Quang Trung (24127576)

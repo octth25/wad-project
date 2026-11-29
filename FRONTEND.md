@@ -43,22 +43,26 @@ These credentials are fictional and only for the local mock.
 
 ## Routes
 
-C1–C11 are registered. HTTP paths are relative to `/api`.
+C1–C11 are registered. The parameterized URLs below use IDs from the default seed. HTTP paths are relative to `/api`.
 
 | Client route | Role | Steps | API and prerequisites |
 |---|---|---|---|
-| `/`, `/campaign` | Public | C1 | `GET /campaign/public`. Campaign must be published. |
+| `/` | Public | C1 | `GET /campaign/public`. Shows an empty state before publication. |
+| `/campaign` | Public | C1 | `GET /campaign/public`. Shows an empty state before publication. |
 | `/login` | Public | C2 | `POST /auth/login`, `GET /auth/me`. Keep the requested internal return path. |
 | `/executive` | Executive | C2 | `GET /auth/me` restores a session. |
-| `/applicant` | Applicant | C2 | `GET /auth/me` restores a session. |
+| `/applicant` | Applicant | C2 | `GET /auth/me` restores a session. `GET /campaign/public` supplies the position links. |
 | `/interviewer` | Interviewer | C2 | `GET /auth/me` restores a session. |
-| `/executive/campaign` | Executive | C3 | `GET /campaign`, `PUT /campaign/draft`, `POST /campaign/publish`, `POST /demo/advance`. Preview uses the saved draft. |
+| `/executive/campaign` | Executive | C3 | `GET /campaign`, `PUT /campaign/draft`, `POST /campaign/publish`, `POST /demo/advance`. The saved-draft preview opens within this route. |
 | `/executive/interview-setup` | Executive | C4 | Registered and linked from `/executive` and `/executive/campaign`. `GET /interview-setup`, `PUT /interview-setup`, `GET /campaign` (for published positions and lock state). |
-| `/positions/:positionId/apply` | Applicant | C5 | `GET /campaign/public`, `GET /application-options`, `POST /applications`. Requires an open campaign for a new application. |
-| `/applications`, `/applications/:id` | Applicant | C6 | `GET /applications/mine`, `GET /applications/:id`, `GET /applications/:id/cv`. A01 and A02 are seeded for Student A. |
-| `/executive/applications`, `/executive/applications/:id` | Executive | C7 | `GET /screening`, `GET /screening/export`, `GET /applications/:id`, `GET /applications/:id/cv`, `PATCH /screening/:id`. |
+| `/positions/content/apply` | Applicant | C5 | `GET /campaign/public`, `GET /application-options`, `GET /applications/mine`, `POST /applications`. Student A can open the existing Content application. Try `/positions/events/apply` on fresh seed for a new submission while the campaign is open. |
+| `/applications` | Applicant | C6 | `GET /applications/mine`. A01 and A02 are seeded for Student A. |
+| `/applications/A01` | Applicant | C6 | `GET /applications/A01`, `GET /applications/A01/cv`. Sign in as Student A. |
+| `/executive/applications` | Executive | C7 | `GET /screening`, `GET /schedule`, `GET /screening/export`. |
+| `/executive/applications/A01` | Executive | C7 | List endpoints plus `GET /applications/A01`, `GET /applications/A01/cv` and `PATCH /screening/A01`. |
 | `/executive/schedule` | Executive | C8–C9 | Registered and linked from `/executive` and `/executive/applications`. `GET /schedule`, `POST /schedule/generate`, `PUT /schedule/assignments/:id`, `POST /schedule/save`, `GET /schedule/export`, `POST /schedule/confirm`. Generate after shortlisting. |
-| `/interviewer/interviews`, `/interviewer/interviews/:id` | Interviewer | C10 | Registered and linked from `/interviewer`. `GET /interviews/mine`, `GET /interviews/:id`, `GET /applications/:id/cv`, `POST /interviews/:id/assessment`. Confirm first and reach interview end before submitting. |
+| `/interviewer/interviews` | Interviewer | C10 | `GET /interviews/mine`. Shows an empty state before confirmation. |
+| `/interviewer/interviews/A01` | Interviewer | C10 | `GET /interviews/A01`, `GET /applications/A01/cv`, `POST /interviews/A01/assessment`. Assign A01 to `int-content` and confirm first. Before confirmation it displays a not-available message. Submit after the interview ends. |
 | `/executive/results` | Executive | C11 | Registered and linked from `/executive`. `GET /results`, `PUT /results/:id`, `POST /applications/:id/result/publish`. Recording and publication require a shortlisted application, its confirmed interview, and a submitted assessment. |
 | `/notifications` | Applicant | C11 | Registered and linked from `/applicant`. `GET /notifications`. Each published result links to that application's C6 detail. |
 | Unmatched paths | Any | C2 | Render a not-found page. |
@@ -84,9 +88,9 @@ Start one mock with `MOCK_SCENARIO=first-run` and `MOCK_MODE=normal`, then leave
 
 ## Verification
 
-See [final walkthrough and verification](checks/pa3/phuc/final-validation.md), [first-run browser evidence](checks/pa3/phuc/final-first-run.json), and [original checker output on the default seed](checks/pa3/phuc/final-contract-normal.json).
-
-See [Phúc's peer review of Trọng's C4 and C8–C10](checks/pa3/phuc/final-review.md) for the confirmation locks and interview and CV permissions.
+- **Phúc:** [C1](checks/pa3/phuc/c1-campaign.md), [C2](checks/pa3/phuc/c2-auth.md), [C3](checks/pa3/phuc/c3-campaign.md), [full C1–C11 walkthrough](checks/pa3/phuc/final-validation.md), [first-run browser evidence](checks/pa3/phuc/final-first-run.json), and [default-seed course checker output](checks/pa3/phuc/final-contract-normal.json).
+- **Trọng:** [C4 and C8–C10 self-checks](checks/pa3/trong/c4-c8-c9-c10-checks.md) and [Phúc's peer review of Trọng's C4 and C8–C10](checks/pa3/phuc/final-review.md), including confirmation locks and interview and CV permissions.
+- **Trung:** [Trọng's peer review of C5–C7 and C11](checks/pa3/trong/review-trung-c5-c6-c7-c11.md) and [Lead's integrated Chromium walkthrough entry](AI-LOG.md#pa3-integrated-walkthrough-a3f439f).
 
 ## Libraries
 

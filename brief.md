@@ -1,8 +1,10 @@
 # ClubFlow Prompt Brief (`brief.md`)
 
-## PA#3 — Foundation, contract and mock
+## PA#3 — Lê Đức Phúc (24127107)
 
-### November 26, 2026 (Vietnam time)
+These are the original Vietnamese prompts recorded from Phúc’s Codex sessions on `pa3` (Vietnam time), followed by reconstructed task briefs grounded in `AI-LOG.md`, `FRONTEND.md`, `checks/pa3/phuc/`, and Git commits on `pa3` for the major milestones where detailed step-by-step transcripts were not stored verbatim.
+
+### November 26–27, 2026 — Original verbatim prompts (G0–G2, C1–C3, and PR #19 conflict resolution)
 
 The following are the original prompts from this conversation, in order.
 
@@ -32,6 +34,54 @@ hãy làm tất cả yêu cầu ở mục c1,c2,c3, tuân thủ các mục g0-g2
 
 ```text
 hãy sửa các file đang bị confilct cho tôi
+```
+
+### November 28, 2026 — Original verbatim prompt (Release verification and peer review)
+
+```text
+đây là phần phân công tiếp theo của nhóm tôi, hãy làm phần của phúc
+```
+
+The attached team table assigned Phúc the FRONTEND.md update and full-flow evidence, the demo account and route checks, the original checker on the default seed, and peer review of Trọng's C4 and C8–C10 work.
+
+### November 26, 2026 — G0–G2 contract/mock foundation, shared client foundation, and `MOCK_SCENARIO=first-run` (Reconstructed task brief)
+
+> *Reconstructed from `AI-LOG.md`, `checks/pa3/phuc/client-foundation.md`, and commits `08fe201`, `e296d0b`, `a4e2c56`, `017cf81`, `5abf563`, `c0ca994`, `2a8aa2e`, and `380283d` (not a verbatim prompt transcript).*
+
+```text
+Record G0 foundation decisions and author the G1 HTTP contract in docs/api/ (ordered runnable examples matching the supplied tools/contract-check.mjs and rubric, including /api endpoint index, failed publishing, and Unassigned schedule examples).
+Implement the dependency-free Node mock API in mock/ with one in-memory server process, four response modes (normal, slow, error, empty), mock-local demo phase advancement, overlap validation, and integration tests in mock/tests/server.test.mjs.
+Build the shared React/Vite/BrowserRouter client foundation under client/ (one AuthContext, relative /api HTTP client, route catalog, shared layout, return-path guard, and sign-out transition).
+Add the C3 first-publication contract amendment (2a8aa2e) and opt-in MOCK_SCENARIO=first-run empty-campaign startup in mock/ (380283d) while keeping the default seeded startup intact for contract-check.mjs and direct A01/A02 URLs.
+```
+
+### November 26–27, 2026 — C1–C3 implementation and PR #19 integration (Reconstructed task brief)
+
+> *Reconstructed from `AI-LOG.md`, `checks/pa3/phuc/c1-campaign.md`, `c2-auth.md`, `c3-campaign.md`, and commits `1202871`, `61e4531`, `3a6d156`, `5fc6908`, `3f50c32`, and `3265f7c` (not a verbatim prompt transcript).*
+
+```text
+Implement C1 (Public Campaign view at / and /campaigns/current with API-backed copy/positions/dates and Apply handoff), C2 (Sign-In at /login, role routing, session restoration, field validation, duplicate-submit guard, and role-home links), and C3 (Executive Campaign Editor at /executive/campaign and private preview at /executive/campaign/preview with save, publish, field errors, demo phase transitions, and confirmed read-only lock) in separate commits with client unit tests, headless Chrome/Nu checks, and screenshots under screenshots/pa3/phuc/.
+Synchronize PA#3 demo account passwords to wad-hcmus2026 in mock/data/accounts.json (5fc6908) and resolve PR #19 merge conflicts with pa3 (3f50c32), connecting C1's Apply links to the real C5 form and verifying client tests, mock scenarios, and the 49/49 contract checker run.
+```
+
+### November 28, 2026 — `FRONTEND.md` documentation, demo accounts, C1–C11 walkthrough, and default-seed checker (Reconstructed task brief)
+
+> *Reconstructed from `AI-LOG.md`, `FRONTEND.md`, `checks/pa3/phuc/final-validation.md`, and commits `f166f60` and `ca25242` (not a verbatim prompt transcript).*
+
+```text
+Update FRONTEND.md with the integrated PA#3 route table, first-run walkthrough guide, and four verified demo credentials (wad-hcmus2026).
+Run an end-to-end headless Chrome walkthrough against the Vite preview build on one MOCK_SCENARIO=first-run, MOCK_MODE=normal mock from empty campaign creation (C1–C3) through setup, application, screening, scheduling/confirmation, assessments, and per-application result publication (C4–C11), recording 19 direct route checks and 114 API responses in checks/pa3/phuc/final-first-run.json.
+Run repeatable verification on pa3 commit 4644c36: client unit tests (23/23), Vite production build, mock tests (3/3 scenarios), and the original tools/contract-check.mjs on a fresh default-seed normal mock (49/49 examples, 30/30 endpoints, 0 failures; recorded in checks/pa3/phuc/final-contract-normal.json and checks/pa3/phuc/final-validation.md).
+```
+
+### November 28, 2026 — Peer review of Trọng's C4 and C8–C10 features (Reconstructed task brief)
+
+> *Reconstructed from `AI-LOG.md`, `checks/pa3/phuc/final-review.md`, and commits `ec2eb05` and `7d89b08` (not a verbatim prompt transcript).*
+
+```text
+Perform a read-only peer review of Trọng's C4 (Interview Setup), C8–C9 (Interview Scheduling & Confirmation), and C10 (Interviewer Assigned Interviews & Assessments) in the integrated PA#3 build at commit 4644c36 without modifying feature or mock code.
+Verify confirmation blockers (open applications, pending A02 with server applicationIds surfaced, applicant overlap, unassigned row), post-confirmation write locks across C3/C4/C7/C8–C9 (409 SCHEDULE_LOCKED), pre-/post-confirmation interviewer schedule and PDF visibility with Executive-only note privacy, assessment timing and duplicate guards (409 INTERVIEW_NOT_FINISHED, 409 ASSESSMENT_EXISTS), wrong-role denial, and 12 responsive layout checks at 360/768/1280 px.
+Record the observed evidence and explicit scope limits in checks/pa3/phuc/final-review.md and link it in FRONTEND.md and AI-LOG.md.
 ```
 
 ## PA#3 — Hoàng Quang Trung (24127576)
@@ -121,10 +171,80 @@ For the Applicant, load GET /api/notifications using the signed-in session, show
 Run npm --prefix client test and npm --prefix client run build. Where the browser permits, verify on isolated local mocks: direct routes and sign-in return, wrong-role denial, no result before confirmation, awaiting assessment after confirmation, recording both A01 and A02, publishing A01 only, one A01 notification linking to the correct C6 detail, then independently publishing a different A02 result. Exercise a failed mutation with draft retention, per-application API requests, retry/refresh, normal/slow/error/empty modes, and label/overflow checks at 360, 768 and 1280 px. If C8–C10 screens are absent, prepare their prerequisite state through the documented mock APIs and report that distinction. Report exact commands and observed results, with Nu or other unverified checks called out. Stop isolated processes. Return changed files and evidence with the diff unstaged for Lead's review. Wait for Trung to approve commit commands.
 ```
 
-### November 28, 2026 — Phúc's release verification and peer review
+## PA#3 — Nguyễn Hải Trọng (24127311)
+
+These are the real prompts used in Antigravity (Gemini) for Trọng’s PA#3 scope (C4, C8–C9, C10, post-merge alignment, review fixes, peer review of Trung’s features, and PA#3 release documentation), in chronological order (Vietnam time).
+
+### November 26, 2026 — Step C4 Interview Setup
 
 ```text
-đây là phần phân công tiếp theo của nhóm tôi, hãy làm phần của phúc
+You are implementing Step C4 (Interview Setup) for ClubFlow PA#3, owned by Nguyễn Hải Trọng (24127311).
+Read AGENTS.md, FRONTEND.md, docs/ClubFlow-final-project-brief.pdf, docs/api/README.md, docs/api/03-interview-setup.md, and inspect the existing foundation files in client/src/ first.
+Do NOT edit docs/api/, mock/, root PA#2 files, or apps/. Create feature files ONLY under client/src/api/interviewSetup.js and client/src/features/interview-setup/, wire ONLY /executive/interview-setup into client/src/app/routes.jsx, and call ONLY documented relative /api/... endpoints via client/src/api/http.js.
+Implement loading on mount, assigning interviewers to positions, configuring interviewer slots, selecting active rooms, choosing slot duration (15/20/30 min), accessible validation and API 400 field-error mapping, confirmed read-only state, all 4 mock modes, and responsive/semantic checks at 360px/768px/1280px. Run git diff -- docs/api mock, npm --prefix client run build, verify across all 4 modes, and start Member Trọng's PA#3 log in AI-LOG.md.
 ```
 
-The attached team table assigned Phúc the FRONTEND.md update and full-flow evidence, the demo account and route checks, the original checker on the default seed, and peer review of Trọng's C4 and C8–C10 work.
+### November 26, 2026 — C4 Slot Duration `<select>` Visual QA Fix
+
+```text
+During manual visual testing of C4 (/executive/interview-setup), the placeholder option `-- Chọn thời lượng --` inside the slot duration `<select>` ("Thời lượng mỗi ca (phút)") gets slightly clipped under the dropdown arrow.
+Fix this in client/src/features/interview-setup/ ONLY: shorten the placeholder option label (e.g. `Chọn thời lượng`), ensure generous column width & right padding in the timing grid at 360px/768px/1280px with >= 44px height and zero horizontal page scroll, preserve existing validation and mock-mode behavior, verify with npm --prefix client run build and git diff -- docs/api mock, and draft a brief note for AI-LOG.md.
+```
+
+### November 26, 2026 — Steps C8 Interview Scheduling & C9 Approve & Confirm Schedule
+
+```text
+You are implementing Steps C8 (Interview Scheduling) and C9 (Approve & Confirm Schedule) for ClubFlow PA#3, owned by Nguyễn Hải Trọng (24127311).
+Read AGENTS.md, FRONTEND.md, docs/ClubFlow-final-project-brief.pdf, docs/api/README.md, docs/api/06-schedules.md, and inspect client/src/api/http.js, client/src/shared/, and client/src/app/routes.jsx first.
+Do NOT edit docs/api/, mock/, root PA#2 files, or apps/. Create feature files ONLY under client/src/api/schedules.js and client/src/features/scheduling/, and wire ONLY /executive/schedule into client/src/app/routes.jsx.
+Implement C8 scheduling parameters form + Generate/Regenerate, API-derived summary cards, submit-based search/filter toolbar without per-keystroke requests, schedule table inside an overflow-x: auto wrapper with Edit/Resolve/+ Assign Slot row actions, Save Changes, CSV export, and C9 pre-confirmation summary, confirmation guard blockers, and Confirmed read-only state across all 4 mock modes and 360px/768px/1280px. Verify and log in AI-LOG.md.
+```
+
+### November 27, 2026 — Read-Only Alignment Audit After Syncing `origin/pa3`
+
+```text
+We just synced origin/pa3 into branch Trọng, bringing in teammates' latest updates to docs, API contracts, mock routes, shared client utilities, and C1–C3 / C5–C7 / C11 features.
+Before I start implementing Step C10, perform a read-only alignment audit (do NOT edit any files yet) to verify whether my existing C4 (interview-setup) and C8/C9 (scheduling) code is still 100% aligned with the updated repository (409 CAMPAIGN_NOT_PUBLISHED vs SCHEDULE_LOCKED, POST /api/demo/advance, RoleHome homeLabel/routes.jsx integration, shared utilities, and C10 pre-check). Run npm --prefix client run build and npm --prefix client test.
+```
+
+### November 27, 2026 — Apply Post-Merge Integration Adjustments
+
+```text
+Apply the 4 integration adjustments identified in your alignment audit ONLY (do NOT edit docs/api/, mock/, root PA#2 files, or teammates' feature folders):
+1. Add homeLabel: "Thiết lập phỏng vấn" to interviewSetupRoutes in client/src/features/interview-setup/InterviewSetupPage.jsx.
+2. Add homeLabel: "Lịch phỏng vấn" to scheduleRoutes in client/src/features/scheduling/InterviewSchedulePage.jsx.
+3. Update createReviewRoutes() to createReviewRoutes({ scheduleAvailable: true }) in client/src/app/routes.jsx.
+4. Load published campaign positions in InterviewSetupPage.jsx via client/src/api/campaigns.js to support MOCK_SCENARIO=first-run & dynamic positions while preserving empty mode.
+Verify with git diff -- docs/api mock, npm --prefix client test, and npm --prefix client run build.
+```
+
+### November 27, 2026 — Step C10 Interviewer Assessments & Full C4/C8–C10 Self-Check
+
+```text
+You are implementing Step C10 (Interviewer Assigned Interviews & Assessments) and running the self-check verification for C4, C8, C9, and C10, owned by Nguyễn Hải Trọng (24127311).
+Do NOT edit docs/api/, mock/, root PA#2 files, or apps/. Create files ONLY under client/src/api/assessments.js and client/src/features/interviewer/, and wire ONLY interviewerRoutes into client/src/app/routes.jsx.
+Implement session-isolated /interviewer/interviews and /interviewer/interviews/:id with confirmed-only assignments, pre-confirmation empty state, 403/404 guards, PDF CV download via /api/applications/:id/cv, accessible assessment form (score 1..5, feedback 1..2000 chars), 409 INTERVIEW_NOT_FINISHED input retention, 409 ASSESSMENT_EXISTS refresh, and in-place 201 read-only transition. Add lightweight unit tests in client/tests/, verify all 4 owned routes across all 4 mock modes, 360px/768px/1280px, and W3C Nu HTML validation, save evidence in checks/pa3/trong/ and screenshots/pa3/trong/, and update AI-LOG.md.
+```
+
+### November 28, 2026 — Branch Review Feedback Fixes (`applicationIds` & `FRONTEND.md`)
+
+```text
+I received two review feedback items on branch Trọng. Inspect the codebase to confirm both issues, apply minimal, clean fixes, and verify with tests and build:
+1. Preserve applicationIds (and extra documented error details) in client/src/api/http.js so C9 confirm 409 errors for unscreened applications display the exact blocking ID(s) clearly in client/src/features/scheduling/InterviewSchedulePage.jsx.
+2. Update FRONTEND.md integration status for C4, C8–C9, and C10 without altering teammates' entries.
+Add a unit test in client/tests/, run git diff -- docs/api mock, npm --prefix client test, and npm --prefix client run build, and log in AI-LOG.md.
+```
+
+### November 28, 2026 — Read-Only Peer Review of Trung's C5/C6, C7 & C11 Features
+
+```text
+Perform a thorough, read-only peer review of Trung's PA#3 features (C5/C6 Applicant Flow, C7 Executive Screening, and C11 Final Results & Notifications) on the current branch, focusing especially on cross-feature handoffs with my features (C7 → C8 Scheduling and C10 Assessments → C11 Per-Application Result Publication).
+Do NOT edit any source code, docs/api/, or mock/ files. Write an evidence-based peer-review report to checks/pa3/trong/review-trung-c5-c6-c7-c11.md and summarize key findings and any action items for Trung.
+```
+
+### November 28, 2026 — PA#3 `brief.md` & `SELF_ASSESSMENT_REPORT.md` Update
+
+```text
+Update brief.md and rewrite SELF_ASSESSMENT_REPORT.md for PA#3 on branch pa3, grounded strictly in verified files, real test/check outputs, and existing evidence in this repository. Do NOT edit docs/api/, mock/, client/src/, or teammates' check/screenshot files. Never fabricate PASS results, metrics, or prompts. Verify every referenced file path exists and flag any missing evidence before final build & ZIP packaging.
+```
+

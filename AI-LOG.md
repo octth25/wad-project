@@ -434,3 +434,18 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 **Rejected** None.
 
 **Verification** Checked 12 layout cases, confirmation blockers, post-confirmation write locks, assigned-only interviews and PDF access, internal note privacy, and assessment timing. Nu, Accessibility tree inspection and release packaging were outside this run.
+
+#### November 28, 2026 — Trọng's peer review of Trung (`4644c36`) and PA#3 release documentation (`brief.md`, `SELF_ASSESSMENT_REPORT.md`)
+
+**Tool** Antigravity (Gemini), headless Chrome, and live W3C Nu HTML Checker.
+
+**Asked for** Perform a read-only peer review of Trung's C5/C6, C7, and C11 features (with focus on C7 → C8 and C10 → C11 handoffs) and record evidence in `checks/pa3/trong/review-trung-c5-c6-c7-c11.md`; then update `brief.md` with Trọng's PA#3 prompts and rewrite `SELF_ASSESSMENT_REPORT.md` for PA#3 grounded strictly in verified repository files and test outputs.
+
+**Kept** Preserved all teammates' source code, `docs/api/`, `mock/`, `client/src/`, `brief.md` sections for Phúc and Trung, and all committed check/screenshot files unchanged.
+
+**Changed** Verified Trung's C5/C6, C7 → C8, and C10 → C11 flows end-to-end in Chromium and W3C Nu (`0` errors/warnings across 6 rendered screens, `0` blocking defects, 2 minor non-blocking CSS polish notes recorded in `checks/pa3/trong/review-trung-c5-c6-c7-c11.md`). Appended Trọng's chronological PA#3 prompts to `brief.md` and replaced the PA#2 `SELF_ASSESSMENT_REPORT.md` with an honest PA#3 self-assessment (`96 / 100`) citing every verified artifact and explicitly deducting for missing `screenshots/pa3/trung/` / `checks/pa3/trung/` captures and the pending ZIP extraction check.
+
+**Rejected** Rejected claiming `100 / 100` or fabricating missing teammate screenshots/checks; kept deductions candid and traceable to files on disk.
+
+**By hand** Verified on `pa3` HEAD (`7d89b08`): `git diff -- docs/api mock client/src` (empty), `npm --prefix client test` (`23/23` passed), `npm --prefix client run build` (`92` modules built), `node --test mock/tests/server.test.mjs` (`3/3` scenarios passed), and programmatic existence verification of every file path cited in `SELF_ASSESSMENT_REPORT.md`.
+

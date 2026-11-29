@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ErrorState, LoadingState } from "../../shared/Feedback.jsx";
 
-export default function ReviewDownload({ prepare, filename, label, saveLabel }) {
+export default function ReviewDownload({ prepare, filename, label, saveLabel, onRetry }) {
   const request = useRef(null);
   const objectUrl = useRef(null);
   const saveLink = useRef(null);
@@ -39,7 +39,9 @@ export default function ReviewDownload({ prepare, filename, label, saveLabel }) 
   if (status === "ready") {
     return <a ref={saveLink} className="button button--quiet" href={objectUrl.current} download={filename}>{saveLabel}</a>;
   }
-  if (status === "error") return <ErrorState message={error.message} onRetry={getFile} />;
+  if (status === "error") {
+    return <ErrorState message={error.message} onRetry={() => { onRetry(); void getFile(); }} />;
+  }
   return (
     <div>
       <button className="button button--quiet" type="button" disabled={status === "loading"} onClick={getFile}>{label}</button>

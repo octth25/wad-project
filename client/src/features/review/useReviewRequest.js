@@ -5,6 +5,7 @@ export function useReviewRequest(load, revision = 0) {
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    if (!load) return;
     const controller = new AbortController();
     load(controller.signal).then((data) => {
       if (!controller.signal.aborted) setResult({ load, attempt, revision, status: "ready", data });

@@ -1,19 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { downloadApplicationCv, getApplication } from "../../api/applications.js";
+import { downloadApplicationCv } from "../../api/applications.js";
 import { screeningStatuses } from "../../api/screening.js";
 import { EmptyState, ErrorState, LoadingState } from "../../shared/Feedback.jsx";
 import ReviewDownload from "./ReviewDownload.jsx";
 import { reviewPath } from "./ReviewList.jsx";
-import { useReviewRequest } from "./useReviewRequest.js";
 
 const noteLimit = 2000;
 const sizeFormatter = new Intl.NumberFormat("vi-VN");
 
-export default function ReviewDetail({ id, canEdit, mutation, revision }) {
+export default function ReviewDetail({ id, read, canRetry, onRetry, canEdit, mutation }) {
   const { search } = useLocation();
-  const load = useCallback((signal) => getApplication(signal, id), [id]);
-  const read = useReviewRequest(load, revision);
   const application = read.data?.application;
   const heading = useRef(null);
   const errorSummary = useRef(null);
@@ -80,7 +77,7 @@ export default function ReviewDetail({ id, canEdit, mutation, revision }) {
       {read.status === "loading" && <LoadingState message="Đang tải chi tiết hồ sơ…" />}
       {read.status === "error" && (
         read.error.status === 404 ? <EmptyState message="Không tìm thấy hồ sơ ứng tuyển này." /> :
-          <ErrorState message={read.error.message} onRetry={read.error.status === 403 ? undefined : read.retry} />
+          <ErrorState message={read.error.message} onRetry={canRetry ? onRetry : undefined} />
       )}
       {failure && (
         <p role="alert" tabIndex={-1} ref={errorSummary}>
@@ -99,7 +96,8 @@ export default function ReviewDetail({ id, canEdit, mutation, revision }) {
           {application.cv ? (
             <>
               <p>{application.cv.name} · {application.cv.mediaType} · {sizeFormatter.format(application.cv.size)} byte</p>
-              <ReviewDownload prepare={preparePdf} filename={application.cv.name} label="Tải CV PDF" saveLabel="Lưu bản PDF" />
+              <ReviewDownload prepare={preparePdf} filename={application.cv.name} label="Tải CV PDF"
+                saveLabel="Lưu bản PDF" onRetry={onRetry} />
             </>
           ) : <EmptyState message="Hồ sơ chưa có tệp CV." />}
           <form className="review-note" onSubmit={save} aria-busy={mutation.pendingId === id}>

@@ -45,7 +45,7 @@ These credentials are fictional and only for the local mock.
 
 C1–C11 are registered. The parameterized URLs below use IDs from the default seed. HTTP paths are relative to `/api`.
 
-| Client route | Role | Steps | API and prerequisites |
+| Client URL | Role | Steps | API and prerequisites |
 |---|---|---|---|
 | `/` | Public | C1 | `GET /campaign/public`. Shows an empty state before publication. |
 | `/campaign` | Public | C1 | `GET /campaign/public`. Shows an empty state before publication. |
@@ -55,7 +55,8 @@ C1–C11 are registered. The parameterized URLs below use IDs from the default s
 | `/interviewer` | Interviewer | C2 | `GET /auth/me` restores a session. |
 | `/executive/campaign` | Executive | C3 | `GET /campaign`, `PUT /campaign/draft`, `POST /campaign/publish`, `POST /demo/advance`. The saved-draft preview opens within this route. |
 | `/executive/interview-setup` | Executive | C4 | Registered and linked from `/executive` and `/executive/campaign`. `GET /interview-setup`, `PUT /interview-setup`, `GET /campaign` (for published positions and lock state). |
-| `/positions/content/apply` | Applicant | C5 | `GET /campaign/public`, `GET /application-options`, `GET /applications/mine`, `POST /applications`. Student A can open the existing Content application. Try `/positions/events/apply` on fresh seed for a new submission while the campaign is open. |
+| `/positions/content/apply` | Applicant | C5 | `GET /campaign/public`, `GET /application-options`, `GET /applications/mine`, `POST /applications`. Student A can open the existing Content application. |
+| `/positions/events/apply` | Applicant | C5 | `GET /campaign/public`, `GET /application-options`, `GET /applications/mine`, `POST /applications`. The seeded Events position is open for a new application by `studentA`. |
 | `/applications` | Applicant | C6 | `GET /applications/mine`. A01 and A02 are seeded for Student A. |
 | `/applications/A01` | Applicant | C6 | `GET /applications/A01`, `GET /applications/A01/cv`. Sign in as Student A. |
 | `/executive/applications` | Executive | C7 | `GET /screening`, `GET /schedule`, `GET /screening/export`. |
@@ -65,7 +66,7 @@ C1–C11 are registered. The parameterized URLs below use IDs from the default s
 | `/interviewer/interviews/A01` | Interviewer | C10 | `GET /interviews/A01`, `GET /applications/A01/cv`, `POST /interviews/A01/assessment`. Assign A01 to `int-content` and confirm first. Before confirmation it displays a not-available message. Submit after the interview ends. |
 | `/executive/results` | Executive | C11 | Registered and linked from `/executive`. `GET /results`, `PUT /results/:id`, `POST /applications/:id/result/publish`. Recording and publication require a shortlisted application, its confirmed interview, and a submitted assessment. |
 | `/notifications` | Applicant | C11 | Registered and linked from `/applicant`. `GET /notifications`. Each published result links to that application's C6 detail. |
-| Unmatched paths | Any | C2 | Render a not-found page. |
+| `/not-found` | Any | C2 | No page-specific API request. This unmatched URL shows the not-found page. |
 
 Feature modules export an array of `{ path, Component, roles }` for registration in `client/src/app/routes.jsx`. Omit `roles` for public routes. Use the exact role names from the API for protected routes. Supply `homeLabel` on a feature's entry route to add it to the eligible role home. If the route pattern has a parameter, use `homePath` for its concrete landing URL. The C5 route replaces the protected C1 handoff. The C3 editor links to registered Interview Setup and Application Review entries that declare `homeLabel`.
 

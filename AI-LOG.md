@@ -409,6 +409,22 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 
 **Evidence and limits** The entry above records Lead’s run on `a3f439f`. See [Phúc's committed walkthrough and verification](checks/pa3/phuc/final-validation.md) for a separate run on `4644c36`. Lead's run did not repeat all mock modes, all route/viewport pairs, rendered Nu, or the default-seed contract checker.
 
+#### November 29, 2026 — C7 coordinated Retry (base `1d5c6ae`)
+
+**Tool** Codex (Agent Code), with a headless Chromium regression check against isolated mock processes.
+
+**Asked for** Implement Phase 1 of Lead’s dispatched handoff. Any visible C7 Retry should recover the failed schedule, screening list, and selected detail reads together. Successful and pending reads should continue as before. Add the enabled scheduling link’s spacing wrapper and update Trung’s documentation. The exact dispatch is recorded in [the prompt brief](brief.md#november-29-2026--c7-retry-and-documentation-phase-1). Phase 2 remains queued.
+
+**Kept** The existing role guard, detail `403` and `404` behavior, URL filters, abort handling, and mutation-driven refresh. PDF and CSV retain their own download retry.
+
+**Changed** Before the fix, restarting the error mock and clicking schedule Retry recovered only the schedule. The list and selected detail remained in error. The review page now coordinates the three reads, and the enabled C8 link uses the same `review-handoff` wrapper as the unavailable state.
+
+**Rejected** A page refresh or unconditional refetch would have restarted successful and pending reads. Recovery is limited to the current failed, retryable reads.
+
+**Agent Code verification** `npm.cmd --prefix client test` passed 23/23, and `npm.cmd --prefix client run build` succeeded. Chromium at `/executive/applications/A01` exercised the schedule, screening list, and A01 detail Retry buttons from three fresh error states. Each run produced three initial HTTP 500s, then one HTTP 200 per read after restarting only the same-port mock in normal mode and clicking one button. The list and A01 detail became visible, schedule status enabled editing, and the original document and filter URL were retained. Additional cases left a successful list and a pending, forbidden, or missing detail read alone, exercised PDF and CSV Retry, verified the mutation refresh and C8 wrapper, and confirmed that closing the drawer aborts its pending detail read. The pending-read harness needed a persistent interceptor before it could hold the request reliably. The contract and mock diff was empty. Nu and the full release walkthrough were outside this check.
+
+**By hand** Lead reviewed the seven-file diff, reran the 23 client tests and production build, and independently verified all three Retry buttons in headless Chromium at /executive/applications/A01?q=A01. Each click recovered the three failed reads with one HTTP 200 per read, restored the list and detail, and enabled note editing. The document and filtered URL stayed in place.
+
 #### November 28, 2026 — Phúc's final walkthrough and checks (`4644c36`)
 
 **Tool** Codex, headless Chrome via Playwright, Vite preview, and the project mock.

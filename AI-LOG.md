@@ -391,6 +391,8 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 
 **By hand** Lead independently reran 12/12 client tests and the production build. Chromium verified failed-save retention, per-application publication, A02 remaining a draft after A01 publication, the matching C6 notification link, and A03 exclusion. Lead also exercised four modes and checked overflow at the three widths with API-prepared prerequisites.
 
+<a id="pa3-integrated-walkthrough-a3f439f"></a>
+
 #### November 28, 2026 — Lead’s integrated Chromium walkthrough (`a3f439f`)
 
 **Tool** Codex (Lead), headless Chromium via Playwright, Vite preview, and the project mock.
@@ -405,7 +407,7 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 
 **By hand** Lead built a snapshot with `npm --prefix client run build` and observed C1–C11 pass. Student A returned to C5 after sign-in and submitted A01, A02, and A03. Duplicate Content opened A01. C7 screened the applications and opened scheduling. C9 identified pending, overlapping, and unassigned blockers before confirmation. C10 checked assessment timing and interviewer access. After separate C11 publications, Student A saw the matching outcome and notification for each application. CV-rejected A03 remained outside C11.
 
-**Evidence and limits** Lead’s walkthrough at `a3f439f` is described above. That run did not repeat all mock modes, all route/viewport pairs, rendered Nu, or the default-seed contract checker. [Phúc’s committed final validation](checks/pa3/phuc/final-validation.md) records a separate walkthrough and checks at `4644c36`.
+**Evidence and limits** The entry above records Lead’s run on `a3f439f`. See [Phúc's committed walkthrough and verification](checks/pa3/phuc/final-validation.md) for a separate run on `4644c36`. Lead's run did not repeat all mock modes, all route/viewport pairs, rendered Nu, or the default-seed contract checker.
 
 #### November 29, 2026 — C7 coordinated Retry (base `1d5c6ae`)
 
@@ -421,7 +423,7 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 
 **Agent Code verification** `npm.cmd --prefix client test` passed 23/23, and `npm.cmd --prefix client run build` succeeded. Chromium at `/executive/applications/A01` exercised the schedule, screening list, and A01 detail Retry buttons from three fresh error states. Each run produced three initial HTTP 500s, then one HTTP 200 per read after restarting only the same-port mock in normal mode and clicking one button. The list and A01 detail became visible, schedule status enabled editing, and the original document and filter URL were retained. Additional cases left a successful list and a pending, forbidden, or missing detail read alone, exercised PDF and CSV Retry, verified the mutation refresh and C8 wrapper, and confirmed that closing the drawer aborts its pending detail read. The pending-read harness needed a persistent interceptor before it could hold the request reliably. The contract and mock diff was empty. Nu and the full release walkthrough were outside this check.
 
-**By hand** Lead’s review of this Phase 1 diff is pending.
+**By hand** Lead reviewed the seven-file diff, reran the 23 client tests and production build, and independently verified all three Retry buttons in headless Chromium at /executive/applications/A01?q=A01. Each click recovered the three failed reads with one HTTP 200 per read, restored the list and detail, and enabled note editing. The document and filtered URL stayed in place.
 
 #### November 28, 2026 — Phúc's final walkthrough and checks (`4644c36`)
 
@@ -464,4 +466,18 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 **Rejected** Rejected claiming `100 / 100` or fabricating missing teammate screenshots/checks; kept deductions candid and traceable to files on disk.
 
 **By hand** Verified on `pa3` HEAD (`7d89b08`): `git diff -- docs/api mock client/src` (empty), `npm --prefix client test` (`23/23` passed), `npm --prefix client run build` (`92` modules built), `node --test mock/tests/server.test.mjs` (`3/3` scenarios passed), and programmatic existence verification of every file path cited in `SELF_ASSESSMENT_REPORT.md`.
+
+#### November 29, 2026 — Documentation audit (`de9d9f7`)
+
+**Tool** Codex.
+
+**Asked for** Verify the team's feedback about evidence links, route names and prompt fidelity, and correct the self-assessment with the course rubric.
+
+**Kept** The application, mock, API contracts, original user messages and recorded test evidence.
+
+**Changed** Replaced a missing evidence reference with the committed walkthrough, added team evidence links, documented concrete route examples, removed four reconstructed Phúc prompt blocks, and added the client contract boundary to AGENTS.md. Updated the assessment baseline and reserved one commit-history point because final evidence was regrouped after review and pre-request checkpoints were not verified for every task.
+
+**Rejected** Claiming a revision from the feedback image as the assessment baseline before it was present on `pa3`.
+
+**Verification** On `de9d9f7`, the client tests passed 23/23, Vite built 92 modules, mock tests passed 3/3, and the original default-seed checker passed 49/49 examples and covered 30/30 endpoints. Browser, Nu and ZIP checks were not rerun in this documentation audit.
 

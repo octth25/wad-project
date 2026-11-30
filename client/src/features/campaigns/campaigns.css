@@ -1,0 +1,38 @@
+.recruitment__hero {
+  background: #16344b;
+  border-inline-start: var(--space-2) solid #d4a95f;
+  color: #fff;
+  padding: var(--space-5);
+}
+.recruitment__hero h1 { max-width: 25ch; margin-block-end: var(--space-4); }
+.recruitment__club { font-weight: 650; color: #e3edf4; }
+.recruitment__description { white-space: pre-wrap; max-width: 68ch; }
+.recruitment__state {
+  display: inline-block;
+  background: #f6e3bd;
+  color: #392b18;
+  padding: var(--space-1) var(--space-3);
+  margin: 0;
+  font-weight: 700;
+}
+.recruitment__body { display: grid; gap: var(--space-5); margin-block-start: var(--space-5); }
+.recruitment__guide { background: var(--surface); border: 1px solid var(--line); padding: var(--space-4); }
+.recruitment__guide h2, .recruitment__positions h2 { margin-block: 0 var(--space-4); }
+.recruitment__dates { display: grid; gap: var(--space-2); margin: 0 0 var(--space-4); }
+.recruitment__dates dt { font-weight: 700; }
+.recruitment__dates dd { margin-inline-start: 0; }
+.recruitment__department { margin-block-end: var(--space-5); }
+.recruitment__department h3 { margin: 0 0 var(--space-2); }
+.recruitment__position-list { display: grid; gap: var(--space-3); list-style: none; padding: 0; margin: 0; }
+.recruitment__position { background: var(--surface); border: 1px solid var(--line); padding: var(--space-4); }
+.recruitment__position h4 { margin: 0 0 var(--space-2); font-size: 1.125rem; }
+.recruitment__position-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+
+@media (min-width: 768px) {
+  .recruitment__hero { padding: var(--space-6); }
+  .recruitment__body { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; }
+}
+@media (min-width: 1280px) {
+  .recruitment__hero { padding: var(--space-7); }
+  .recruitment__guide, .recruitment__position { padding: var(--space-5); }
+}

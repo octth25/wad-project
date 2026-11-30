@@ -1,0 +1,490 @@
+{
+ "base": "http://localhost:43001",
+ "examples": [
+  {
+   "where": "01-auth.md:11",
+   "request": "POST /api/auth/login",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "01-auth.md:33",
+   "request": "POST /api/auth/login",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "01-auth.md:55",
+   "request": "POST /api/auth/login",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "01-auth.md:77",
+   "request": "POST /api/auth/login",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "01-auth.md:99",
+   "request": "GET /api/auth/me",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "02-campaigns.md:11",
+   "request": "GET /api/campaign/public",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "02-campaigns.md:30",
+   "request": "GET /api/campaign",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "02-campaigns.md:50",
+   "request": "PUT /api/campaign/draft",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "02-campaigns.md:73",
+   "request": "POST /api/campaign/publish",
+   "expected": 400,
+   "status": 400,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "02-campaigns.md:93",
+   "request": "PUT /api/campaign/draft",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "02-campaigns.md:116",
+   "request": "POST /api/campaign/publish",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "03-interview-setup.md:11",
+   "request": "GET /api/interview-setup",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "03-interview-setup.md:31",
+   "request": "PUT /api/interview-setup",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "04-applications.md:11",
+   "request": "GET /api/application-options",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "04-applications.md:31",
+   "request": "POST /api/applications",
+   "expected": 201,
+   "status": 201,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "04-applications.md:54",
+   "request": "POST /api/applications",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "04-applications.md:77",
+   "request": "GET /api/applications/mine",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "04-applications.md:97",
+   "request": "GET /api/applications/A01",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "04-applications.md:117",
+   "request": "GET /api/applications/A01/cv",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": [
+    "the example shows no body, the answer has %PDF-1.4 1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj 2 "
+   ]
+  },
+  {
+   "where": "05-screening.md:11",
+   "request": "GET /api/screening?status=Pending&sort=id-asc&page=1&pageSize=20",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-screening.md:31",
+   "request": "PATCH /api/screening/A01",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-screening.md:54",
+   "request": "PATCH /api/screening/A02",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-screening.md:77",
+   "request": "PATCH /api/screening/A03",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "05-screening.md:100",
+   "request": "GET /api/screening/export?sort=id-asc",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": [
+    "the example shows no body, the answer has \"Application ID\",\"Applicant\",\"Position\",\"Submitted At\",\"Scre"
+   ]
+  },
+  {
+   "where": "06-schedules.md:11",
+   "request": "GET /api/schedule",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-schedules.md:31",
+   "request": "POST /api/schedule/generate",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-schedules.md:54",
+   "request": "PUT /api/schedule/assignments/A02",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-schedules.md:77",
+   "request": "PUT /api/schedule/assignments/A02",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-schedules.md:100",
+   "request": "PUT /api/schedule/assignments/A02",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-schedules.md:123",
+   "request": "POST /api/schedule/save",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-schedules.md:143",
+   "request": "POST /api/schedule/confirm",
+   "expected": 409,
+   "status": 409,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-schedules.md:163",
+   "request": "POST /api/demo/advance",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-schedules.md:183",
+   "request": "POST /api/schedule/confirm",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-schedules.md:203",
+   "request": "GET /api/schedule/export",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": [
+    "the example shows no body, the answer has \"Application ID\",\"Applicant\",\"Position\",\"Interviewer\",\"Room\""
+   ]
+  },
+  {
+   "where": "07-assessments.md:11",
+   "request": "GET /api/interviews/mine",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-assessments.md:31",
+   "request": "GET /api/interviews/A01",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-assessments.md:51",
+   "request": "POST /api/demo/advance",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-assessments.md:71",
+   "request": "POST /api/interviews/A01/assessment",
+   "expected": 201,
+   "status": 201,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "07-assessments.md:94",
+   "request": "POST /api/interviews/A02/assessment",
+   "expected": 201,
+   "status": 201,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "08-results.md:11",
+   "request": "GET /api/results",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "08-results.md:31",
+   "request": "PUT /api/results/A01",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "08-results.md:54",
+   "request": "PUT /api/results/A02",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "08-results.md:77",
+   "request": "PUT /api/results/A03",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "08-results.md:100",
+   "request": "GET /api/notifications",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "08-results.md:120",
+   "request": "POST /api/results/publish",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "08-results.md:140",
+   "request": "GET /api/notifications",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  }
+ ],
+ "endpoints": [
+  "POST /api/auth/login",
+  "GET /api/auth/me",
+  "GET /api/campaign/public",
+  "GET /api/campaign",
+  "PUT /api/campaign/draft",
+  "POST /api/campaign/publish",
+  "POST /api/demo/advance",
+  "GET /api/interview-setup",
+  "PUT /api/interview-setup",
+  "GET /api/application-options",
+  "POST /api/applications",
+  "GET /api/applications/mine",
+  "GET /api/applications/:id",
+  "GET /api/applications/:id/cv",
+  "GET /api/screening",
+  "PATCH /api/screening/:id",
+  "GET /api/screening/export",
+  "GET /api/schedule",
+  "POST /api/schedule/generate",
+  "PUT /api/schedule/assignments/:id",
+  "POST /api/schedule/save",
+  "POST /api/schedule/confirm",
+  "GET /api/schedule/export",
+  "GET /api/interviews/mine",
+  "GET /api/interviews/:id",
+  "POST /api/interviews/:id/assessment",
+  "GET /api/results",
+  "PUT /api/results/:id",
+  "POST /api/results/publish",
+  "GET /api/notifications"
+ ],
+ "covered": [
+  "POST /api/auth/login",
+  "GET /api/auth/me",
+  "GET /api/campaign/public",
+  "GET /api/campaign",
+  "PUT /api/campaign/draft",
+  "POST /api/campaign/publish",
+  "GET /api/interview-setup",
+  "PUT /api/interview-setup",
+  "GET /api/application-options",
+  "POST /api/applications",
+  "GET /api/applications/mine",
+  "GET /api/applications/:id",
+  "GET /api/applications/:id/cv",
+  "GET /api/screening",
+  "PATCH /api/screening/:id",
+  "GET /api/screening/export",
+  "GET /api/schedule",
+  "POST /api/schedule/generate",
+  "PUT /api/schedule/assignments/:id",
+  "POST /api/schedule/save",
+  "POST /api/schedule/confirm",
+  "POST /api/demo/advance",
+  "GET /api/schedule/export",
+  "GET /api/interviews/mine",
+  "GET /api/interviews/:id",
+  "POST /api/interviews/:id/assessment",
+  "GET /api/results",
+  "PUT /api/results/:id",
+  "GET /api/notifications",
+  "POST /api/results/publish"
+ ],
+ "fails": 0
+}

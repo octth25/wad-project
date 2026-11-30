@@ -1,283 +1,256 @@
-# PA#2 Prompt Brief (`brief.md`)
+# ClubFlow Prompt Brief (`brief.md`)
 
-Prompts given to the coding assistant in chronological order alongside `AGENTS.md`:
+## PA#3 — Lê Đức Phúc (24127107)
 
----
+These are the original Vietnamese messages recorded from Phúc’s Codex sessions, in chronological order and Vietnam time. Task verification is recorded in [AI-LOG.md](AI-LOG.md).
 
-## Screen 1 — `index.html` (Create Recruitment Campaign — Member 1: Phúc)
-
-### Prompt 1 — Commit `c4378db`
+### November 25–27, 2026 — G0–G2, C1–C3 and PR #19 conflict resolution
 
 ```text
-Read `AGENTS.md` and `docs/ClubFlow-final-project-brief.pdf` first and strictly follow all project stack rules, spacing scale (`0.25rem`, `0.5rem`, `0.75rem`, `1rem`, `1.5rem`, `2rem`, `3rem`), mobile-first breakpoints (`360px` base, `@media (min-width: 768px)`, `@media (min-width: 1280px)`), semantic HTML rules, and the Never List.
-
-Build Screen 1: `index.html` (Create Recruitment Campaign) and its styles in root `styles.css` (plain CSS, scoped under `<body class="campaign-page">`, zero `!important`, no fixed pixel widths that overflow `360px`, no `overflow-x: hidden` on `html`/`body`/layout wrappers, and zero JavaScript or external framework dependencies):
-
-1. **Landmarks, Topbar & Sidebar Navigation (`<header>`, `<aside>`, `<nav>`, `<main>`, `<footer>`)**:
-   - Include a self-contained inline `<svg class="svg-sprite" aria-hidden="true">` icon sprite so no external icon library or font CDN is loaded.
-   - `<header class="topbar">` with `Create Recruitment Campaign` heading text, `DRAFT MODE` badge, prototype icon `<button type="button">` controls, and signed-in user `Minh Anh (Club President)`.
-   - `<nav class="main-navigation" aria-label="Main navigation">` using relative file links only: `href="index.html"` (Recruitment Campaigns — active with `aria-current="page"`), `href="review.html"` (Applications), and `href="schedule.html"` (Interview Schedule). Controls outside the 3-screen flow (`Dashboard`, `Help & Support`) must be static `<span>` elements rather than dead `href="#"` links.
-2. **Workflow State Bar, Breadcrumb & Hero Section (`<h1>`)**:
-   - Workflow state card (`Draft Configuration Mode`, Step 1 `Campaign Builder` -> Step 2 `Published Campaign`) and breadcrumb (`Dashboard › Recruitment Campaigns › New Campaign`).
-   - Hero section with `DRAFT` and `Student Activities Board (SAB)` badges, the single `<h1>Create Recruitment Campaign</h1>` on the page (no skipped heading levels: `h1` -> `h2` -> `h3`), secondary `<button type="button">` actions (`Save as Draft`, `Preview Campaign`), and primary submit button `<button class="btn btn-primary" type="submit" form="campaign-form">Publish Campaign</button>` that submits `<form id="campaign-form" action="review.html" method="get">`.
-3. **Section 1 — `<h2>1. Campaign Overview & Timeline</h2>`**:
-   - Provide an explicit visible `<label for="...">` for every `<input>` and `<textarea>`:
-     - `Campaign Name` (`#campaign-name`, value `SAB Recruitment 2026`)
-     - `Host Club / Organization` (`#host-club`, value `Student Activities Board (SAB)`)
-     - `Campaign Description & Pitch` (`#campaign-description`)
-     - `Application Opening Date` (`#application-opening`) and `Application Closing Date` (`#application-closing`, value `10/30/2026`)
-     - `Application Submission Instructions for Candidates` (`#submission-instructions`: motivation statement max 300 words and updated CV in PDF format max 5 MB — do NOT include `"verified student credentials"` or any `"Verified"` text from the brief's "Fix these" list).
-4. **Section 2 — `<h2>2. Recruitment Departments & Positions</h2>`**:
-   - Include `<button type="button" class="btn btn-soft">Add Position</button>` and 3 `<article class="position-card">` blocks with `<h3>` headings and visible `<label for="...">` fields (`Role Title`, `Department / Team`, `Vacancies Quota`, `Role Description`, `Requirements & Skills`), including a realistic long text description to test wrapping at `360px`:
-     - `<h3>Content Team</h3>`: `Content Team Specialist`, `Media & Communications`, quota `3`.
-     - `<h3>Event Operations</h3>`: `Event Operations Coordinator`, `Logistics & Planning`, quota `5`.
-     - `<h3>Design & Media</h3>`: `Media & Visual Designer`, `Creative Arts`, quota `2`.
-5. **Bottom Action Bar & Internal Footer (`<footer>`)**:
-   - Bottom action card (`Back to Campaigns`, `Save as Draft`, `Publish Campaign`) and `<footer class="page-footer">` (`ClubFlow · Recruitment Campaign Builder · Static responsive prototype · PA#2`). Do NOT include `"© 2025 ClubFlow"`, `"Privacy Policy"`, `"Terms of Service"`, or `"Support Center"`.
+nhóm tôi bắt đầu làm pa3, hãy lên link github của nhóm tôi, trong branch pa3, docs/superpowers/plans/ có file teamplan của pa3, hãy đọc và phân tích xem nhiệm vụ của tôi lần này là gì, mssv của tôi là 24127107
 ```
-
-### Prompt 2 — Commit `79d790c`
 
 ```text
-Review `index.html`, `review.html`, `schedule.html`, and the combined root `styles.css` to fix any cross-screen styling issues after merging teammates' branches:
-1. Preserve all shared `:root` tokens and keep page-specific styles scoped under `.campaign-page`, `.review-page`, and `.schedule-page` in `styles.css` so no selector collides across the three screens.
-2. Add `class="campaign-page"` to `<body>` in `index.html`, fix the closing `</body>` tag placement, correct the `.campaign-page` selector scoping in `styles.css`, and restore the `.schedule-page` section so all three screens render accurately with JavaScript disabled.
+hãy tóm tắt yêu cầu ở mục các gate bắt buộc, trong phần này tôi phải làm gì
 ```
-
-### Prompt 3 — Commits `bf47574`, `4b8e92d`
 
 ```text
-Check `index.html` and `styles.css` against all PA#2 completion checks with JavaScript disabled:
-1. Open `index.html` in Chrome DevTools at `360px`, `768px`, and `1280px` with JavaScript turned off.
-2. Run both horizontal overflow checks in the Console at all three widths:
-   - `document.documentElement.scrollWidth > document.documentElement.clientWidth` (must return `false`)
-   - `[...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > document.documentElement.clientWidth)` (must return `[]`)
-3. Verify that all standalone `<button>` and `<a href>` elements have `min-height: 44px` at `360px`, body text is `>= 16px` (`1rem`), and text/buttons pass `>= 4.5:1` contrast in the DevTools colour picker.
-4. Validate `index.html` at `validator.w3.org/nu` via File Upload (`0 errors`), inspect `DevTools → Elements → Accessibility` for landmark and label semantics, and capture full-page screenshots (`screenshots/index-360.png`, `screenshots/index-768.png`, `screenshots/index-1280.png`).
+hãy chốt phương án tối ưu cho nhóm tôi ở g0, sau đó viết tất cả các yêu cầu ở g0,g1,g2 ở folder C:\Users\Legion\Documents\javascript\wad-project
 ```
-
----
-
-## Screen 2 — `review.html` (Application Review — Member 2: Trung, from `docs/review-prompts.md`)
-
-### Prompt 0 (Align Project Instructions — Commit `da03036`)
 
 ```text
-Read AGENTS.md, the uploaded AGENTS-Copy.md if available, and docs/ClubFlow-final-project-brief.pdf.
-The team explicitly chooses static HTML5 and plain CSS for PA#2.
-If AGENTS.md still requires React for PA#2, update that instruction while preserving the product requirements.
-Use root index.html, review.html, schedule.html, and shared styles.css.
-Require all essential content to be readable without JavaScript.
-Do not require React, JSX, Vite, npm installation, localStorage, API calls, a database, or dist/ for these static pages.
-Preserve the existing apps/ scaffold for later work. Do not migrate or delete it.
-Keep the coherent campaign timeline, accessibility rules, Fix these requirements, and static prototype limitations from the agreed instructions.
-Do not create a duplicate rule.md. Explain only actual changes.
+tôi đã cập nhật file contract-check.mjs và file rubric 3 của pa3, và file readme trong folder C:\Users\Legion\Documents\javascript\wad-project, hãy đọc lại file
 ```
-
-### Prompt 1 (Inspect and Plan — Commit `4527b0a`)
 
 ```text
-I am Member 2. Today I must complete the static Application Review screen, review.html.
-Read AGENTS.md, docs/ClubFlow-final-project-brief.pdf, and existing root index.html and styles.css.
-Inspect schedule.html and PROTOTYPE.md if present.
-Match the team's existing design tokens, campaign data, timeline, and filenames.
-If teammate files are missing, report that dependency and propose an isolated fallback without overwriting files.
-List the Review screen requirements, layout, sample dataset, and exact files to edit. Do not implement yet.
-Include statistics, search/filter/sort/pagination and export UI, application rows, a visible detail panel, CV information, motivation, internal notes, screening decisions, and navigation to scheduling.
-Distinguish full-product actions from static representations. Do not turn this into a React or backend task.
+hãy làm thêm những phần còn thiếu để hoàn thiện phần g0-g2
 ```
-
-### Prompt 2 (Implement the Static Page — Commit `4527b0a`)
 
 ```text
-Implement root review.html and scoped additions to shared styles.css using the agreed plan and AGENTS.md.
-Use semantic HTML5 and plain CSS only. Do not add JavaScript, React, Bootstrap or Tailwind.
-Reuse existing design tokens and shared components; scope new selectors under .review-page or review-prefixed classes. Do not replace the stylesheet or alter teammates' layouts.
-Show the correct Application Review title, consistent campaign details, meaningful statistics, list tools, application rows, and a selected application detail panel visible without JavaScript.
-Show applicant information, position, motivation statement, CV details, an Executive-only note field, and Shortlist Candidate / Reject actions.
-Use fictional records with consistent counts. Include one applicant with two independent application IDs for different positions. Distinguish total applications from unique applicants.
-Native links and form controls should work normally. Clearly identify or disable actions that cannot operate in this static prototype; do not pretend to save, filter, export or change decisions. Do not create fake links or missing CV downloads.
-Use relative links to index.html and schedule.html. Include shortlisted examples to justify the scheduling link. Report missing destination files rather than creating another member's screen.
-Keep the list and details readable side-by-side or stacked. Do not include prohibited verification claims or template footer text.
+C3 — Create Recruitment Campaign (Phúc): Mock hiện khởi động với campaign đã publish để A01/A02 mở được trực tiếp. Luồng hiện tại chứng minh được Save as Draft → Preview → Publish lại. Phúc cho mình xin cách nhóm sẽ demo tạo campaign lần đầu: bắt đầu từ trạng thái nào, bấm qua những bước nào, và vẫn giữ được luồng chính với một campaign ra sao? Nếu nhóm định dùng luồng chỉnh sửa campaign có sẵn để đáp ứng C3, mình muốn xác nhận cách hiểu đó với giảng viên.
+bạn tôi có câu hỏi như trên, hãy chốt phương án tối ưu và trả lời\
 ```
-
-### Prompt 3 (Improve Responsive Layout and Accessibility — Commit `4527b0a`)
 
 ```text
-Inspect review.html at widths 360px, 768px and 1280px with JavaScript disabled.
-Use available browser tools; if unavailable, clearly separate source inspection from unperformed browser checks.
-Keep both the list and detail panel readable. Use a responsive stack on small screens and columns only where space permits.
-Eliminate page-level horizontal scrolling without hiding overflow on html, body, or the main layout. A wide table may scroll inside its own wrapper.
-Make long Vietnamese names and position titles wrap cleanly.
-Follow AGENTS.md for the spacing scale, breakpoints, 44px standalone touch targets, 16px body text, contrast, labels, focus states and heading order.
-Fix only Review-related issues. Preserve shared styles used by other screens.
-Report real changes and checks; do not invent validation results.
+hãy làm tất cả yêu cầu ở mục c1,c2,c3, tuân thủ các mục g0-g2 trước đó, sau khi hoàn thành mỗi bước nên có 1 commit
 ```
-
-### Prompt 4 (Verify and Document the Handoff — Commits `4527b0a`, `3a7e652`)
 
 ```text
-Review the static page against the brief and AGENTS.md. Check the title, coherent campaign dates, statistics, separate applications per position, shortlist semantics, internal notes, list/detail readability, navigation and assets.
-Do not test static mock actions as if they had JavaScript behavior. Record their limitations instead.
-If browser tools are available, capture actual screenshots at 360px, 768px and 1280px as screenshots/review-360.png, screenshots/review-768.png and screenshots/review-1280.png.
-Use an available HTML validator, fix reported errors, and record the validator and actual results under checks/. Do not claim official W3C validation unless it ran.
-Update PROTOTYPE.md with the actual paths of implemented pages, opening instructions, sample data, static controls, differences from the reference and remaining work. This is a static submission: do not add a React build or dist requirement.
-Collect original reference images in docs/pa1/ only from supplied source assets. Do not confuse reference images with implementation screenshots.
-Prepare factual notes for Member 3's AI-LOG.md using prompts, issues and changes from this session; do not invent historical evidence.
+hãy sửa các file đang bị confilct cho tôi
 ```
 
-### Prompt 5 (Commit and Open Pull Request — Commits `2bde567`, `79d790c`, `707ee69`, `6806a3e`)
+### November 28, 2026 — Original verbatim prompt (Release verification and peer review)
 
 ```text
-Inspect git status, origin/main, branch Trung and existing PRs before changing branches.
-Use branch Trung for my contribution and preserve unrelated work. Do not reset history, force-push or push directly to main.
-Stage only my Review page, scoped stylesheet changes, relevant documentation and genuine evidence.
-Use commits that reflect actual work. Do not fabricate a separate responsive-fix commit when there was no such change.
-Create or update a PR from Trung to main. If the previous PR from Trung was merged, create a new PR for the new changes.
-Describe the implemented static screen, simulated controls, checks actually performed, and integration dependencies.
-Do not merge automatically.
+đây là phần phân công tiếp theo của nhóm tôi, hãy làm phần của phúc
 ```
 
----
+The attached team table assigned Phúc the FRONTEND.md update and full-flow evidence, the demo account and route checks, the original checker on the default seed, and peer review of Trọng's C4 and C8–C10 work.
 
-## Screen 3 — `schedule.html` (Interview Scheduling — Member 3: Trọng)
-
-### Prompt 1A — Commit `04dc61c`
+### November 29, 2026 — Documentation audit
 
 ```text
-Read `AGENTS.md` and `ClubFlow-final-project-brief.pdf` first and strictly follow all stack rules, spacing scale (`0.25rem` to `3rem`), semantic HTML rules, and the Never List.
-
-Create Screen 3: `schedule.html` (Interview Scheduling) and its styles in `styles.css` (plain CSS, mobile-first for `360px`, `768px`, and `1280px`, zero `!important`). Start by building the layout shell and top sections:
-
-1. **Header & Navigation (`<header>`, `<nav>`)**:
-   - Campaign badge: `SAB — Recruitment 2026 · Draft Schedule` (Applications: Oct 15 – Oct 30, 2026; Interview Date: Nov 5, 2026). Signed-in user: `Minh Anh (SAB Executive)`.
-   - Navigation using relative links only: `index.html` (Create Recruitment Campaign), `review.html` (Application Review), and `schedule.html` (Interview Schedule — active).
-2. **Page Header**:
-   - Breadcrumb, `<h1>Interview Scheduling</h1>`, secondary `<button type="button">Export Timetable</button>`, and primary focal action `<button type="button">Approve & Confirm Schedule</button>`.
-3. **4 Summary Cards (`<h2>` section)**:
-   - Shortlisted Applications: `8` candidates (From Stage 2 Review)
-   - Scheduled Interviews: `4` sessions (Status: Proposed)
-   - Scheduling Conflicts: `2` overlaps (Interviewer & room overlap at 09:20–09:40)
-   - Unassigned Applications: `2` unscheduled (Needs manual slot allocation)
-4. **Conflict Alert Banner**:
-   - Warning message: "Scheduling conflict detected: Interviewer Nguyễn Thảo Vy and Room A (Media Lab) are double-booked at 09:20–09:40 on Nov 5, 2026 (affecting Lê Thu Hà and Đặng Nguyễn Hoàng Phúc Huyền Trân)." with `<button type="button">Resolve Conflict</button>`.
-5. **Automated Scheduling Parameters (`<h2>` section)**:
-   - Form controls with explicit visible `<label for="...">` on every input/select: Target Date (`2026-11-05`), Time Window (`09:00 AM – 12:00 PM`), Slot Duration (`20 min per session`), Active Rooms (`3 Rooms: Room A, Room B, Room C`), Assigned Panelists (`3 Panelists: Nguyễn Thảo Vy, Phạm Minh Đức, Võ Hoàng Nam`), and `<button type="button">Regenerate Schedule</button>`.
+bạn tôi có những nhận xét như trong hình, hãy kiểm tra các file trong folder C:\Users\Legion\Documents\javascript\wad-project>  xem các nhận xét như trong hình có đúng không, nếu đúng hãy fix lại các lỗi đang được đề cập trong hình, ngoài ra kiểm ra xem file self_assessment_report.md cần sửa chỗ nào không, nếu có hãy sửa
 ```
 
-### Prompt 1B — Commit `04dc61c`
+## PA#3 — Hoàng Quang Trung (24127576)
+
+These are the original English instructions Lead sent to Trung’s Agent Code chat, in chronological order. Dates use Vietnam time.
+
+### November 26, 2026 — C11 G1 contract amendment
 
 ```text
-Read the new AGENTS.md and check the current schedule.html and style.css still fits to the current requirements, dont made any modification to these 2 file
+Prepare the ClubFlow PA3 G1 contract amendment for Trung's C11 scope.
+The team decisions are final. Read the current pa3 versions of
+docs/api/08-results.md and docs/api/README.md before drafting.
+
+Replace batch publishing with POST /api/applications/:id/result/publish.
+Only a shortlisted application with a confirmed interview and a submitted
+assessment can receive a final decision and be published. CV-rejected
+applications stay Rejected and do not receive a final Fail or a result
+notification.
+
+Draft runnable examples where A01 and A02 both have unpublished decisions.
+Publish A01 and show that A02 remains unpublished. Repeat the A01 publish
+request and verify that only one notification exists for A01. Document the
+repeat response and the failures for ineligible applications using the
+existing error format. Update the endpoint index and Changes section.
+Preserve the checker’s execution order on the default seeded mock.
+
+Return the proposed Markdown diff and flag any compatibility issue. Keep
+this round read-only. Leave mock and UI changes for later, and do not
+switch branches, stage, commit, push, or open a PR.
 ```
 
-### Prompt 1C — Commit `04dc61c`
+### November 26, 2026 — C11 mock implementation
 
 ```text
-Read AGENTS.md and docs/ClubFlow-final-project-brief.pdf. I am Member 3 building `schedule.html` (Interview Scheduling) using static HTML5 and plain CSS. 
+Implement the ClubFlow PA3 C11 mock update for Trung in the existing checkout, on local branch Trung at the reviewed contract commit e08a3e0. Start with git status and verify the branch/base before editing. Preserve any unrelated work. Do not fetch, switch branches, create worktrees, stage, commit, push, or open a PR.
 
-Create the initial structure of `schedule.html` and its scoped styles in `styles.css` (mobile-first for 360px, 768px, and 1280px, zero `!important`), focusing on the top sections:
-1. **Header & Navigation (`<header>`, `<nav>`):** Campaign badge ("SAB — Recruitment 2026 · Draft Schedule"), signed-in user ("Minh Anh — SAB Executive"), and relative links to `index.html`, `review.html`, and `schedule.html` (active).
-2. **Page Header:** Breadcrumb, `<h1>Interview Scheduling</h1>`, secondary `<button type="button">Export Timetable</button>`, and primary focal action `<button type="button">Approve & Confirm Schedule</button>`.
-3. **4 Summary Cards:** Shortlisted (8), Scheduled (4), Conflicts (2), Unassigned (2).
-4. **Conflict Alert Banner:** Warning banner about the double-booking at 09:20–09:40 with a `<button type="button">Resolve Conflict</button>`.
-5. **Automated Scheduling Parameters Section:** Form controls with visible `<label for="...">` elements for Target Date, Time Window, Slot Duration, Active Rooms, Assigned Panelists, and a `<button type="button">Regenerate Schedule</button>`.
+Read AGENTS.md, docs/api/08-results.md, and the endpoint index in docs/api/README.md. The C11 contract at e08a3e0 is authoritative. Keep this slice to the C11 mock handler and its existing integration coverage. Preserve the contract wire shapes and the original checker. Leave C3, React, shared dependencies, and unrelated resources alone.
+
+Replace the batch mock route with POST /api/applications/:id/result/publish as specified. GET /api/results includes only shortlisted applications with confirmed interviews, including rows still awaiting assessment. Both record and publish must enforce the documented eligibility and error order for the targeted application. A rejected application must remain Rejected and have neither a final decision nor a notification. An eligible application with no recorded decision has the documented publish conflict. Repeated or concurrent publication must preserve the first published timestamp and the single notification. Publishing A01 must leave an existing draft on A02 unchanged and private. Keep ownership guards and response modes intact.
+
+Update mock/tests/server.test.mjs only as needed to cover the revised contract. Exercise both draft outcomes, publish A01, retry it, check A02 remains unpublished, check only one notification, and verify the rejected and unmet prerequisite cases. Run the mock integration suite. Run the original tools/contract-check.mjs from the repository root on a separately started fresh default-seed normal mock. Include coverage, failures and notes, and use --strict-values to verify the timestamp, result isolation and notification count. Stop the server you started. Do not replace the committed evidence for earlier rounds. Report exact commands, exit codes, results and anything unverified.
+
+Return the focused diff and evidence to Lead with changes unstaged. Lead will independently review and give Trung the proposed commit commands for approval. No Git writes or external publication in this turn.
 ```
 
-### Prompt 2 — Commit `a416802`
+### November 26, 2026 — C5 Apply and C6 My Applications
 
 ```text
-Continue building `schedule.html` and updating `styles.css`. Add the remaining sections following AGENTS.md strictly:
-1. **Search & Filter Toolbar:** `<input id="search-schedule" type="search">` with a visible `<label>`, `<select id="filter-status">` with a visible `<label>`, `<button type="button">Save Changes</button>`, and candidate count text.
-2. **Schedule Table (wrapped in `.table-scroll-wrapper` with `overflow-x: auto`):**
-   - Distinct interviewers (Nguyễn Thảo Vy, Phạm Minh Đức, Võ Hoàng Nam - none of them are applicants).
-   - Exactly 8 rows (4 Proposed, 2 Conflict, 2 Unassigned) including the long name `Đặng Nguyễn Hoàng Phúc Huyền Trân` to test clean text wrapping at 360px.
-   - Action buttons as real `<button type="button">` (`Edit`, `Resolve`, `+ Assign Slot`).
-   - Table footer summary text matching the counts.
-3. **Footer (`<footer>`):** Simple internal campaign workspace note. Do NOT include copyright 2025, Privacy Policy, Terms of Service, Support Center, or the word "Verified".
+Implement ClubFlow PA3 C5 (Apply) and C6 (My Applications) for Trung in the existing checkout on local branch Trung, starting from 671edc5. Verify git status, branch and base before editing. Preserve unrelated changes. Do not fetch, switch branches, create worktrees, stage, commit, push, or open a PR.
+
+Read AGENTS.md, FRONTEND.md, docs/api/README.md, docs/api/02-campaigns.md and docs/api/04-applications.md first. Use the existing React/Vite, BrowserRouter, auth context, API client, shared feedback and form components. Follow the repo's applicable skills. Keep application feature code and scoped styles under client/src/features/applicant/ with its domain API module under client/src/api/. Make only the route registration and Applicant navigation changes in the shared shell that are necessary to reach C5/C6. Report any further cross-owner integration needed, including the C1 Apply link if Phuc's campaign screen is absent. Preserve root PA2 assets, existing scaffolds, C7/C11 UI, mock, contracts, checker, and dependencies.
+
+Register Applicant-only routes /positions/:positionId/apply, /applications, and /applications/:id. Make the list and detail reachable through the app, with reload, Back and signed-out return paths supported through the shared guards. Source all domain data from documented relative /api requests. Handle loading, Retry, empty and missing records and clean up stale reads when routes/accounts change.
+
+C5: Load the public campaign/position and club availability from the API. Implement the fixed form with student details, PDF up to the documented 5 MiB, motivation up to 300 words, and club-provided availability. Send the documented JSON with canonical base64 PDF data. Map dotted server field errors, preserve entered values/file while mounted on failure, and prevent duplicate clicks. Follow the contract's 201 new versus 200 existing behavior and open the returned application ID. A duplicate opens the existing record even if the campaign has closed. A new submission to a closed campaign must show the API error and retain input. Do not change the mock to suit the UI.
+
+C6: Show one row per owned application and its screening status. Deep-link to each application, including seeded A01 and A02. Render only the confirmed interview and published result returned by the API. Keep screening Rejected distinct from final Fail. Support authenticated PDF access through the shared client when present, with accessible feedback and safe object URL cleanup. Do not expose internal notes or use client fixtures as fallbacks.
+
+Verify npm --prefix client test and npm --prefix client run build. Where the local browser permits, check signed-out direct link and login return, wrong role, A01/A02 separation, successful and duplicate submissions, closed-window input retention, PDF and 300/301-word validation, and Applicant visibility before and after publication. Check 360, 768 and 1280 px with JavaScript enabled, keyboard/form accessibility, no page overflow, and the normal, slow, error and empty mock modes. Keep server instances isolated and stop the ones you start. Report exact commands, actual outcomes and any checks you could not run. Leave the diff unstaged for Lead review and wait for Trung to approve proposed commit commands.
 ```
 
-### Prompt 3 — Commits `54fa89e`, `9eebf80`, `ef90884`
+### November 26, 2026 — C7 Executive Application Review
 
 ```text
-Audit `schedule.html` and `styles.css` against AGENTS.md and fix any issues for a static JavaScript-disabled environment:
-1. **Responsive & No Horizontal Scroll:** Ensure no page-level horizontal scroll at 360px, 768px, and 1280px. The table must scroll horizontally only inside `.table-scroll-wrapper`. Long names must wrap cleanly at 360px.
-2. **Tap Targets & Contrast:** All standalone `<button>` and `<a href>` elements must have `min-height: 44px` at 360px. Body text must be `>= 16px` with a 4.5:1 minimum contrast.
-3. **Semantic HTML & Accessibility:** Verify proper landmarks (`<header>`, `<nav>`, `<main>`, `<footer>`), a single `<h1>` with sequential heading levels, and visible `<label for="...">` linked to all inputs/selects. Ensure zero errors.
+Implement ClubFlow PA3 C7 (Executive Application Review) in this existing checkout on local branch Trung, based on 634cea4. Verify branch, HEAD and git status first. Preserve unrelated work. Do not fetch, switch branches, create worktrees, stage, commit, push, or open a PR.
+
+Read AGENTS.md, FRONTEND.md, docs/api/README.md, docs/api/05-screening.md, docs/api/04-applications.md, and the schedule confirmation/read parts of docs/api/06-schedules.md. Use the existing React/Vite, BrowserRouter, shared API client, auth context, feedback and shared CSS tokens. Follow applicable repository skills. Keep the feature and scoped styles under client/src/features/review/ and domain API code in client/src/api/screening.js. Reuse existing code where suitable without altering the working Applicant flow. Only touch shared routing and Executive entry navigation as needed.
+
+Register Executive-only /executive/applications and /executive/applications/:id. The list and selected details must be readable together at 360, 768 and 1280 px, with an inline panel stacked on narrow screens. Use a deep-linkable route, preserve query/filter/page state on open/close and Back/reload, handle unknown or inaccessible IDs, and prevent stale responses from replacing newer list or detail data. Support loading, retryable errors and empty states. Scope read and mutation state to the current session and application.
+
+Use documented relative /api requests. Implement API-backed campaign statistics, search, screening status filter, documented sort values, pagination, and authenticated CSV export for all matches with the current search/filter/sort independent of page. Use API stats for campaign totals, not the visible page or an invented dataset. Display the selected application’s motivation, CV metadata and authenticated PDF download, and allow Executive-only note saves including clearing the note. Map field errors accessibly and keep a failed note draft. Shortlist or reject only the selected application, refresh data and counts, and prevent repeat actions while pending. Keep note saves and screening decisions consistent. Reflect the confirmed schedule write lock using documented API state and responses; report stale-state conflicts honestly. Show the Continue to Interview Scheduling handoff once there is a shortlisted application. Use the intended /executive/schedule route; if Trọng's screen is absent, surface that integration dependency without implementing C8/C9 or routing the button into an unrelated screen.
+
+Do not edit docs/api, mock, checker, dependencies, PA2 assets, C11 UI, or C5/C6 behavior. Verify npm --prefix client test and npm --prefix client run build. Use Chromium against isolated mock instances to exercise role guard/deep links, URL filter persistence, separate A01/A02 decisions and notes, page and export filters, PDF, confirmed lock, all four mock modes, keyboard/label behavior and 360/768/1280 px overflow. Record actual commands and outcomes, including any unverified Nu checks or missing teammate screens. Stop owned processes. Return focused, unstaged changes, exact changed files and test evidence for Lead to review before Trung approves any commit.
 ```
 
----
-
-## Cross-Screen Responsive Refinement & Verification (`styles.css`, `schedule.html`, `checks/`, `screenshots/`, `PROTOTYPE.md`, `AI-LOG.md`)
-
-### Prompt 4 — Commit `5020fb1` (Responsive `<select>`/`<input>` Width Fix, `deviceScaleFactor: 1` Screenshots & Verification Evidence)
+### November 27, 2026 — C11 client results and notifications
 
 ```text
-We need to fix the specific rubric deductions identified in our PA#2 evaluation to raise our score across Responsive Design, `brief.md`, and `AI-LOG.md`. Please execute the following 4 tasks in order on our current branch (`pa2`):
+Implement the ClubFlow PA3 C11 client slice in the existing checkout on the local Trung branch, using 43dc102 as the last reviewed checkpoint. Verify the current branch, HEAD, and working tree first. Preserve unrelated work. Do not fetch, switch branches, create worktrees, stage, commit, push, or open a PR. Follow the repository's applicable skills.
 
-### Task 1: Fix clipped `<select>` and `<input>` text in `styles.css` (`schedule.html` & `index.html`)
-1. **In `.schedule-page` (`schedule.html` & `styles.css`)**:
-   - The long `<select>` controls inside `.parameters-grid` (especially `#assigned-panelists`: `"3 Panelists: Nguyễn Thảo Vy, Phạm Minh Đức, Võ Hoàng Nam"` and `#active-rooms`: `"3 Rooms: Room A, Room B, Room C"`) and `.toolbar-filters` are getting their text clipped because their parent grid columns are too narrow.
-   - Update `.schedule-page .parameters-grid` and `.schedule-page .toolbar-filters` in `styles.css`:
-     - At `360px` and `768px`, stack long fields in a single column (`grid-template-columns: minmax(0, 1fr)`) or make `#assigned-panelists` and `#active-rooms` (`.form-field:nth-child(4)`, `.form-field:nth-child(5)`) span the full row (`grid-column: 1 / -1`) so the full selected option text is completely readable without clicking.
-     - At `1280px`, give `#assigned-panelists` and `#active-rooms` enough column width (e.g., use a 2-column or 3-column grid where `#assigned-panelists` spans 2 columns or `grid-column: 1 / -1`) so no `<select>` text is truncated.
-2. **In `.campaign-page` (`index.html` & `styles.css`)**:
-   - In `.position-fields` (Currently `grid-template-columns: repeat(3, minmax(0, 1fr))` at `>= 48rem`), the 3-column row makes the `Role Title` and `Department / Team` `<input>` boxes too narrow, clipping long position titles before clicking into the field.
-   - Update `.position-fields` in `styles.css` so that at `768px` (`48rem`) the fields stack in 1 column (or `Role Title` spans the full width `grid-column: 1 / -1` with `Department` and `Vacancies Quota` on the second row), ensuring the full position title and department name are completely visible at `360px`, `768px`, and `1280px` without horizontal overflow.
+Read AGENTS.md, FRONTEND.md, docs/api/08-results.md, and the endpoint index in docs/api/README.md. The C11 contract is e08a3e0 and its mock implementation is 671edc5. Use the existing React/Vite, BrowserRouter, auth context, shared API client and feedback, and CSS tokens. Put client code and scoped CSS under client/src/features/results/ with its domain API module under client/src/api/. Register Executive-only /executive/results and Applicant-only /notifications, and provide links through their signed-in homes. Update only the relevant C11 route rows and implementation status in FRONTEND.md to reflect the per-application endpoint and registered routes. Keep mock, docs/api, checker, dependencies, PA2 assets, and unrelated features untouched.
 
-### Task 2: Re-run independent verification & recapture all 9 screenshots at `deviceScaleFactor: 1`
-After fixing `styles.css`, run an automated headless browser check (`javaScriptEnabled: false`, `deviceScaleFactor: 1`) across all three pages (`index.html`, `review.html`, `schedule.html`) at `360px`, `768px`, and `1280px` CSS px:
-1. Recapture all 9 full-page screenshots at `deviceScaleFactor: 1` so image pixel widths match `360`, `768`, and `1280` exactly:
-   `screenshots/index-360.png`, `screenshots/index-768.png`, `screenshots/index-1280.png`,
-   `screenshots/review-360.png`, `screenshots/review-768.png`, `screenshots/review-1280.png`,
-   `screenshots/schedule-360.png`, `screenshots/schedule-768.png`, `screenshots/schedule-1280.png`.
-2. Save reproducible verification outputs into `checks/responsive-verification.md` (Console checks for horizontal overflow `document.documentElement.scrollWidth > document.documentElement.clientWidth`, overflowing child elements outside `.table-scroll-wrapper`, `44px` minimum tap-target heights on standalone `<button>` and `<a href>`, and `<select>`/`<input>` text visibility `scrollWidth <= clientWidth`), and update `checks/validator-index.*`, `checks/validator-review.*`, `checks/validator-schedule.*` via W3C Nu HTML Checker (`https://validator.w3.org/nu/`) so every check is 100% reproducible from the zip.
+For the Executive, load GET /api/results. Show each confirmed shortlisted application independently, its assessment or a visible awaiting-assessment state, and its draft or published outcome. Save Pass or Fail per application via PUT /api/results/:id. Publish only the selected application's saved decision via POST /api/applications/:id/result/publish. Keep unsaved decision edits distinguishable from saved drafts so the UI cannot accidentally publish an older choice. Disable mutations for rows awaiting assessment or already published and prevent duplicate requests while a mutation is pending. Preserve the draft and expose an accessible error on failure. Refresh or reconcile only as necessary using API data. A publication or retry on A01 must never publish A02. Keep screening Rejected separate from final Fail and do not put rejected CVs in the results UI.
 
-### Task 3: Update `brief.md` to prove verbatim chronological prompt usage
-- Map each prompt block in `brief.md` explicitly to the exact commit hash in `git log` where that prompt was executed, including this final **Prompt 4** (Responsive & Verification Refinement on `pa2`), and remove any meta-summary prose that makes the prompts look reconstructed.
+For the Applicant, load GET /api/notifications using the signed-in session, show published outcomes only, and link each notification to its own existing C6 application detail. Do not make decision drafts, assessments, internal notes, or another applicant's records visible. Use loading, retryable error and empty states on both routes. Abort or ignore stale reads/mutations when leaving a route or changing accounts. Use semantic, responsive UI, visible labels, keyboard access and adequate touch targets.
 
-### Task 4: Update `AI-LOG.md` & `PROTOTYPE.md` on the latest commit
-- Append a new entry to `AI-LOG.md` (using the exact 6-field format: `Tool`, `Asked for`, `Kept`, `Changed`, `Rejected`, `By hand`) documenting this exact fix: fixing the clipped `<select>` controls on `schedule.html` and `.position-fields` inputs on `index.html`, re-capturing all 9 screenshots at `deviceScaleFactor: 1`, and recording reproducible check outputs in `checks/responsive-verification.md`.
-- Update `PROTOTYPE.md` so every file path, screen description, and commit hash referenced in `AI-LOG.md` and `PROTOTYPE.md` exists in the repository and matches `git log`.
+Run npm --prefix client test and npm --prefix client run build. Where the browser permits, verify on isolated local mocks: direct routes and sign-in return, wrong-role denial, no result before confirmation, awaiting assessment after confirmation, recording both A01 and A02, publishing A01 only, one A01 notification linking to the correct C6 detail, then independently publishing a different A02 result. Exercise a failed mutation with draft retention, per-application API requests, retry/refresh, normal/slow/error/empty modes, and label/overflow checks at 360, 768 and 1280 px. If C8–C10 screens are absent, prepare their prerequisite state through the documented mock APIs and report that distinction. Report exact commands and observed results, with Nu or other unverified checks called out. Stop isolated processes. Return changed files and evidence with the diff unstaged for Lead's review. Wait for Trung to approve commit commands.
 ```
 
+### November 29, 2026 — C7 Retry and documentation, Phase 1
 
-### Prompt 5 — Branch `pa2` (Shorten `<select>` Option Labels in `schedule.html`, Recapture `schedule-*.png` & Re-validate W3C)
+Lead dispatched the following two-phase instruction to Agent Code. Phase 1 was released in this handoff, and Phase 2 was completed in the following handoff below.
 
 ```text
-Please fix the clipped `<select>` text issue in `schedule.html` and `styles.css`, and regenerate the updated screenshots and verification evidence so our ZIP package has zero clipped content at `360px`, `768px`, and `1280px`:
+ClubFlow PA#3 — C7 Retry polish and final documentation. Work in two phases. The shared checkout was clean on Trung at 1d5c6ae when Lead checked. Local pa3 was de9d9f7. Recheck before any edits. Keep work unstaged for Lead review and Trung's explicit approval. Do not commit, push, merge, create a branch or worktree, or move changes across branches. Leave docs/api/, mock/, tools/, the PA#2 root prototype, and teammates' feature folders untouched.
 
-### 1. Shorten `<select>` option labels in `schedule.html` and move full details to `.form-helper`
-In `schedule.html` inside `.parameters-grid`:
-- Native `<select>` controls cannot wrap text on narrow viewports (`360px`), so long `<option>` strings like `"3 Panelists: Nguyễn Thảo Vy, Phạm Minh Đức, Võ Hoàng Nam"` get clipped.
-- Update `#active-rooms` (`schedule.html` around line 213) to use concise, non-clipping option labels while keeping the full room names in the `.form-helper` below it:
-  ```html
-  <select id="active-rooms" name="active_rooms" class="form-control">
-    <option value="rooms-a-b-c" selected>All 3 Rooms (A, B, C)</option>
-    <option value="rooms-a-b">2 Rooms (A, B)</option>
-    <option value="room-a">1 Room (Room A)</option>
-  </select>
-  <span class="form-helper">Active: Room A (Media Lab), Room B (Conf Rm), Room C (Studio)</span>
-  ```
-- Update `#assigned-panelists` (`schedule.html` around line 224) to use concise summary labels in `<option>` and display the full list of 3 panelist names in `.form-helper` below it (which wraps cleanly at `360px`):
-  ```html
-  <select id="assigned-panelists" name="assigned_panelists" class="form-control">
-    <option value="panelists-all" selected>All 3 Department Panelists</option>
-    <option value="panelists-content-ops">2 Panelists (Content &amp; Ops)</option>
-    <option value="panelists-design-ops">2 Panelists (Design &amp; Ops)</option>
-  </select>
-  <span class="form-helper">Panelists: Nguyễn Thảo Vy, Phạm Minh Đức, Võ Hoàng Nam</span>
-  ```
+Phase 1 — implement now on Trung
+- In client/src/features/review/, coordinate recovery so clicking any rendered “Thử lại” on /executive/applications/A01 retries every currently failed and retryable read on the screen: schedule status, screening list, and the currently selected application detail. Leave successful and in-flight reads alone. Preserve existing role/403 behavior, route and filter state, normal mutation refresh, and stale-response cancellation. Keep changes in the review feature files necessary to wire this. Wrap the enabled C7 → C8 Link in div.review-handoff to match the other state’s spacing.
+- In Trung's PA3 AI-LOG.md section, replace the stale checks/pa3/integrated-first-run-a3f439f.md reference with the walkthrough already described in that section and a relative link to checks/pa3/phuc/final-validation.md. Keep the distinction between the Lead run and Phúc's committed run and retain the actual limitations. Add the genuine C7 prompt and observed results to the log using the existing format. Append this dispatched Phase 1 prompt verbatim to Trung's PA3 brief.md section.
+- Check git diff -- docs/api mock is empty, run git diff --check, npm.cmd --prefix client test, and npm.cmd --prefix client run build. Then verify headless Chromium at /executive/applications/A01. Sign in as Executive. Make the three reads fail under the error mock, restart only the isolated mock on the same port in normal mode, and click one visible Retry button without refreshing or re-navigating. Show the three reads recovered, the drawer/list are visible, the schedule state was loaded, and no document reload took place. Use fresh failed states for each visible Retry entry point if feasible and report which ones actually ran. Switching mock modes is an external test step.
+- Return the unstaged diff, changed-file list, exact observed outputs, and any unverified cases. Stop before changing branches or starting Phase 2.
 
-### 2. Give `.parameters-grid` generous column widths in `styles.css`
-- In `styles.css` under `.schedule-page`, ensure `.parameters-grid` stacks in 1 column (`grid-template-columns: minmax(0, 1fr)`) below `768px`, uses 2 columns at `768px` with the 5th field (`.schedule-page .parameters-grid .form-field:last-child`) spanning the full row (`grid-column: 1 / -1`), and uses a spacious 3-column layout at `1280px` where no `<select>` or `<input>` text is ever clipped.
-
-### 3. Recapture screenshots & re-validate `schedule.html`
-1. With JavaScript disabled and `deviceScaleFactor: 1`, recapture full-page screenshots of `schedule.html` at `360px`, `768px`, and `1280px` and overwrite:
-   - `screenshots/schedule-360.png`
-   - `screenshots/schedule-768.png`
-   - `screenshots/schedule-1280.png`
-   Verify visually that `"All 3 Department Panelists"` and `"All 3 Rooms (A, B, C)"` are 100% visible inside their `<select>` boxes without any truncation at all three widths, and that the `.form-helper` text below them shows all three panelist names clearly.
-2. Re-run the W3C Nu HTML Checker on the updated `schedule.html` (`0 errors`) and update `checks/validator-schedule.png` (and any verification markdown in `checks/`).
-3. Update `AI-LOG.md` and `brief.md` to record this exact fix and commit hash so the repository state, screenshots, and documentation match 100%.
+Phase 2 — queued for a separate handoff on pa3
+Start only when Lead explicitly releases Phase 2 and the existing checkout is clean on pa3 at the agreed integration baseline. Lead must first resolve Phase 1 review and integration, including how the local Routes commit 1d5c6ae reaches pa3. Leave Phase 2 unstaged for review as well.
+- AGENTS.md: under “## PA#3 Application”, state that client implementation must not edit docs/api/ or mock/. If a required endpoint or field is missing, stop that client work and report the exact gap to its owner.
+- brief.md: remove the four explicitly labeled “(Reconstructed task brief)” blocks from Phúc's PA3 section, including their erroneous route examples. Preserve authenticated prompts and other contributors' existing text. Append this dispatched Phase 2 prompt verbatim. Record any historical prompt-provenance gaps accurately without creating replacement prompts or claiming full verbatim coverage.
+- FRONTEND.md: under “## Verification”, add relative Markdown links to checks/pa3/trong/c4-c8-c9-c10-checks.md and checks/pa3/trong/review-trung-c5-c6-c7-c11.md. Preserve the concrete Routes table once integrated.
+- SELF_ASSESSMENT_REPORT.md: cite the exact assessed pa3 baseline before these unstaged edits and label the scope clearly, without trying to cite the future commit that will contain the report. Remove the deleted walkthrough path and replace the stale “prompt summaries” wording with an accurate statement about the provenance of the submitted prompts. Do not silently change the score or claim gaps are closed without evidence. Convert cited check paths to clickable relative Markdown links; verify cited local files and links resolve. Add a brief “## 6. What we would do differently” grounded in what the team actually observed. Flag any evidence gap that affects the score for Lead.
+- Run git diff -- docs/api mock, git diff --check, npm.cmd --prefix client test, npm.cmd --prefix client run build to refresh client/dist/, node --test mock/tests/server.test.mjs, and node tools/contract-check.mjs against a fresh isolated normal seeded mock. Return exact counts, failures, notes, exit codes and the unstaged diff. Preserve real prompts and observed results throughout.
 ```
+
+### November 29, 2026 — Phase 2 final documentation and build verification
+
+```text
+ClubFlow PA#3 — Phase 2 final documentation and build verification.
+
+PR #25 has merged. Use the existing clean checkout on pa3 at d2a61d0a53bfd4db29441c52b367ea52383a3072. Verify branch, HEAD, and git status before editing. Leave all changes unstaged for Lead review. Do not stage, commit, push, merge, change branches, or create a worktree.
+
+PR #24 already added the client contract boundary in AGENTS.md, removed the four reconstructed prompt blocks in Phúc's section, added both Trọng evidence links under Verification in FRONTEND.md, and updated the report's prompt provenance and evidence links. Verify these are present. Preserve those files and the concrete Routes table. Keep edits to brief.md and SELF_ASSESSMENT_REPORT.md. Do not modify docs/api/, mock/, tools/, client source, PA2 root files, screenshots, or previously committed evidence. Refresh the local client/dist/ build for packaging.
+
+- Append this actual Phase 2 dispatch verbatim to Trung's PA3 section in brief.md. Preserve the historical Phase 1 dispatch and existing prompts.
+- Update SELF_ASSESSMENT_REPORT.md to assess the pre-edit pa3 baseline d2a61d0, including PRs #24–#25. Keep older runs attributed to their own revisions. Link the existing C7 coordinated Retry log entry and update the stale C7 handoff spacing note because PR #25 fixed that item. Retain the select-control note and other verified limitations. Add a concise "## 6. What we would do differently" grounded in existing evidence. Preserve the agreed 95/100 and pending extracted-ZIP smoke test. Flag any discrepancy for Lead. Verify every cited local file or directory and local anchor, and keep the evidence paths clickable.
+- Run git diff -- docs/api mock, git diff --check, npm.cmd --prefix client test, npm.cmd --prefix client run build, node --test mock/tests/server.test.mjs, and node tools/contract-check.mjs against a new isolated normal seeded mock on its own port. Stop the process you start. Record exact observed counts, failures, notes, exit codes, and build output. Add only the actual new results to the report and distinguish them from historical browser and Nu runs.
+- Return the unstaged diff, changed-file list, verification output, and any remaining gaps. Wait for Lead review and Trung's explicit approval before any commit.
+```
+
+## PA#3 — Nguyễn Hải Trọng (24127311)
+
+These are the real prompts used in Antigravity (Gemini) for Trọng’s PA#3 scope (C4, C8–C9, C10, post-merge alignment, review fixes, peer review of Trung’s features, and PA#3 release documentation), in chronological order (Vietnam time).
+
+### November 26, 2026 — Step C4 Interview Setup
+
+```text
+You are implementing Step C4 (Interview Setup) for ClubFlow PA#3, owned by Nguyễn Hải Trọng (24127311).
+Read AGENTS.md, FRONTEND.md, docs/ClubFlow-final-project-brief.pdf, docs/api/README.md, docs/api/03-interview-setup.md, and inspect the existing foundation files in client/src/ first.
+Do NOT edit docs/api/, mock/, root PA#2 files, or apps/. Create feature files ONLY under client/src/api/interviewSetup.js and client/src/features/interview-setup/, wire ONLY /executive/interview-setup into client/src/app/routes.jsx, and call ONLY documented relative /api/... endpoints via client/src/api/http.js.
+Implement loading on mount, assigning interviewers to positions, configuring interviewer slots, selecting active rooms, choosing slot duration (15/20/30 min), accessible validation and API 400 field-error mapping, confirmed read-only state, all 4 mock modes, and responsive/semantic checks at 360px/768px/1280px. Run git diff -- docs/api mock, npm --prefix client run build, verify across all 4 modes, and start Member Trọng's PA#3 log in AI-LOG.md.
+```
+
+### November 26, 2026 — C4 Slot Duration `<select>` Visual QA Fix
+
+```text
+During manual visual testing of C4 (/executive/interview-setup), the placeholder option `-- Chọn thời lượng --` inside the slot duration `<select>` ("Thời lượng mỗi ca (phút)") gets slightly clipped under the dropdown arrow.
+Fix this in client/src/features/interview-setup/ ONLY: shorten the placeholder option label (e.g. `Chọn thời lượng`), ensure generous column width & right padding in the timing grid at 360px/768px/1280px with >= 44px height and zero horizontal page scroll, preserve existing validation and mock-mode behavior, verify with npm --prefix client run build and git diff -- docs/api mock, and draft a brief note for AI-LOG.md.
+```
+
+### November 26, 2026 — Steps C8 Interview Scheduling & C9 Approve & Confirm Schedule
+
+```text
+You are implementing Steps C8 (Interview Scheduling) and C9 (Approve & Confirm Schedule) for ClubFlow PA#3, owned by Nguyễn Hải Trọng (24127311).
+Read AGENTS.md, FRONTEND.md, docs/ClubFlow-final-project-brief.pdf, docs/api/README.md, docs/api/06-schedules.md, and inspect client/src/api/http.js, client/src/shared/, and client/src/app/routes.jsx first.
+Do NOT edit docs/api/, mock/, root PA#2 files, or apps/. Create feature files ONLY under client/src/api/schedules.js and client/src/features/scheduling/, and wire ONLY /executive/schedule into client/src/app/routes.jsx.
+Implement C8 scheduling parameters form + Generate/Regenerate, API-derived summary cards, submit-based search/filter toolbar without per-keystroke requests, schedule table inside an overflow-x: auto wrapper with Edit/Resolve/+ Assign Slot row actions, Save Changes, CSV export, and C9 pre-confirmation summary, confirmation guard blockers, and Confirmed read-only state across all 4 mock modes and 360px/768px/1280px. Verify and log in AI-LOG.md.
+```
+
+### November 27, 2026 — Read-Only Alignment Audit After Syncing `origin/pa3`
+
+```text
+We just synced origin/pa3 into branch Trọng, bringing in teammates' latest updates to docs, API contracts, mock routes, shared client utilities, and C1–C3 / C5–C7 / C11 features.
+Before I start implementing Step C10, perform a read-only alignment audit (do NOT edit any files yet) to verify whether my existing C4 (interview-setup) and C8/C9 (scheduling) code is still 100% aligned with the updated repository (409 CAMPAIGN_NOT_PUBLISHED vs SCHEDULE_LOCKED, POST /api/demo/advance, RoleHome homeLabel/routes.jsx integration, shared utilities, and C10 pre-check). Run npm --prefix client run build and npm --prefix client test.
+```
+
+### November 27, 2026 — Apply Post-Merge Integration Adjustments
+
+```text
+Apply the 4 integration adjustments identified in your alignment audit ONLY (do NOT edit docs/api/, mock/, root PA#2 files, or teammates' feature folders):
+1. Add homeLabel: "Thiết lập phỏng vấn" to interviewSetupRoutes in client/src/features/interview-setup/InterviewSetupPage.jsx.
+2. Add homeLabel: "Lịch phỏng vấn" to scheduleRoutes in client/src/features/scheduling/InterviewSchedulePage.jsx.
+3. Update createReviewRoutes() to createReviewRoutes({ scheduleAvailable: true }) in client/src/app/routes.jsx.
+4. Load published campaign positions in InterviewSetupPage.jsx via client/src/api/campaigns.js to support MOCK_SCENARIO=first-run & dynamic positions while preserving empty mode.
+Verify with git diff -- docs/api mock, npm --prefix client test, and npm --prefix client run build.
+```
+
+### November 27, 2026 — Step C10 Interviewer Assessments & Full C4/C8–C10 Self-Check
+
+```text
+You are implementing Step C10 (Interviewer Assigned Interviews & Assessments) and running the self-check verification for C4, C8, C9, and C10, owned by Nguyễn Hải Trọng (24127311).
+Do NOT edit docs/api/, mock/, root PA#2 files, or apps/. Create files ONLY under client/src/api/assessments.js and client/src/features/interviewer/, and wire ONLY interviewerRoutes into client/src/app/routes.jsx.
+Implement session-isolated /interviewer/interviews and /interviewer/interviews/:id with confirmed-only assignments, pre-confirmation empty state, 403/404 guards, PDF CV download via /api/applications/:id/cv, accessible assessment form (score 1..5, feedback 1..2000 chars), 409 INTERVIEW_NOT_FINISHED input retention, 409 ASSESSMENT_EXISTS refresh, and in-place 201 read-only transition. Add lightweight unit tests in client/tests/, verify all 4 owned routes across all 4 mock modes, 360px/768px/1280px, and W3C Nu HTML validation, save evidence in checks/pa3/trong/ and screenshots/pa3/trong/, and update AI-LOG.md.
+```
+
+### November 28, 2026 — Branch Review Feedback Fixes (`applicationIds` & `FRONTEND.md`)
+
+```text
+I received two review feedback items on branch Trọng. Inspect the codebase to confirm both issues, apply minimal, clean fixes, and verify with tests and build:
+1. Preserve applicationIds (and extra documented error details) in client/src/api/http.js so C9 confirm 409 errors for unscreened applications display the exact blocking ID(s) clearly in client/src/features/scheduling/InterviewSchedulePage.jsx.
+2. Update FRONTEND.md integration status for C4, C8–C9, and C10 without altering teammates' entries.
+Add a unit test in client/tests/, run git diff -- docs/api mock, npm --prefix client test, and npm --prefix client run build, and log in AI-LOG.md.
+```
+
+### November 28, 2026 — Read-Only Peer Review of Trung's C5/C6, C7 & C11 Features
+
+```text
+Perform a thorough, read-only peer review of Trung's PA#3 features (C5/C6 Applicant Flow, C7 Executive Screening, and C11 Final Results & Notifications) on the current branch, focusing especially on cross-feature handoffs with my features (C7 → C8 Scheduling and C10 Assessments → C11 Per-Application Result Publication).
+Do NOT edit any source code, docs/api/, or mock/ files. Write an evidence-based peer-review report to checks/pa3/trong/review-trung-c5-c6-c7-c11.md and summarize key findings and any action items for Trung.
+```
+
+### November 28, 2026 — PA#3 `brief.md` & `SELF_ASSESSMENT_REPORT.md` Update
+
+```text
+Update brief.md and rewrite SELF_ASSESSMENT_REPORT.md for PA#3 on branch pa3, grounded strictly in verified files, real test/check outputs, and existing evidence in this repository. Do NOT edit docs/api/, mock/, client/src/, or teammates' check/screenshot files. Never fabricate PASS results, metrics, or prompts. Verify every referenced file path exists and flag any missing evidence before final build & ZIP packaging.
+```
+

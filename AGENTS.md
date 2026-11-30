@@ -1,5 +1,19 @@
 # ClubFlow — Agent Instructions
 
+## PA#3 Application
+
+- Use the ClubFlow final project brief and the PA#3 rubric for the Visitor, Executive, Applicant and Interviewer flow C1–C11. The PA#2 rules below apply to the root prototype. Preserve the root HTML/CSS and the existing `apps/web` and `apps/api` scaffold.
+- Put the React/Vite app in `client/`. Use JavaScript, BrowserRouter and locally bundled plain CSS. Configure the development and preview proxies for relative `/api` requests. Keep the app usable without external network assets.
+- Define the HTTP contract in `docs/api/` and commit it first. Implement and check the dependency-free Node mock next. Commit client consumers after the relevant contract and mock. Record contract and mock changes in each affected resource's `## Changes` and shared changes in the API README.
+- Do not edit `docs/api/` or `mock/` while implementing client screens. If a required endpoint or response field is missing from the contract, stop work on the affected integration and report the gap to the contract owner.
+- Keep domain data in `mock/data/`. Do not hard-code fixture data or fallback records in React. Use one auth context and a shared API client. Enforce roles and record ownership at the mock boundary. Use fictional accounts and CVs.
+- Support the complete flow in one normal mock session. Only shortlisted applications enter scheduling. Confirmation requires closed applications, completed screening and valid assignments without overlaps, then locks configuration, screening and scheduling. Keep assessments and published outcomes separate.
+- Never call undocumented endpoints, hard-code absolute localhost API URLs in client code, expose notes to Applicants or Interviewers, or claim checks that were not performed.
+- In Chromium with JavaScript enabled, check direct routes, role guards, reload and Back. Verify all four mock modes and error recovery. Check the three viewport widths below, rendered HTML in Nu and the Accessibility tree. Preserve semantic landmarks, visible labels, 44px standalone targets at 360px and readable list/drawer layout. Record actual results and evidence under `checks/pa3/` and `screenshots/pa3/`.
+- Work on a member branch based on `pa3`, with review and integration into `pa3`. Keep PA#3 contract, mock and client commits separate. Preserve truthful authorship and record real prompts/checks in `brief.md` and `AI-LOG.md`.
+
+## PA#2 Static Prototype
+
 ## Product Source & Scope
 Use `docs/ClubFlow-final-project-brief.pdf` as the product specification. It describes a single-club semester application with pre-created accounts for Executives, Applicants, and Interviewers. Public visitors may browse published campaigns; only signed-in Applicants can apply.
 

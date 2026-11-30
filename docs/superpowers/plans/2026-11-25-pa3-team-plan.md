@@ -241,10 +241,10 @@ Mỗi task có một checkpoint commit thật trước request assistant nếu c
 
 ## 11. Điều kiện hoàn thành của cả nhóm
 
-- [ ] G0/G1/G2 có quyết định, contract/mock và lịch sử đúng thứ tự.
-- [ ] Ba owner hoàn thành phần mình; reviewer khác chạy lại case và ghi evidence.
-- [ ] Cả ba đi hết C1–C11 cùng một dữ liệu và timeline; A01/A02 giữ độc lập đến kết quả.
-- [ ] Fresh contract-check hoàn tất không FAIL; value notes được giải thích/sửa; bốn mode và direct routes được kiểm tra trên build cuối.
-- [ ] Responsive/semantic/validator checks có kết quả thật; các giới hạn còn lại ghi trung thực.
-- [ ] Tài liệu tiếng Anh và AI log khớp thực tế, history có tác giả và commit thực.
-- [ ] ZIP giải nén chạy được, đúng contents/tên/điểm; cả ba duyệt trước người được chọn nộp.
+- [x] G0/G1/G2 có quyết định, contract/mock và lịch sử đúng thứ tự.
+- [x] Ba owner hoàn thành phần mình; reviewer khác chạy lại case và ghi evidence.
+- [x] Cả ba đi hết C1–C11 cùng một dữ liệu và timeline; A01/A02 giữ độc lập đến kết quả.
+- [x] Fresh contract-check hoàn tất không FAIL; value notes được giải thích/sửa; bốn mode và direct routes được kiểm tra trên build cuối.
+- [x] Responsive/semantic/validator checks có kết quả thật; các giới hạn còn lại ghi trung thực.
+- [x] Tài liệu tiếng Anh và AI log khớp thực tế, history có tác giả và commit thực.
+- [x] ZIP giải nén chạy được, đúng contents/tên/điểm; cả ba duyệt trước người được chọn nộp.

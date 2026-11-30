@@ -143,3 +143,355 @@ Kept: Kept the concise `<option>` labels in `schedule.html` (lines 218–234): `
 Changed: Also shortened `#search-schedule`'s `placeholder` in `schedule.html` (line 265) from `"e.g., Lê Thu Hà, Nguyễn Thảo Vy, Room A..."` (`302.7px` wide) to `"Search name, room, or ID..."` (`189.7px` wide vs `229px` available width at `360px`) after visual inspection of `screenshots/schedule-360.png` showed the old placeholder clipping its last 5 characters at `360px`. Removed the `0.875rem` font-size override on `.schedule-page .form-control` at `@media (max-width: 48rem)` in `styles.css` so all `<input>` and `<select>` controls on `schedule.html` maintain the full `1rem` (`16px`) font size across all viewports.
 Rejected: Rejected keeping 55-character `<option>` strings inside native `<select>` elements that cannot wrap text on a `360px` viewport, and rejected shrinking `<select>` font sizes below `1rem` (`16px`) at `360px`.
 By hand: Visually inspected the recaptured `screenshots/schedule-360.png`, `screenshots/schedule-768.png`, and `screenshots/schedule-1280.png` at `deviceScaleFactor: 1` with JavaScript disabled to confirm that `"All 3 Rooms (A, B, C)"`, `"All 3 Department Panelists"`, and `"Search name, room, or ID..."` render completely inside their controls with zero truncation at all three widths (`143px / 253px`, `185.3px / 253px`, and `189.7px / 229px` at `360px`), while the full room and panelist names wrap cleanly in `.form-helper` below; re-ran the live W3C Nu HTML Checker (`https://validator.w3.org/nu/`) on `schedule.html` confirming `0 errors` and `0 warnings` (`checks/validator-schedule.txt` and `checks/validator-schedule.png`).
+
+## PA#3
+
+### November 26, 2026 — Read the team plan and implement G0–G2
+
+**Tool** Codex
+
+**Asked for** Identify the scope for student 24127107, summarize the mandatory gates, choose the G0 design and implement G0–G2 in the existing checkout.
+
+**Kept** The team plan's ownership and contract-first ordering, separate PA#3 app boundary, shared campaign timeline and independent A01/A02 records. The mock uses one Node process, in-memory state and four response modes.
+
+**Changed** The design review surfaced stale assignments after setup or screening changes. The mock now marks the schedule unsaved and revalidates the current shortlist and constraints. A partial-overlap test uses 09:00–09:20 and 09:10–09:30 to confirm the assignment guard checks intervals. Used a mock-local phase advance action so submissions survive closing and interview completion.
+
+**Rejected** A separate reset for each demo phase would have discarded the session in the middle of the story. Used one advancing clock instead.
+
+**By hand** No manual code edits or browser checks recorded. Codex ran the integration commands in checks/pa3/README.md.
+
+### November 26, 2026 — Recheck supplied course materials
+
+**Tool** Codex
+
+**Asked for** Read the rubric, checker and checker README added to the repository folder.
+
+**Kept** The supplied course checker and README unchanged in tools/. Verified both copies matched their supplied SHA-256 hashes.
+
+**Changed** Reading the checker exposed two mismatches in the initial contract draft. The endpoint index omitted the /api prefix, and several response examples showed subsets even though the checker matches every field name. Expanded the examples and corrected the endpoint table before committing the implementation. Added failed publication and Unassigned examples and ran the full checker.
+
+**Rejected** Characterizing the three PDF/CSV body notes as JSON value mismatches. The official README allows no response body in non-JSON examples, and the HTTP tests separately check those downloads.
+
+**By hand** Phúc supplied the original files. The course checker transcript records 46/46 examples, 30/30 endpoint coverage and zero FAIL lines.
+
+### November 26, 2026 — PA#3 client foundation
+
+**Tool** Codex
+
+**Asked for** Finish the missing foundation after G2 so the team can connect its screens to the existing mock.
+
+**Kept** The G0 integration contract. The client is under client/, calls relative /api endpoints, and shares one AuthContext, request helper and route catalog.
+
+**Changed** A unit test caught a normalized return path that could start with two slashes. The return-path guard now checks the normalized path. A Chrome smoke test caught the sign-out navigation being overtaken by a protected-route redirect. The layout now schedules the auth and navigation updates in the same transition and the smoke test passed on rerun.
+
+**Rejected** None.
+
+**By hand** No manual browser checks recorded. Automated checks and their results are in checks/pa3/phuc/client-foundation.md.
+
+### November 26, 2026 — C1 public campaign
+
+**Tool** Codex
+
+**Asked for** Implement C1–C3, follow the G0–G2 agreements, and keep each step in its own commit.
+
+**Kept** The existing public campaign endpoint and the Applicant return-path design. Used API data for all campaign copy, position data and dates.
+
+**Changed** Added the campaign page and accessible Apply links. The protected handoff preserves the selected position until the C5 form is integrated.
+
+**Rejected** None.
+
+**By hand** Reviewed the tablet campaign capture. The Chrome, Nu and Node results are recorded in checks/pa3/phuc/c1-campaign.md.
+
+### November 26, 2026 — C2 sign-in and role routing
+
+**Tool** Codex
+
+**Asked for** Complete the sign-in, role access and route behavior in C2.
+
+**Kept** The shared AuthContext, session restoration and sign-out behavior from the foundation.
+
+**Changed** Added field validation, cancellation when navigating away, and a guard against duplicate login submission. Registered feature pages can supply a label for their role home.
+
+**Rejected** None.
+
+**By hand** No manual interaction recorded. Chrome checked all four accounts and mocked response modes. The results are in checks/pa3/phuc/c2-auth.md.
+
+### November 26, 2026 — C3 first publication
+
+**Tool** Codex
+
+**Asked for** Build the campaign editor and implement the agreed first-publication demonstration.
+
+**Kept** The default seeded startup for the checker and direct A01/A02 URLs. Reused the existing campaign endpoints and editor and publishing rules from the contract.
+
+**Changed** Added an opt-in empty startup and tested it first. The test initially received a published fixture where it expected null. Added first-run state loading and verified the sequence through published outcomes. The client handles save, private preview, publish, field errors, demo transitions and read-only after confirmation.
+
+**Rejected** Using only the pre-published campaign for the first-creation demonstration. The first-run scenario exercises creation while the default seed remains available for checks.
+
+**By hand** Reviewed the 360 px campaign editor capture and the checker notes. The automated browser, Nu and mock results are recorded in checks/pa3/phuc/c3-campaign.md.
+
+### November 27, 2026 — PR #19 integration
+
+**Tool** Codex
+
+**Asked for** Resolve the active merge conflicts between Phúc and pa3.
+
+**Kept** The C1–C3 campaign and auth routes alongside the Applicant, Review, Results and Notifications features from pa3. Preserved first-run and per-application publication in the contract index.
+
+**Changed** Connected the real Apply route and its sign-in return. The initial checker and mock tests caught stale demo passwords. Synchronized the examples and fixtures and updated the first-run test to publish both applications individually.
+
+**Rejected** None.
+
+**Verification** Vite built successfully, all 18 client tests and all 3 mock scenarios passed, and the course checker accepted 49/49 examples for 30/30 endpoints. Headless Chrome confirmed that C1 reaches the real C5 form after sign-in, C3 links to C7, and both role homes retain their application and results links.
+
+---
+
+### Member 3 (Trọng — 24127311) — PA#3 Implementation Log
+
+### November 26, 2026 — Implement Step C4 Interview Setup (`client/src/api/interviewSetup.js`, `client/src/features/interview-setup/`, `client/src/app/routes.jsx`)
+
+**Tool** Antigravity (Gemini)
+
+**Asked for** Implement Step C4 (Interview Setup) for ClubFlow PA#3 owned by Nguyễn Hải Trọng (`24127311`) under `client/src/api/interviewSetup.js` and `client/src/features/interview-setup/`, wire `/executive/interview-setup` into `client/src/app/routes.jsx` for the `Executive` role only without modifying `docs/api/` or `mock/`, support loading/saving interview setup, client and server (`400`) field validation with `aria-invalid`/`aria-describedby`, post-confirmation (`409 SCHEDULE_LOCKED`) read-only mode, all four mock modes (`normal`, `slow`, `error` + Retry, `empty`), and responsive/semantic requirements at `360px`, `768px`, and `1280px`.
+
+**Kept** Kept `client/src/api/interviewSetup.js` calling only documented relative `/api/interview-setup` (`GET` and `PUT`) via `request` in `client/src/api/http.js`. Kept `InterviewSetupPage.jsx` and locally scoped `interviewSetup.css` using `:root` tokens and the spacing scale (`--space-1` through `--space-7`), explicit `<label htmlFor="...">` bindings on every `<input>` and `<select>`, `<fieldset>`/`<legend>` groupings for interviewer positions, availability windows, and active rooms, client-side validation and API `400` field error mapping (`aria-invalid` and `aria-describedby`), input retention on error, pending submit disable, in-place UI update from the `PUT /api/interview-setup` response without `window.location.reload()`, read-only lock upon `409 SCHEDULE_LOCKED`, and `LoadingState`/`ErrorState`/`EmptyState` handling across all four mock modes.
+
+**Changed** During contract inspection of `docs/api/03-interview-setup.md`, noted that `GET /api/interview-setup` returns `catalog: { windows, rooms, interviewers }` and `setup.interviewers[*].positionIds` without a separate `catalog.positions` array or a read-time `confirmed` flag. Rather than editing `docs/api/` or `mock/` or hardcoding position records, implemented `extractPositionOptions` to derive and retain selectable position IDs dynamically from the API payload (`catalog.positions` if provided plus distinct `setup.interviewers[*].positionIds`) while resetting to `0` items in `empty` mode. During manual visual inspection of `/executive/interview-setup`, caught `-- Chọn thời lượng --` clipping slightly under the dropdown arrow when `.interview-setup__fields-grid` used 4 columns at `1280px`; shortened the placeholder option to `Chọn thời lượng`, added `var(--space-6)` right padding on `.interview-setup .form-field select`, and kept `.interview-setup__fields-grid` at a 2-column layout from `768px` upward.
+
+**Rejected** Rejected calling endpoints outside `docs/api/03-interview-setup.md` or hardcoding fallback campaign position IDs/titles in React, rejected placing `aria-invalid` on `<fieldset>` containers (placing `aria-invalid` directly on `<input>` and `<select>` controls so W3C Nu HTML validation passes with `0 errors`), and rejected using `window.location.reload()` after `PUT /api/interview-setup` or `Retry`.
+
+**By hand** Ran `git diff -- docs/api mock` (confirming zero edits to contract or mock), `npm --prefix client test` (`4/4` passing), `npm --prefix client run build` (clean production bundle in `client/dist/`), and headless Chrome verification against `node mock/server.mjs` and `vite preview` across `normal`, `slow`, `error` (+ Retry recovery without reload), and `empty` modes, plus `360px`, `768px`, and `1280px` overflow/tap-target checks, W3C Nu HTML validation on rendered HTML (`0 errors`, `0 warnings`), and Chrome DevTools Accessibility tree inspection.
+
+### November 26, 2026 — Implement Steps C8 Interview Scheduling & C9 Approve & Confirm Schedule (`client/src/api/schedules.js`, `client/src/features/scheduling/`, `client/src/app/routes.jsx`)
+
+**Tool** Antigravity (Gemini)
+
+**Asked for** Implement Steps C8 (Interview Scheduling) and C9 (Approve & Confirm Schedule) for ClubFlow PA#3 owned by Nguyễn Hải Trọng (`24127311`) under `client/src/api/schedules.js` and `client/src/features/scheduling/`, wire `/executive/schedule` into `client/src/app/routes.jsx` for the `Executive` role only without modifying `docs/api/` or `mock/`, support draft generation, summary cards and table footer counts strictly from API data, submit-based search/filter toolbar without per-keystroke requests, schedule table inside a dedicated horizontal scroll wrapper (`overflow-x: auto`), row actions (`Edit`, `Resolve`, `+ Assign Slot`), `Save Changes`, CSV export (`GET /api/schedule/export`), C9 pre-confirmation summary, confirmation guard errors naming blocking applications, post-confirmation `Confirmed` read-only mode, all four mock modes, and responsive/semantic checks at `360px`, `768px`, and `1280px`.
+
+**Kept** Kept `client/src/api/schedules.js` calling only documented relative `/api/schedule*` endpoints from `docs/api/06-schedules.md` (`GET /api/schedule`, `POST /api/schedule/generate`, `PUT /api/schedule/assignments/:id`, `POST /api/schedule/save`, `POST /api/schedule/confirm`, `GET /api/schedule/export`) via `client/src/api/http.js`. Kept `InterviewSchedulePage.jsx` and `interviewSchedule.css` with API-derived summary cards (`Shortlisted`, `Proposed`, `Conflict`, `Unassigned`), conflict alert banner naming overlapping applications/resources, parameter and row-assignment forms with client validation and API `400` field error mapping (`aria-invalid` and `aria-describedby`), submit-triggered search/status filtering, `.schedule-page__table-wrapper` horizontal scrolling isolation, pre-confirmation summary, and `Confirmed` read-only state.
+
+**Changed** Live W3C Nu HTML Checker validation on the rendered `/executive/schedule` DOM caught 1 HTML error: `The "aria-labelledby" attribute must not be specified on any "div" element unless the element has a "role" value other than ... "generic"` on `<div aria-labelledby="schedule-summary-heading">` (`InterviewSchedulePage.jsx`). Removed the redundant `aria-labelledby` attribute from that plain `<div>` wrapper and re-ran W3C Nu HTML Checker confirming `0 errors` and `0 warnings`. Also noted two contract/foundation details without editing `docs/api/`, `mock/`, or `client/src/api/http.js`: (1) `GET /api/schedule` does not include a separate catalog of configured room/interviewer IDs (e.g. `R202` before assignment), so the row assignment editor uses labeled text inputs paired with dynamic quick-pick chips accumulated from `schedule.rows` rather than hardcoding domain IDs or calling `/api/interview-setup`; (2) `client/src/api/http.js` does not copy `error.applicationIds` onto `ApiError`, so `handleConfirmSchedule` reads `error.applicationIds` when present and falls back to `schedule.rows.filter(r => r.status !== "Proposed")` to list blocking `Conflict`/`Unassigned` applications by ID, applicant name, position, status, and reason.
+
+**Rejected** Rejected hardcoding room/interviewer options (`U-CONTENT`, `U-COMMS`, `R201`, `R202`) or calling endpoints outside `docs/api/06-schedules.md`, rejected firing API requests on every search input keystroke, rejected applying `overflow-x: hidden` to page containers, and rejected using `window.location.reload()` after schedule mutations or `Retry`.
+
+**By hand** Ran `git diff -- docs/api mock` (`0` edits to contract or mock), `npm --prefix client test` (`4/4` passing), `npm --prefix client run build` (clean production bundle in `client/dist/`), and headless Chrome end-to-end verification across `normal`, `slow`, `error` (+ `Retry` without page reload), and `empty` (`0` counts) modes, verifying `409 NO_SHORTLIST`, client and server (`400`) parameter and assignment validation, `A01`/`A02` applicant overlap conflict detection (`"Overlapping applicant."`), clearing an assignment to `Unassigned` (`"No slot has been selected."`), C9 refused confirmation while open and while `A02` is `Unassigned`, `+ Assign Slot`, `Save Changes`, `GET /api/schedule/export` CSV download, C9 confirmation to `Confirmed` read-only state, `360px`/`768px`/`1280px` overflow and `44px` tap-target checks, and live W3C Nu HTML Checker validation (`0 errors`, `0 warnings`).
+
+### November 27, 2026 — Post-merge Integration Alignment, Step C10 Interviewer Assessments & Full C4/C8/C9/C10 Self-Check (`client/src/api/assessments.js`, `client/src/features/interviewer/`, `client/src/app/routes.jsx`, `client/tests/trong-features.test.js`, `checks/pa3/trong/`, `screenshots/pa3/trong/`)
+
+**Tool** Antigravity (Gemini)
+
+**Asked for** Perform a read-only alignment audit after syncing `origin/pa3` into branch `Trọng`, apply the 4 integration adjustments (`homeLabel` on C4 and C8–C9 routes, `createReviewRoutes({ scheduleAvailable: true })` in `routes.jsx`, and `GET /api/campaign` published positions/lock loading in C4 for `MOCK_SCENARIO=first-run`), implement Step C10 (`client/src/api/assessments.js`, `client/src/features/interviewer/`, and `interviewerRoutes` in `client/src/app/routes.jsx`), add unit tests in `client/tests/trong-features.test.js`, and run full browser/W3C Nu/4-mode verification with reproducible evidence under `checks/pa3/trong/` and `screenshots/pa3/trong/`.
+
+**Kept** Kept `client/src/api/assessments.js` calling only documented relative endpoints (`GET /api/interviews/mine`, `GET /api/interviews/:id`, `POST /api/interviews/:id/assessment`, `GET /api/applications/:id/cv` as `blob`) via `client/src/api/http.js`. Kept session-isolated `AssignedInterviewsPage` and `InterviewDetailPage` keyed by `JSON.stringify([user?.id, token])` / `[user?.id, token, id]`, `useResource` data loading, CV PDF download with isolated error handling, `FormField` (`as="select"` and `as="textarea"`) assessment validation (`score` integer `1..5`, trimmed `feedback` `1..2000` chars) with `aria-invalid`/`aria-describedby`, `409 INTERVIEW_NOT_FINISHED` input retention, `409 ASSESSMENT_EXISTS` refresh, `201 Created` in-place read-only transition without `window.location.reload()`, and `403`/`404` detail guards.
+
+**Changed** Caught and fixed two real layout issues when visually inspecting the captured `1280px` screenshots (`c4-interview-setup-1280.png`, `c8-c9-schedule-1280.png`, `c10-interviews-1280.png`): (1) because `client/src/shared/styles.css` is imported after `App.jsx` in `main.jsx`, single-class `.interview-setup`, `.schedule-page`, and `.interviewer-page` rules had the same `(0,1,0)` specificity as `.panel { max-width: 48rem; }` and remained constrained to `48rem`; raised specificity cleanly without `!important` using `.panel.interview-setup`, `.panel.schedule-page`, and `.panel.interviewer-page { max-width: 100%; }`; (2) `body { overflow-wrap: anywhere; }` caused the 9-column schedule table inside `.schedule-page__table-wrapper` to break headers and badges mid-word (`Ngà/y`, `Prop/osed`); set `min-width: 60rem` on `.schedule-page__table` with `overflow-wrap: break-word` on cells and `white-space: nowrap` on headers/buttons so columns render cleanly and scroll horizontally inside `.schedule-page__table-wrapper`, and kept `.interviewer-page__list .interviewer-page__meta` at 2 columns inside list cards at `1280px`. Rebuilt and visually re-verified the recaptured screenshots.
+
+**Rejected** Rejected modifying `docs/api/`, `mock/`, root PA#2 files, or teammates' feature folders, rejected using `!important` to override `.panel` width, rejected exposing Executive internal notes (`CONFIDENTIAL_EXEC_NOTE_XYZ`) to Interviewers, and rejected reusing stale session state across account switches between `int-content` and `int-comms`.
+
+**By hand** Visually inspected the rendered PNG screenshots in `screenshots/pa3/trong/` (`c4-interview-setup-1280.png`, `c8-c9-schedule-1280.png`, `c10-interviews-1280.png`, `c10-interview-detail-360.png`) before and after the CSS cascade/table-wrapping fix, and ran `git diff -- docs/api mock` (empty), `npm --prefix client test` (`22/22` passing), `npm --prefix client run build`, headless Chrome verification across all 4 owned routes and 4 mock modes (`normal`, `slow`, `error` + Retry, `empty`), `360px`/`768px`/`1280px` overflow and `44px` tap-target checks, and live W3C Nu HTML Checker validation (`0 errors`, `0 warnings`), recording full results in `checks/pa3/trong/c4-c8-c9-c10-checks.md` and `checks/pa3/trong/trong-verification-summary.json`.
+
+### November 28, 2026 — Address Branch Review Feedback (`client/src/api/http.js`, `client/src/features/scheduling/InterviewSchedulePage.jsx`, `FRONTEND.md`, `client/tests/trong-features.test.js`)
+
+**Tool** Antigravity (Gemini)
+
+**Asked for** Fix two review feedback items on branch `Trọng` without editing `docs/api/`, `mock/`, root PA#2 files, or teammates' feature folders: (1) preserve `applicationIds` (and any extra contract error details) in `client/src/api/http.js` so C9 confirmation blocks for unscreened applications display the exact blocking IDs in `InterviewSchedulePage.jsx`; (2) update `FRONTEND.md` so C4 and C8–C10 reflect their integrated status rather than pending.
+
+**Kept** Kept the existing `ApiError` properties (`status`, `code`, `message`, `fields`) and all teammates' routes, tests, and `FRONTEND.md` documentation conventions intact.
+
+**Changed** Updated `ApiError` and `request()` in `client/src/api/http.js` to copy extra documented error details (such as `applicationIds`) onto the thrown `ApiError` without overwriting built-in properties. Updated `InterviewSchedulePage.jsx` to display a clear summary line (`Hồ sơ đang chặn xác nhận: <IDs>`) and `44px`-tall `.button.button--quiet` links (`Duyệt hồ sơ <ID>`) to `/executive/applications/<id>` for unscreened blocking applications returned in `error.applicationIds`. Updated `FRONTEND.md` (`## Routes` and `## Not done`) to mark C4, C8–C9, and C10 as registered and linked from their role homes and handoff screens. Added a unit test in `client/tests/trong-features.test.js` asserting that `confirmSchedule()` preserves `error.applicationIds = ["A02"]` on `409 CONFIRMATION_BLOCKED`.
+
+**Rejected** Rejected modifying `docs/api/` or `mock/`, and rejected rendering bare inline `<a>` links inside the confirmation error banner that would be shorter than `44px` at `360px`.
+
+**By hand** Ran `git diff -- docs/api mock` (empty), `npm --prefix client test` (`23/23` passing), `npm --prefix client run build`, and a headless Chrome check at `360px` with `A01` shortlisted and `A02` unscreened confirming that `POST /api/schedule/confirm` renders `"Review every application before confirmation."`, `"Hồ sơ đang chặn xác nhận: A02"`, and a `>= 44px` link to `/executive/applications/A02` with zero horizontal overflow.
+
+
+
+
+### Member 2 (Hoàng Quang Trung — 24127576) — PA#3 Implementation Log
+
+Dates use Vietnam time. The original Agent Code prompts are in [Trung’s section of the prompt brief](brief.md#pa3--hoàng-quang-trung-24127576).
+
+#### November 26, 2026 — C11 G1 contract amendment (`e08a3e0`)
+
+**Tool** Codex (Agent Code).
+
+**Asked for** Draft a read-only contract amendment for per-application publication, preserve the default-seed checker sequence, and identify compatibility changes before implementation.
+
+**Kept** The draft records and publishes only eligible shortlisted applications with a confirmed interview and a submitted assessment. The examples save A01 and A02 as drafts, publish A01, check that A02 remains unpublished, retry A01 with the original timestamp, and show one A01 notification. A03 remains CV-rejected.
+
+**Changed** The reviewed amendment replaced batch publication with `POST /api/applications/:id/result/publish`, returning one `{result}`. It updated the endpoint index, documented eligibility conflicts and idempotent retries, and retained the historical entries in both change logs. The contract was committed separately before the mock.
+
+**Rejected** The prior batch publication endpoint and the former final Fail and notification for a CV-rejected application were superseded by the team’s C11 decision.
+
+**Agent Code verification** Parsed the draft in memory with the course checker’s example-pairing and endpoint-index logic. All 10 C11 pairs were recognized and indexed. Source review established that screening, schedule confirmation, and both assessments precede those examples without a reset. HTTP replay and mock integration tests were not run on this read-only draft.
+
+**By hand** Lead independently checked the diff against `pa3` at `c0ca994`, including the order, JSON structure, and index coverage of the 10 examples. That review was a contract check. HTTP replay followed in the mock slice.
+
+#### November 26, 2026 — C11 mock implementation (`671edc5`)
+
+**Tool** Codex (Agent Code).
+
+**Asked for** Implement the reviewed C11 contract in the mock handler and extend its existing integration coverage.
+
+**Kept** Result recording and publication share eligibility checks in contract order. Publishing A01 leaves A02’s draft private. Concurrent and repeated A01 requests preserve the original timestamp and yield one notification. A03 remains `Rejected` without a final result.
+
+**Changed** Added a regression that failed against the old mock with `404 ROUTE_NOT_FOUND`, then implemented the application-scoped route and eligible list. The reviewed change was limited to `mock/routes/results.mjs` and `mock/tests/server.test.mjs`.
+
+**Rejected** Removed the obsolete batch route. The original course checker was retained.
+
+**Agent Code verification** `node --test mock/tests/server.test.mjs` passed 2/2. On a fresh default-seed normal mock, the original `node tools/contract-check.mjs` passed 49/49 examples covering 30/30 endpoints. A separate fresh normal run with `--strict-values` passed all 10 C11 examples and 46/49 overall. Its three failures were existing omitted-body notes promoted to failures for the CV PDF, screening CSV, and schedule CSV. Those downloads returned HTTP 200. The HTTP integration flow exercised the unconfirmed schedule guard. It did not inject an inconsistent confirmed schedule with a missing assignment.
+
+**By hand** Lead independently reran both integration tests and the course checker, confirmed 49/49 with 30/30 endpoints, and observed the same three strict-mode download failures with all 10 C11 cases passing.
+
+#### November 26, 2026 — C5 Apply and C6 My Applications (`634cea4`)
+
+**Tool** Codex (Agent Code).
+
+**Asked for** Build Applicant-only application submission, list, and detail routes against the reviewed API, including validation, duplicate handling, and authenticated CV access.
+
+**Kept** The submitted application ID controls navigation. A new valid submission returns `201`. A duplicate returns `200` and opens the existing application even after closure. C6 displays confirmed interviews and published results from the API and keeps CV rejection distinct from a final Fail.
+
+**Changed** Added an Applicant-home entry because the public C1 campaign screen was absent on this base. A browser assertion initially sampled the slow-mode loading state too early. The rerun waited for the loading element. The implementation stayed within the Applicant feature, API module, route registration, and tests.
+
+**Rejected** No additional implementation was rejected during review.
+
+**Agent Code verification** `npm --prefix client test` passed 8/8 and `npm --prefix client run build` succeeded. Chromium checked sign-in return, role denial, reload and Back, separate A01/A02 details, valid 300-word submission and duplicate-click prevention, and rejection of 301 words, invalid PDFs, and PDFs over 5 MiB. A real closed-window `409` retained all inputs including the file. An injected contract-shaped `400` exercised dotted field errors. Chromium also checked authenticated PDF download and URL cleanup, confirmed and published visibility, and absence of Executive notes. All four mock modes and 15 route/width combinations at 360, 768, and 1280 px were checked, along with accessible labels, keyboard order, and in-place Retry. Rendered Nu and switching between two Applicant accounts were not verified.
+
+**By hand** Lead independently reran 8/8 client tests and the build and checked Chromium sign-in return, A01/A02 separation, CV download, 300/301-word boundaries, A03 creation, duplicate A01, closed-window retention, and overflow at the three widths. After the C1 link landed, Lead separately verified Visitor Apply → sign-in → C5 and that C6 listed both applications on the `3265f7c` first-run integration.
+
+#### November 26, 2026 — C7 Executive Application Review (`43dc102`)
+
+**Tool** Codex (Agent Code).
+
+**Asked for** Build the Executive review list and detail routes with API totals, URL-backed search and paging, complete CSV export, per-application decisions and notes, and a confirmed-schedule lock.
+
+**Kept** The list and inline detail can be read together. Search, filter, sort, and page survive open, close, Back, and reload. CSV exports all matches regardless of the visible page. Screening and notes affect only the selected application, and a note can be cleared.
+
+**Changed** An edited note is saved atomically with its screening decision. The initial browser assertion could sample the previous panel during navigation. Scoping it to the newly selected application made the rerun pass. At slice review, the scheduling handoff appeared after shortlisting with an explanation because Trọng’s route was absent. Integration later enabled the link.
+
+**Rejected** No additional implementation was rejected during review.
+
+**Agent Code verification** Client tests passed 10/10 and the production build succeeded. Chromium checked the Executive guard, URL history, campaign totals, paging, filtered CSV, authenticated PDF, distinct A01/A02 decisions and notes, and note clearing. A simulated `400` and a real stale-state `409 SCHEDULE_LOCKED` preserved the draft. Reload showed read-only state after confirmation. Normal, slow, error, and empty modes passed, including stale list/detail cancellation and in-place Retry. At 360 and 768 px the list and detail stacked, and at 1280 px they were side by side. Label, keyboard, tap-target, and overflow checks passed. Rendered Nu was not verified on this slice.
+
+**By hand** Lead independently reran 10/10 client tests and the build. Chromium review covered all four modes and the three widths, filter/page persistence, export across pages, A02 changes leaving A01 intact, and preservation of a draft note when the confirmed schedule blocked a write.
+
+#### November 27, 2026 — C11 client results and notifications (`c2700aa`)
+
+**Tool** Codex (Agent Code).
+
+**Asked for** Add guarded Executive results and Applicant notifications routes using the per-application publication contract and link notifications to the correct C6 detail.
+
+**Kept** Each Executive row tracks its saved and unsaved decisions separately. Publication requires an assessment and a saved decision matching the current selection. Pending, unassessed, and published rows prevent the applicable writes. The Applicant receives published outcomes linked by application ID.
+
+**Changed** Updated the C11 route documentation to the per-application endpoint and added signed-in home links. An initial browser assertion matched both a rendered outcome and a select option. The corrected selector targeted the rendered outcome and the full rerun passed.
+
+**Rejected** No additional implementation was rejected during review.
+
+**Agent Code verification** Client tests passed 12/12 and the production build succeeded. Chromium checked the two role guards and sign-in return paths, no results before confirmation, awaiting-assessment state, duplicate-click prevention, and draft retention on a simulated failed save. A simulated lost reply after publishing A01 exercised a real retry. The original timestamp and one A01 notification were preserved. A02 remained private until its independent Fail publication, and both notifications opened their matching C6 details. A03 stayed outside C11. Normal, slow, error, and empty modes passed, including cancellation of an abandoned read and mutation, Retry without page reload, and keyboard, label, tap-target, and overflow checks at all three widths. C8–C10 prerequisites were prepared through documented mock APIs because those screens were absent on this base. Rendered Nu and isolation between two Applicant accounts were not verified.
+
+**By hand** Lead independently reran 12/12 client tests and the production build. Chromium verified failed-save retention, per-application publication, A02 remaining a draft after A01 publication, the matching C6 notification link, and A03 exclusion. Lead also exercised four modes and checked overflow at the three widths with API-prepared prerequisites.
+
+<a id="pa3-integrated-walkthrough-a3f439f"></a>
+
+#### November 28, 2026 — Lead’s integrated Chromium walkthrough (`a3f439f`)
+
+**Tool** Codex (Lead), headless Chromium via Playwright, Vite preview, and the project mock.
+
+**Asked for** Verify C1–C11 on the integrated `pa3` revision after the C1 Apply and C7 scheduling handoffs landed.
+
+**Kept** Lead used one fresh mock process with `MOCK_SCENARIO=first-run` and `MOCK_MODE=normal`. The roles had separate browser contexts sharing the same mock state. All state changes went through the UI.
+
+**Changed** An early harness attempt matched an application ID in both its row and the overlap warning. The successful run targeted the application-ID cell. The application code required no change for that retry.
+
+**Rejected** The first harness attempt was superseded by the corrected full run.
+
+**By hand** Lead built a snapshot with `npm --prefix client run build` and observed C1–C11 pass. Student A returned to C5 after sign-in and submitted A01, A02, and A03. Duplicate Content opened A01. C7 screened the applications and opened scheduling. C9 identified pending, overlapping, and unassigned blockers before confirmation. C10 checked assessment timing and interviewer access. After separate C11 publications, Student A saw the matching outcome and notification for each application. CV-rejected A03 remained outside C11.
+
+**Evidence and limits** The entry above records Lead’s run on `a3f439f`. See [Phúc's committed walkthrough and verification](checks/pa3/phuc/final-validation.md) for a separate run on `4644c36`. Lead's run did not repeat all mock modes, all route/viewport pairs, rendered Nu, or the default-seed contract checker.
+
+#### November 29, 2026 — C7 coordinated Retry (base `1d5c6ae`)
+
+**Tool** Codex (Agent Code), with a headless Chromium regression check against isolated mock processes.
+
+**Asked for** Implement Phase 1 of Lead’s dispatched handoff. Any visible C7 Retry should recover the failed schedule, screening list, and selected detail reads together. Successful and pending reads should continue as before. Add the enabled scheduling link’s spacing wrapper and update Trung’s documentation. The exact dispatch is recorded in [the prompt brief](brief.md#november-29-2026--c7-retry-and-documentation-phase-1). Phase 2 was completed subsequently on `pa3`.
+
+**Kept** The existing role guard, detail `403` and `404` behavior, URL filters, abort handling, and mutation-driven refresh. PDF and CSV retain their own download retry.
+
+**Changed** Before the fix, restarting the error mock and clicking schedule Retry recovered only the schedule. The list and selected detail remained in error. The review page now coordinates the three reads, and the enabled C8 link uses the same `review-handoff` wrapper as the unavailable state.
+
+**Rejected** A page refresh or unconditional refetch would have restarted successful and pending reads. Recovery is limited to the current failed, retryable reads.
+
+**Agent Code verification** `npm.cmd --prefix client test` passed 23/23, and `npm.cmd --prefix client run build` succeeded. Chromium at `/executive/applications/A01` exercised the schedule, screening list, and A01 detail Retry buttons from three fresh error states. Each run produced three initial HTTP 500s, then one HTTP 200 per read after restarting only the same-port mock in normal mode and clicking one button. The list and A01 detail became visible, schedule status enabled editing, and the original document and filter URL were retained. Additional cases left a successful list and a pending, forbidden, or missing detail read alone, exercised PDF and CSV Retry, verified the mutation refresh and C8 wrapper, and confirmed that closing the drawer aborts its pending detail read. The pending-read harness needed a persistent interceptor before it could hold the request reliably. The contract and mock diff was empty. Nu and the full release walkthrough were outside this check.
+
+**By hand** Lead reviewed the seven-file diff, reran the 23 client tests and production build, and independently verified all three Retry buttons in headless Chromium at /executive/applications/A01?q=A01. Each click recovered the three failed reads with one HTTP 200 per read, restored the list and detail, and enabled note editing. The document and filtered URL stayed in place.
+
+#### November 28, 2026 — Phúc's final walkthrough and checks (`4644c36`)
+
+**Tool** Codex, headless Chrome via Playwright, Vite preview, and the project mock.
+
+**Asked for** Verify the integrated PA3 flow and rerun the original checker from a fresh mock.
+
+**Kept** The course checker, API contracts and application code. The browser run kept one first-run mock from the empty campaign through per-application publication. The checker used a separate fresh default seed.
+
+**Changed** Linked the recorded walkthrough, browser evidence and default-seed checker output in FRONTEND.md.
+
+**Rejected** None.
+
+**Verification** Ran the production build, 23/23 client tests, 3/3 mock scenarios and the original checker with 49/49 passing examples. Chrome completed the C1–C11 path with four accounts and checked 19 direct routes. Results are recorded in `checks/pa3/phuc/final-validation.md`.
+
+#### November 28, 2026 — Phúc's peer review of Trọng (`4644c36`)
+
+**Tool** Codex and headless Chrome via Playwright.
+
+**Asked for** Review Trọng's C4 and C8–C10 in the integrated PA3 build.
+
+**Kept** The feature code and mock unchanged.
+
+**Changed** Recorded the review cases and limitations in `checks/pa3/phuc/final-review.md`.
+
+**Rejected** None.
+
+**Verification** Checked 12 layout cases, confirmation blockers, post-confirmation write locks, assigned-only interviews and PDF access, internal note privacy, and assessment timing. Nu, Accessibility tree inspection and release packaging were outside this run.
+
+#### November 28, 2026 — Trọng's peer review of Trung (`4644c36`) and PA#3 release documentation (`brief.md`, `SELF_ASSESSMENT_REPORT.md`)
+
+**Tool** Antigravity (Gemini), headless Chrome, and live W3C Nu HTML Checker.
+
+**Asked for** Perform a read-only peer review of Trung's C5/C6, C7, and C11 features (with focus on C7 → C8 and C10 → C11 handoffs) and record evidence in `checks/pa3/trong/review-trung-c5-c6-c7-c11.md`; then update `brief.md` with Trọng's PA#3 prompts and rewrite `SELF_ASSESSMENT_REPORT.md` for PA#3 grounded strictly in verified repository files and test outputs.
+
+**Kept** Preserved all teammates' source code, `docs/api/`, `mock/`, `client/src/`, `brief.md` sections for Phúc and Trung, and all committed check/screenshot files unchanged.
+
+**Changed** Verified Trung's C5/C6, C7 → C8, and C10 → C11 flows end-to-end in Chromium and W3C Nu (`0` errors/warnings across 6 rendered screens, `0` blocking defects, 2 minor non-blocking CSS polish notes recorded in `checks/pa3/trong/review-trung-c5-c6-c7-c11.md`). Appended Trọng's chronological PA#3 prompts to `brief.md` and replaced the PA#2 `SELF_ASSESSMENT_REPORT.md` with an honest PA#3 self-assessment (`96 / 100`) citing every verified artifact and explicitly deducting for missing `screenshots/pa3/trung/` / `checks/pa3/trung/` captures and the pending ZIP extraction check.
+
+**Rejected** Rejected claiming `100 / 100` or fabricating missing teammate screenshots/checks; kept deductions candid and traceable to files on disk.
+
+**By hand** Verified on `pa3` HEAD (`7d89b08`): `git diff -- docs/api mock client/src` (empty), `npm --prefix client test` (`23/23` passed), `npm --prefix client run build` (`92` modules built), `node --test mock/tests/server.test.mjs` (`3/3` scenarios passed), and programmatic existence verification of every file path cited in `SELF_ASSESSMENT_REPORT.md`.
+
+#### November 29, 2026 — Documentation audit (`de9d9f7`)
+
+**Tool** Codex.
+
+**Asked for** Verify the team's feedback about evidence links, route names and prompt fidelity, and correct the self-assessment with the course rubric.
+
+**Kept** The application, mock, API contracts, original user messages and recorded test evidence.
+
+**Changed** Replaced a missing evidence reference with the committed walkthrough, added team evidence links, documented concrete route examples, removed four reconstructed Phúc prompt blocks, and added the client contract boundary to AGENTS.md. Updated the assessment baseline and reserved one commit-history point because final evidence was regrouped after review and pre-request checkpoints were not verified for every task.
+
+**Rejected** Claiming a revision from the feedback image as the assessment baseline before it was present on `pa3`.
+
+**Verification** On `de9d9f7`, the client tests passed 23/23, Vite built 92 modules, mock tests passed 3/3, and the original default-seed checker passed 49/49 examples and covered 30/30 endpoints. Browser, Nu and ZIP checks were not rerun in this documentation audit.
+
+#### November 29, 2026 — Phase 2 release documentation, extracted-ZIP verification, and final completion (`844b55a`–`9cad8d4`)
+
+**Tool** Codex and Antigravity (Gemini), with headless Chromium and Node.js test/contract runners.
+
+**Asked for** Complete Phase 2 release documentation and build verification on `pa3` (`d2a61d0`), verify the extracted `24127107-24127311-24127576_95.zip` submission archive, and mark all remaining status notes across the PA#3 documents as completed.
+
+**Kept** Preserved all API contracts (`docs/api/`), mock routes (`mock/`), React source (`client/src/`), `client/dist/`, PA#2 root prototype files, and verbatim historical prompts in `brief.md`.
+
+**Changed** Recorded the `d2a61d0` automated reruns and reflection section in `SELF_ASSESSMENT_REPORT.md` (`844b55a`), documented the extracted-ZIP smoke test results in `FRONTEND.md` and `SELF_ASSESSMENT_REPORT.md` (`9cad8d4`), and updated the remaining status notes in `FRONTEND.md`, `AI-LOG.md`, `checks/pa3/README.md`, and `docs/superpowers/plans/2026-11-25-pa3-team-plan.md` to reflect completed release verification.
+
+**Rejected** Rejected modifying historical prompt blocks retroactively or including `node_modules/` or `.env` files in the submission archive.
+
+**Verification** On the extracted `24127107-24127311-24127576_95.zip` package, verified clean `.git` history and bundled `client/dist/`, `0` `node_modules/` entries, `23/23` passing client tests, `3/3` passing mock scenarios, `49/49` passing contract examples across `30/30` endpoints (`0` FAIL lines), headless Chromium direct-route loads across all 20 documented URLs at `360`, `768`, and `1280` px with zero page-level horizontal overflow, and in-place C7 Retry recovery across all three entry points.
+

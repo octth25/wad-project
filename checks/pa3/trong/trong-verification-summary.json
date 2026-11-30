@@ -1,0 +1,423 @@
+{
+  "normal": [
+    "Executive RoleHome renders links to /executive/interview-setup and /executive/schedule",
+    "C4 loaded published position titles (including long Vietnamese title) and passed 360/768/1280 + W3C Nu (0 errors)",
+    "C7 -> C8 handoff link navigated to /executive/schedule",
+    "C8 generated 2 Proposed rows (A01, A02) and passed 360/768/1280 + W3C Nu (0 errors)",
+    "C10 pre-confirmation: /interviewer/interviews shows informative 0-count message; /interviewer/interviews/A01 shows clear 404 message",
+    "Wrong-role guard denied Interviewer on /executive/schedule",
+    "C9 confirmed schedule; C4 opened post-C9 in read-only mode immediately on mount via GET /api/campaign locked flag",
+    "Cross-interviewer 403 guard blocked int-content from A02 and Back button returned cleanly to /interviewer/interviews",
+    "C10 detail reloaded cleanly on direct URL, omitted Executive internal notes, and downloaded PDF CV blob via /api/applications/A01/cv",
+    "C10 409 INTERVIEW_NOT_FINISHED shown clearly while retaining score and feedback inputs",
+    "C10 POST /api/interviews/A01/assessment succeeded (201) and switched to read-only recorded assessment without page reload",
+    "Session isolation verified: switching to int-comms displays only A02 and returns 403 on A01"
+  ],
+  "modes": [
+    "C10 /interviewer/interviews slow mode displayed LoadingState then resolved",
+    "C10 /interviewer/interviews error mode displayed ErrorState and Retry recovered without page reload",
+    "C10 /interviewer/interviews empty mode displayed 0 counts and informative EmptyState",
+    "C4 & C8–C9 empty mode verified (0 counts and explicit EmptyState)",
+    "C4 error mode + Retry without page reload verified",
+    "C8–C9 slow mode displayed LoadingState before resolving"
+  ],
+  "viewports": {
+    "c4": [
+      {
+        "width": 360,
+        "clientWidth": 360,
+        "scrollWidth": 360,
+        "pageOverflow": false,
+        "overflowingElements": [],
+        "h1Count": 1,
+        "skippedHeading": false,
+        "landmarks": {
+          "header": 1,
+          "nav": 1,
+          "main": 1,
+          "footer": 1
+        },
+        "unlabeledControls": [],
+        "smallTargets": [],
+        "bodyFontSize": 16
+      },
+      {
+        "width": 768,
+        "clientWidth": 753,
+        "scrollWidth": 753,
+        "pageOverflow": false,
+        "overflowingElements": [],
+        "h1Count": 1,
+        "skippedHeading": false,
+        "landmarks": {
+          "header": 1,
+          "nav": 1,
+          "main": 1,
+          "footer": 1
+        },
+        "unlabeledControls": [],
+        "smallTargets": [],
+        "bodyFontSize": 16
+      },
+      {
+        "width": 1280,
+        "clientWidth": 1265,
+        "scrollWidth": 1265,
+        "pageOverflow": false,
+        "overflowingElements": [],
+        "h1Count": 1,
+        "skippedHeading": false,
+        "landmarks": {
+          "header": 1,
+          "nav": 1,
+          "main": 1,
+          "footer": 1
+        },
+        "unlabeledControls": [],
+        "smallTargets": [],
+        "bodyFontSize": 16
+      }
+    ],
+    "c8c9": [
+      {
+        "width": 360,
+        "clientWidth": 360,
+        "scrollWidth": 360,
+        "pageOverflow": false,
+        "overflowingElements": [],
+        "h1Count": 1,
+        "skippedHeading": false,
+        "landmarks": {
+          "header": 1,
+          "nav": 1,
+          "main": 1,
+          "footer": 1
+        },
+        "unlabeledControls": [],
+        "smallTargets": [],
+        "bodyFontSize": 16
+      },
+      {
+        "width": 768,
+        "clientWidth": 753,
+        "scrollWidth": 753,
+        "pageOverflow": false,
+        "overflowingElements": [],
+        "h1Count": 1,
+        "skippedHeading": false,
+        "landmarks": {
+          "header": 1,
+          "nav": 1,
+          "main": 1,
+          "footer": 1
+        },
+        "unlabeledControls": [],
+        "smallTargets": [],
+        "bodyFontSize": 16
+      },
+      {
+        "width": 1280,
+        "clientWidth": 1265,
+        "scrollWidth": 1265,
+        "pageOverflow": false,
+        "overflowingElements": [],
+        "h1Count": 1,
+        "skippedHeading": false,
+        "landmarks": {
+          "header": 1,
+          "nav": 1,
+          "main": 1,
+          "footer": 1
+        },
+        "unlabeledControls": [],
+        "smallTargets": [],
+        "bodyFontSize": 16
+      }
+    ],
+    "c10List": [
+      {
+        "width": 360,
+        "clientWidth": 360,
+        "scrollWidth": 360,
+        "pageOverflow": false,
+        "overflowingElements": [],
+        "h1Count": 1,
+        "skippedHeading": false,
+        "landmarks": {
+          "header": 1,
+          "nav": 1,
+          "main": 1,
+          "footer": 1
+        },
+        "unlabeledControls": [],
+        "smallTargets": [],
+        "bodyFontSize": 16
+      },
+      {
+        "width": 768,
+        "clientWidth": 753,
+        "scrollWidth": 753,
+        "pageOverflow": false,
+        "overflowingElements": [],
+        "h1Count": 1,
+        "skippedHeading": false,
+        "landmarks": {
+          "header": 1,
+          "nav": 1,
+          "main": 1,
+          "footer": 1
+        },
+        "unlabeledControls": [],
+        "smallTargets": [],
+        "bodyFontSize": 16
+      },
+      {
+        "width": 1280,
+        "clientWidth": 1280,
+        "scrollWidth": 1280,
+        "pageOverflow": false,
+        "overflowingElements": [],
+        "h1Count": 1,
+        "skippedHeading": false,
+        "landmarks": {
+          "header": 1,
+          "nav": 1,
+          "main": 1,
+          "footer": 1
+        },
+        "unlabeledControls": [],
+        "smallTargets": [],
+        "bodyFontSize": 16
+      }
+    ],
+    "c10Detail": [
+      {
+        "width": 360,
+        "clientWidth": 360,
+        "scrollWidth": 360,
+        "pageOverflow": false,
+        "overflowingElements": [],
+        "h1Count": 1,
+        "skippedHeading": false,
+        "landmarks": {
+          "header": 1,
+          "nav": 1,
+          "main": 1,
+          "footer": 1
+        },
+        "unlabeledControls": [],
+        "smallTargets": [],
+        "bodyFontSize": 16
+      },
+      {
+        "width": 768,
+        "clientWidth": 753,
+        "scrollWidth": 753,
+        "pageOverflow": false,
+        "overflowingElements": [],
+        "h1Count": 1,
+        "skippedHeading": false,
+        "landmarks": {
+          "header": 1,
+          "nav": 1,
+          "main": 1,
+          "footer": 1
+        },
+        "unlabeledControls": [],
+        "smallTargets": [],
+        "bodyFontSize": 16
+      },
+      {
+        "width": 1280,
+        "clientWidth": 1265,
+        "scrollWidth": 1265,
+        "pageOverflow": false,
+        "overflowingElements": [],
+        "h1Count": 1,
+        "skippedHeading": false,
+        "landmarks": {
+          "header": 1,
+          "nav": 1,
+          "main": 1,
+          "footer": 1
+        },
+        "unlabeledControls": [],
+        "smallTargets": [],
+        "bodyFontSize": 16
+      }
+    ]
+  },
+  "nu": {
+    "c4": {
+      "nuErrors": 0,
+      "axRoles": [
+        "RootWebArea",
+        "none",
+        "generic",
+        "link",
+        "banner",
+        "main",
+        "contentinfo",
+        "StaticText",
+        "navigation",
+        "InlineTextBox",
+        "button",
+        "heading",
+        "paragraph",
+        "form",
+        "LabelText",
+        "Date",
+        "combobox",
+        "InputTime",
+        "list",
+        "article",
+        "group",
+        "MenuListPopup",
+        "listitem",
+        "Legend",
+        "checkbox",
+        "option",
+        "spinbutton"
+      ]
+    },
+    "c8c9": {
+      "nuErrors": 0,
+      "axRoles": [
+        "RootWebArea",
+        "none",
+        "generic",
+        "link",
+        "banner",
+        "main",
+        "contentinfo",
+        "StaticText",
+        "navigation",
+        "InlineTextBox",
+        "button",
+        "heading",
+        "paragraph",
+        "status",
+        "form",
+        "region",
+        "strong",
+        "LabelText",
+        "Date",
+        "combobox",
+        "InputTime",
+        "searchbox",
+        "table",
+        "MenuListPopup",
+        "rowgroup",
+        "row",
+        "option",
+        "cell",
+        "spinbutton",
+        "columnheader"
+      ]
+    },
+    "c10List": {
+      "nuErrors": 0,
+      "axRoles": [
+        "RootWebArea",
+        "none",
+        "generic",
+        "link",
+        "banner",
+        "main",
+        "contentinfo",
+        "StaticText",
+        "navigation",
+        "InlineTextBox",
+        "button",
+        "heading",
+        "paragraph",
+        "list",
+        "listitem",
+        "article",
+        "DescriptionList",
+        "term",
+        "definition"
+      ]
+    },
+    "c10Detail": {
+      "nuErrors": 0,
+      "axRoles": [
+        "RootWebArea",
+        "none",
+        "generic",
+        "link",
+        "banner",
+        "main",
+        "contentinfo",
+        "StaticText",
+        "navigation",
+        "InlineTextBox",
+        "button",
+        "heading",
+        "DescriptionList",
+        "paragraph",
+        "alert",
+        "form",
+        "term",
+        "definition",
+        "strong",
+        "LabelText",
+        "combobox",
+        "textbox",
+        "MenuListPopup",
+        "option"
+      ]
+    }
+  },
+  "requestLogs": {
+    "normalCount": 46,
+    "normalSample": [
+      "ClubFlow mock (normal) listening at http://localhost:3102",
+      "POST /api/auth/login 200",
+      "GET /api/interview-setup 200",
+      "GET /api/campaign 200",
+      "PATCH /api/screening/A01 200",
+      "PATCH /api/screening/A02 200",
+      "GET /api/auth/me 200",
+      "GET /api/screening 200",
+      "GET /api/schedule 200",
+      "GET /api/schedule 200",
+      "POST /api/schedule/generate 200",
+      "POST /api/schedule/save 200",
+      "GET /api/campaign/public 200",
+      "POST /api/auth/login 200",
+      "GET /api/interviews/mine 200",
+      "GET /api/auth/me 200",
+      "GET /api/interviews/A01 404",
+      "GET /api/auth/me 200",
+      "GET /api/campaign/public 200",
+      "POST /api/auth/login 200",
+      "POST /api/demo/advance 200",
+      "GET /api/auth/me 200",
+      "GET /api/schedule 200",
+      "POST /api/schedule/confirm 200",
+      "GET /api/auth/me 200",
+      "GET /api/interview-setup 200",
+      "GET /api/campaign 200",
+      "GET /api/campaign/public 200",
+      "POST /api/auth/login 200",
+      "GET /api/auth/me 200",
+      "GET /api/interviews/mine 200",
+      "GET /api/auth/me 200",
+      "GET /api/interviews/A02 403",
+      "GET /api/interviews/A01 200",
+      "GET /api/auth/me 200",
+      "GET /api/interviews/A01 200",
+      "GET /api/applications/A01/cv 200",
+      "POST /api/interviews/A01/assessment 409",
+      "POST /api/demo/advance 200",
+      "POST /api/interviews/A01/assessment 201",
+      "GET /api/campaign/public 200",
+      "POST /api/auth/login 200",
+      "GET /api/auth/me 200",
+      "GET /api/interviews/mine 200",
+      "GET /api/auth/me 200",
+      "GET /api/interviews/A01 403"
+    ]
+  }
+}

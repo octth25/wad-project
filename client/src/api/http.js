@@ -1,4 +1,4 @@
-import { getSessionToken } from "../features/auth/session.js";
+import { expireSession, getSessionSnapshot } from "../features/auth/session.js";
 
 export class ApiError extends Error {
   constructor(status, code, message, fields = {}, details = {}) {
@@ -24,7 +24,8 @@ export async function request(path, { method = "GET", body, signal, responseType
   }
 
   const headers = new Headers();
-  const token = auth && getSessionToken();
+  const session = auth ? getSessionSnapshot() : null;
+  const token = session?.token;
   if (token) headers.set("Authorization", `Bearer ${token}`);
   if (body !== undefined && !(body instanceof FormData)) {
     headers.set("Content-Type", "application/json");
@@ -40,6 +41,7 @@ export async function request(path, { method = "GET", body, signal, responseType
   }
 
   if (!response.ok) {
+    if (response.status === 401 && token) expireSession(session);
     const payload = await response.json().catch(() => null);
     const error = payload?.error;
     const { code, message, fields, ...details } = error && typeof error === "object" ? error : {};

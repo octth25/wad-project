@@ -1,8 +1,8 @@
-# ClubFlow PA#3 API contract
+# ClubFlow API contract
 
 Base path is `/api`. JSON requests use `Content-Type: application/json`, UTF-8 and object bodies. PDF and CSV responses use their own media types. IDs are case-sensitive strings. Dates are real `YYYY-MM-DD` values, local clock times are `HH:mm` in Asia/Ho_Chi_Minh (UTC+07:00), and timestamps use ISO 8601 with an offset. Closing dates are inclusive. Interview intervals are start-inclusive and end-exclusive.
 
-Protected calls use `Authorization: Bearer <token>`. Roles are `Executive`, `Applicant` and `Interviewer`. User contains string `id`, `name`, `email` and `role`. Demo account aliases are in [FRONTEND.md](../../FRONTEND.md#demo-accounts). Demo sign-out clears the client session.
+Protected calls use `Authorization: Bearer <token>`. Roles are `Executive`, `Applicant` and `Interviewer`. User contains string `id`, `name`, `email` and `role`. In PA4 the token is an opaque, expiring JWT and protected requests revalidate it. The React client uses a same-origin `/api` proxy. The Express API sends no CORS permission headers. Demo sign-out clears the client session. See [Authentication](01-auth.md) and [PA3 demo account aliases](../../FRONTEND.md#demo-accounts).
 
 | HTTP | Meaning |
 |---|---|
@@ -13,11 +13,12 @@ Protected calls use `Authorization: Bearer <token>`. Roles are `Executive`, `App
 | 403 | Valid token with an unauthorized role or record ownership |
 | 404 | Unknown route/entity, unpublished public campaign or unconfirmed interview |
 | 409 | Current lifecycle or state blocks the change, including a duplicate application |
-| 500 | Mock error mode or internal failure |
+| 413 | PA4 request body exceeds the shared JSON parser limit |
+| 500 | Internal failure, or PA3 mock error mode |
 
 Errors use `{"error":{"code":"VALIDATION_ERROR","message":"Check the submitted fields.","fields":{"departments.0.positions.1.quota":"Use a positive integer."}}}`. Codes are stable strings. Field names use dotted paths and zero-based array indexes, with `body` for malformed JSON. The `fields` object is empty for non-field errors. Shared codes include `INVALID_PATH` (400), `UNAUTHENTICATED` (401), `FORBIDDEN` (403), `ROUTE_NOT_FOUND` (404), and `MOCK_ERROR` or `INTERNAL_ERROR` (500). Confirmation errors can include `applicationIds` (array of strings) inside `error`. Each resource lists additional lifecycle errors. JSON requests are limited to 8 MiB and decoded PDFs to 5 MiB.
 
-For PA#4, a duplicate application response includes `error.existingApplicationId`, the signed-in Applicant's existing application ID. See [Applications](04-applications.md) for the response example.
+In PA4, a duplicate application returns `409 APPLICATION_ALREADY_EXISTS` with the caller's existing application ID in `error.existingApplicationId` and an empty `error.fields` object. The owning Applicant can recover the existing application using `positionId` alone, including after closure. A new submission returns `201 {application,existing:false}`. See [Applications](04-applications.md) for the response examples.
 
 ## Endpoint index
 
@@ -58,6 +59,10 @@ Paths below include the `/api` base.
 
 ## Running the examples
 
+For PA4, prepare a fresh standard seed for each resource against Express. Stop it and use a fresh database for the next resource. Run the default course checker separately against a single fresh seed for aggregate coverage. JWT values in auth examples are illustrative, so run the checker in its default mode and verify signature and expiry separately. The [PA4 integration interfaces](../superpowers/plans/2026-12-01-pa4-phuc-interfaces.md) define the scoped implementation and peer dependencies.
+
+### PA3 mock
+
 Use the default seeded startup scenario for this checker. The optional `MOCK_SCENARIO=first-run` is a separate initial state for the full create-to-results demo, on the same API and with the same single campaign identity. Before the first publication there is no public campaign or application. `MOCK_MODE` still selects response behavior independently.
 
 Use a fresh normal server. Read this README first, then run the request and response pairs in filename and top-to-bottom order. Substitute `{{token:exec}}`, `{{token:studentA}}`, `{{token:int-content}}` and `{{token:int-comms}}` with the tokens from the corresponding sign-ins. HTTP response examples show status, relevant headers and full JSON fields. For PDF and CSV examples the checker compares status and notes the presence of a body. Verify the media type and content separately. The repository integration suite replays these exchanges in order, checks JSON values, and tests guards and modes separately.
@@ -66,6 +71,7 @@ Normal responses use about 150 ms latency. Slow mode uses about 2 seconds. Error
 
 ## Changes
 
+- 2026-12-01 — Documented PA4 shared HTTP, JWT, CORS, replay, the agreed R3 dependency and the platform handoff. The endpoint index retains all 30 paths. Express also uses the existing demo advance route under explicit configuration.
 - 2026-11-26 — Initial endpoint index, shared types and response conventions for PA#3.
 - 2026-11-26 — Aligned executable examples with the supplied course checker, including full response fields and canonical endpoint paths.
 - 2026-11-26 — Documented non-JSON checker notes and the shared URL encoding error.

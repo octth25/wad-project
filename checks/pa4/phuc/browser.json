@@ -1,0 +1,116 @@
+{
+  "mode": "browser",
+  "node": "v22.23.5",
+  "result": "PASS",
+  "chromium": "158.0.8127.37",
+  "javascript": true,
+  "externalBrowserRequestsBlocked": true,
+  "results": [
+    {
+      "name": "wrong credentials",
+      "location": "/login",
+      "status": 401,
+      "message": "Check the email and password."
+    },
+    {
+      "name": "safe deep-link restoration",
+      "location": "/executive/campaign?from=pa4#main",
+      "status": 200
+    },
+    {
+      "name": "secret rotation and reload",
+      "location": "/login",
+      "route": "/api/auth/me",
+      "status": 401,
+      "message": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."
+    },
+    {
+      "name": "expired sign-in layout and accessibility",
+      "location": "/login",
+      "width": 360,
+      "scrollWidth": 360,
+      "shortestControlHeight": 44,
+      "accessibilityLabels": [
+        "Email",
+        "Mật khẩu",
+        "Đăng nhập"
+      ]
+    },
+    {
+      "name": "expired sign-in layout and accessibility",
+      "location": "/login",
+      "width": 768,
+      "scrollWidth": 768,
+      "shortestControlHeight": 44,
+      "accessibilityLabels": [
+        "Email",
+        "Mật khẩu",
+        "Đăng nhập"
+      ]
+    },
+    {
+      "name": "expired sign-in layout and accessibility",
+      "location": "/login",
+      "width": 1280,
+      "scrollWidth": 1280,
+      "shortestControlHeight": 44,
+      "accessibilityLabels": [
+        "Email",
+        "Mật khẩu",
+        "Đăng nhập"
+      ]
+    },
+    {
+      "name": "secret rotation and protected client navigation",
+      "location": "/login",
+      "route": "/api/campaign",
+      "status": 401,
+      "message": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."
+    },
+    {
+      "name": "delayed real 401 from an old session",
+      "location": "/executive/campaign",
+      "oldStatus": 401,
+      "newSessionPreserved": true
+    },
+    {
+      "name": "Express 500 during restore",
+      "location": "/executive/campaign",
+      "status": 500,
+      "message": "The server could not complete the request.",
+      "sessionPreserved": true
+    },
+    {
+      "name": "network failure during protected navigation",
+      "location": "/executive/campaign",
+      "message": "Không kết nối được với máy chủ. Hãy thử lại.",
+      "sessionPreserved": true
+    },
+    {
+      "name": "Back after protected navigation and recovery",
+      "location": "/executive",
+      "outcome": "Executive home"
+    },
+    {
+      "name": "C1–C3 save, private preview and public publication",
+      "location": "/executive/campaign",
+      "publicTitle": "SAB Chromium Publication"
+    },
+    {
+      "name": "campaign publication respects disabled demo advance",
+      "location": "/executive/campaign",
+      "canAdvance": false
+    },
+    {
+      "name": "external return destination rejected",
+      "location": "/applicant",
+      "outcome": "Applicant home"
+    },
+    {
+      "name": "wrong role on an Executive direct route",
+      "location": "/executive/campaign",
+      "outcome": "Access denied with session preserved"
+    }
+  ],
+  "uncaughtPageErrors": []
+}

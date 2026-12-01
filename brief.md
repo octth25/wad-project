@@ -254,3 +254,101 @@ Do NOT edit any source code, docs/api/, or mock/ files. Write an evidence-based 
 Update brief.md and rewrite SELF_ASSESSMENT_REPORT.md for PA#3 on branch pa3, grounded strictly in verified files, real test/check outputs, and existing evidence in this repository. Do NOT edit docs/api/, mock/, client/src/, or teammates' check/screenshot files. Never fabricate PASS results, metrics, or prompts. Verify every referenced file path exists and flag any missing evidence before final build & ZIP packaging.
 ```
 
+## PA#4 — Phúc Lê Đức (24127107)
+
+### December 1, 2026 — Local implementation and review handoff
+
+```text
+Tôi là Phúc Lê Đức, MSSV 24127107.
+Hãy hoàn thành toàn bộ phần Phúc được giao trong PA4 team plan và để lại
+một nhánh local có khoảng 5–7 commit để tôi review. Tôi sẽ tự push.
+
+Đọc AGENTS.md, team plan tại
+docs/superpowers/plans/2026-11-30-pa4-team-plan.md trên nhánh pa4,
+docs/api/, FRONTEND.md và code PA3 liên quan. Dùng rubric PA4 nếu có
+trong tài liệu tôi cung cấp.
+
+QUYỀN QUYẾT ĐỊNH
+
+- Tôi ủy quyền cho bạn tự quyết các lựa chọn kỹ thuật cần thiết để hoàn
+  thành phần Phúc, kể cả các mục team plan đề xuất đem ra hội ý.
+  Dùng quyết định đã chốt nếu có. Với mục còn mở, chọn phương án dựa trên
+  rubric, khả năng tương thích PA3, khả năng chạy khi chấm và độ đơn giản
+  khi tích hợp. Ghi phương án đã chọn, lý do và tác động đến Trung/Trọng.
+- Bạn được chốt giao diện dùng chung cho bản triển khai local, gồm app
+  factory/router, auth/error, config, migration/test fixture, demo clock
+  và giao thức transaction/lock. Đánh dấu những lựa chọn còn cần cả nhóm
+  xác nhận trước khi tích hợp. Ghi đúng nguồn quyết định trong tài liệu.
+- Giữ API shape và quy tắc nghiệp vụ đã thống nhất. Seed chuẩn giữ
+  Student A A01 Content, A02 Communications, Student B A03 Content,
+  và lượt Events mới đầu tiên của Student A là A04. Dùng R3 đã thống nhất
+  làm yêu cầu tương thích. Contract applications và C5 vẫn do Trung phụ
+  trách. Các file/domain của Trung và Trọng là đầu vào để tích hợp.
+- Nếu thiếu code của owner khác, hoàn thành phần Phúc bằng giao diện
+  đã công bố và fixture test biệt lập. Ghi rõ phần tích hợp chưa chạy.
+  Hỏi tôi khi thiếu thông tin thực sự chặn việc, khi phát hiện yêu cầu
+  mâu thuẫn nhau, hoặc khi cần mở rộng phạm vi sang phần người khác.
+
+GIT VÀ MÔI TRƯỜNG
+
+- Chỉ làm trong checkout hiện tại trên máy tôi. Kiểm tra git status
+  và ref PA4 đang có local. Tạo hoặc dùng nhánh local codex/pa4-phuc
+  từ baseline PA4 đã xác minh. Giữ các thay đổi đang làm dở và chỉ stage
+  file thuộc task. Dùng Git identity đã cấu hình.
+- Tôi cho phép tạo nhánh và commit local. Không push, mở PR, merge vào
+  nhánh chung, tạo worktree hoặc sửa lịch sử hiện có. Dùng DB và thư mục
+  upload local biệt lập. Không đưa .env, mật khẩu, JWT secret, node_modules
+  hoặc dữ liệu upload vào commit.
+
+PHẠM VI TRIỂN KHAI
+
+1. Dựng server/ gồm Express app, config, PostgreSQL pool, middleware
+   chung, serializer lỗi, migration, seed và HTTP test harness.
+   Bàn giao cách đăng ký router, auth, transaction và fixture để Trung
+   và Trọng tích hợp. Kiểm tra cài từ lockfile bằng npm ci --ignore-scripts,
+   test trên DB trống, seed hai lần và restart giữ dữ liệu.
+2. Phụ trách docs/api/README.md, 01-auth.md và 02-campaigns.md.
+   Implement auth/JWT/role guards, campaign C1–C3 và các kiểm tra
+   thuộc Phúc: R1, S2, S3, login của S1 và auth/roles của S4.
+   Kiểm tra campaign publish thất bại giữ bản nháp, public chỉ thấy
+   bản đã publish và publish giữ liên kết hồ sơ/vị trí.
+3. Implement phục hồi 401 trong auth context/API client React. Kiểm tra
+   bằng Chromium với Express thật: reload, điều hướng, đăng nhập lại về
+   đường dẫn nội bộ an toàn, 401 đến muộn từ phiên cũ, sai mật khẩu và
+   lỗi mạng/500. Giữ API tương đối /api.
+4. Tổng hợp BACKEND.md, ghi prompt thật vào brief.md và kiểm tra/chỉnh
+   sửa thật vào AI-LOG.md. Lưu evidence trong checks/pa4/phuc/.
+   Chuẩn bị gói review cho Trọng và review phần Trung nếu có bản local
+   phù hợp. Ghi rõ các kiểm tra cần code của Trung/Trọng hoặc bản ZIP.
+   Giữ prototype gốc, mock PA3 và scaffold apps/web, apps/api.
+
+LỊCH SỬ COMMIT
+
+Nhắm tới 7 commit có nội dung rõ ràng theo thứ tự sau. Điều chỉnh cách
+gom nếu baseline đã có một phần công việc, nhưng giữ thứ tự contract,
+test fail và triển khai cho từng hành vi thuộc phạm vi PA4.
+
+1. chore(pa4): bootstrap Express, PostgreSQL and HTTP test harness
+2. docs(pa4): define auth and campaign contracts and shared interfaces
+3. test(pa4): add failing HTTP checks for auth and campaign rules
+4. feat(pa4): implement JWT auth, role guards and demo account seeding
+5. feat(pa4): implement persistent campaign draft and publication
+6. fix(pa4): recover expired client sessions against Express
+7. docs(pa4): record verification and backend handoff
+
+Commit test phải chạy được trước khi triển khai và fail vì hành vi còn
+thiếu. Ghi lệnh chạy, exit code và assertion thực tế. Nếu việc phục hồi
+401 cần test hồi quy viết trước, đưa test đó vào commit test khi có thể
+chạy độc lập. Tách thêm commit nếu thực sự cần để giữ lịch sử đúng.
+Chạy lại test gốc sau khi triển khai. Nếu hành vi đã pass ở baseline,
+ghi đúng kết quả. Giữ nguyên assertion và lịch sử red/green.
+
+BÀN GIAO
+
+Trước khi kết thúc, kiểm tra diff và git log so với baseline. Báo tên
+nhánh local, SHA và nội dung từng commit, kết quả test/build/Chromium,
+file bằng chứng và các quyết định tôi cần trao đổi với nhóm. Phân biệt
+PASS, FAIL và NOT RUN dựa trên kết quả thật. Dừng ở bản local để tôi
+kiểm tra và tự push.
+```
+

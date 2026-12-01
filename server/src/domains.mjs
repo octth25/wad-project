@@ -1,4 +1,7 @@
-// Register the application and interview domain factories and fixture components here at integration.
-export const domainRouterFactories = [];
-export const domainSeedComponents = [];
-export const campaignHooks = {};
+import { demoApplicationsSeed } from "../db/demo-applications.mjs";
+import { createApplicationRouter } from "./routes/applications.mjs";
+import { listSubmissions } from "./services/application-records.mjs";
+
+export const domainRouterFactories = [createApplicationRouter];
+export const domainSeedComponents = [demoApplicationsSeed];
+export const campaignHooks = { listSubmissions };

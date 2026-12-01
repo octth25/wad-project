@@ -2,6 +2,12 @@
 
 Screening and internal notes affect a single application. Shortlisting is eligibility for scheduling. It is separate from the final result. The shared 401 and 403 rules apply.
 
+## PA4 example setup
+
+Start from the standard Open seed with A01 and A02 owned by Student A and A03 owned by Student B. Sign in as Student A and run the first [application submission example](04-applications.md#post-apiapplications) once to create A04 (Events). If A04 already exists from that example in the same run, continue without resubmitting. Sign in as Executive for the examples below.
+
+Draft fixture values for review: A03 uses the Student B profile, submission time and motivation shown below, the morning availability window and the demo PDF. Confirm these values against the PA4 seed before replaying the examples. The initial A01 note still needs the agreed nonempty seed value.
+
 ## GET /api/screening?status=Pending&sort=id-asc&page=1&pageSize=20
 
 Return `{applications,stats,total,page,pageSize}`. Optional `q` searches ID, name and position title (max 120 chars, case-insensitive); optional `status` is Pending, Shortlisted or Rejected. `sort` is id-asc, submitted-asc, submitted-desc, name-asc or name-desc (default submitted-desc). Positive integer page defaults to 1 and pageSize to 20 (max 100). Total counts matching records before paging. Stats contains applications, unique applicants, pending, shortlisted and rejected across the campaign. Invalid query returns 400.
@@ -19,7 +25,7 @@ Response
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"applications":[{"id":"A01","positionId":"content","screeningStatus":"Pending","positionTitle":"Content","student":{"name":"Nguyen Minh Student A","studentId":"DEMO-001","email":"student-a@example.test"},"submittedAt":"2026-10-15T09:00:00+07:00","motivation":"I want to write stories about student activities.","availabilityIds":["morning"],"cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600},"interview":null,"result":null,"internalNote":""},{"id":"A02","positionId":"communications","screeningStatus":"Pending","positionTitle":"Communications","student":{"name":"Nguyen Minh Student A","studentId":"DEMO-001","email":"student-a@example.test"},"submittedAt":"2026-10-15T09:20:00+07:00","motivation":"I want to coordinate outreach for SAB.","availabilityIds":["morning"],"cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600},"interview":null,"result":null,"internalNote":""},{"id":"A03","positionId":"events","screeningStatus":"Pending","positionTitle":"Chuyên viên Điều phối Truyền thông và Hoạt động Sinh viên","student":{"name":"Nguyen Minh Student A","studentId":"DEMO-001","email":"student-a@example.test"},"submittedAt":"2026-10-16T10:00:00+07:00","motivation":"I would like to help organize campus events.","availabilityIds":["morning"],"cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600},"interview":null,"result":null,"internalNote":""}],"stats":{"applications":3,"applicants":1,"pending":3,"shortlisted":0,"rejected":0},"total":3,"page":1,"pageSize":20}
+{"applications":[{"id":"A01","positionId":"content","screeningStatus":"Pending","positionTitle":"Content","student":{"name":"Nguyen Minh Student A","studentId":"DEMO-001","email":"student-a@example.test"},"submittedAt":"2026-10-15T09:00:00+07:00","motivation":"I want to write stories about student activities.","availabilityIds":["morning"],"cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600},"interview":null,"result":null,"internalNote":""},{"id":"A02","positionId":"communications","screeningStatus":"Pending","positionTitle":"Communications","student":{"name":"Nguyen Minh Student A","studentId":"DEMO-001","email":"student-a@example.test"},"submittedAt":"2026-10-15T09:20:00+07:00","motivation":"I want to coordinate outreach for SAB.","availabilityIds":["morning"],"cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600},"interview":null,"result":null,"internalNote":""},{"id":"A03","positionId":"content","screeningStatus":"Pending","positionTitle":"Content","student":{"name":"Nguyen Minh Student B","studentId":"DEMO-002","email":"student-b@example.test"},"submittedAt":"2026-10-15T09:40:00+07:00","motivation":"I want to contribute to club publications.","availabilityIds":["morning"],"cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600},"interview":null,"result":null,"internalNote":""},{"id":"A04","positionId":"events","screeningStatus":"Pending","positionTitle":"Chuyên viên Điều phối Truyền thông và Hoạt động Sinh viên","student":{"name":"Nguyen Minh Student A","studentId":"DEMO-001","email":"student-a@example.test"},"submittedAt":"2026-10-16T10:00:00+07:00","motivation":"I would like to help organize campus events.","availabilityIds":["morning"],"cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600},"interview":null,"result":null,"internalNote":""}],"stats":{"applications":4,"applicants":2,"pending":4,"shortlisted":0,"rejected":0},"total":4,"page":1,"pageSize":20}
 ```
 
 ## PATCH /api/screening/A01
@@ -70,7 +76,7 @@ Content-Type: application/json
 
 ## PATCH /api/screening/A03
 
-Review the remaining application. Rejected applications never enter the schedule.
+Reject Student B’s Content application. Rejected applications never enter the schedule.
 
 Request
 
@@ -88,7 +94,30 @@ Response
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"application":{"id":"A03","positionId":"events","screeningStatus":"Rejected","positionTitle":"Chuyên viên Điều phối Truyền thông và Hoạt động Sinh viên","student":{"name":"Nguyen Minh Student A","studentId":"DEMO-001","email":"student-a@example.test"},"submittedAt":"2026-10-16T10:00:00+07:00","motivation":"I would like to help organize campus events.","availabilityIds":["morning"],"cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600},"interview":null,"result":null,"internalNote":""}}
+{"application":{"id":"A03","positionId":"content","screeningStatus":"Rejected","positionTitle":"Content","student":{"name":"Nguyen Minh Student B","studentId":"DEMO-002","email":"student-b@example.test"},"submittedAt":"2026-10-15T09:40:00+07:00","motivation":"I want to contribute to club publications.","availabilityIds":["morning"],"cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600},"interview":null,"result":null,"internalNote":""}}
+```
+
+## PATCH /api/screening/A04
+
+Reject Student A’s new Events application. After the four screening updates above, none are Pending. A01 and A02 are Shortlisted, and A03 and A04 are Rejected.
+
+Request
+
+```http
+PATCH /api/screening/A04
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"decision":"Rejected"}
+```
+
+Response
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"application":{"id":"A04","positionId":"events","screeningStatus":"Rejected","positionTitle":"Chuyên viên Điều phối Truyền thông và Hoạt động Sinh viên","student":{"name":"Nguyen Minh Student A","studentId":"DEMO-001","email":"student-a@example.test"},"submittedAt":"2026-10-16T10:00:00+07:00","motivation":"I would like to help organize campus events.","availabilityIds":["morning"],"cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600},"interview":null,"result":null,"internalNote":""}}
 ```
 
 ## GET /api/screening/export?sort=id-asc
@@ -113,3 +142,4 @@ Content-Type: text/csv; charset=utf-8
 
 - 2026-11-26 — Initial PA#3 contract for team review.
 - 2026-11-26 — Aligned executable examples with the supplied course checker, including full response fields and canonical endpoint paths.
+- 2026-12-01 — Drafted PA#4 screening examples for seeded A03 and newly submitted A04, including the setup request, totals and separate screening decisions.

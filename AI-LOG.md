@@ -495,3 +495,21 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 
 **Verification** On the extracted `24127107-24127311-24127576_95.zip` package, verified clean `.git` history and bundled `client/dist/`, `0` `node_modules/` entries, `23/23` passing client tests, `3/3` passing mock scenarios, `49/49` passing contract examples across `30/30` endpoints (`0` FAIL lines), headless Chromium direct-route loads across all 20 documented URLs at `360`, `768`, and `1280` px with zero page-level horizontal overflow, and in-place C7 Retry recovery across all three entry points.
 
+## PA#4
+
+### December 1, 2026 — Phúc's scoped Express and React implementation
+
+**Tool** Codex with PowerShell, Git, PostgreSQL 17, Node 22 and 24, and Playwright Chromium. [Actual prompt](brief.md#december-1-2026--local-implementation-and-review-handoff).
+
+**Asked for** Implement Phúc's PA4 platform, C1–C3, auth and 401 recovery, record integration interfaces and evidence, and leave seven local commits for review. Use the agreed R3 behavior and application IDs at the integration boundary.
+
+**Kept** The baseline mock, PA2 prototype, `apps/web`, `apps/api`, original checker and Trung/Trọng contracts. Git diff from `ff91dcd` verified their preservation. Original HTTP and client red assertions from `dd31c85` were preserved.
+
+**Changed** `1ef75f0` set up Express, PostgreSQL migrations and the HTTP fixture harness. `d5dc566` recorded auth/campaign contracts and peer interfaces first. `dd31c85` captured the initial missing endpoints and unresolved active-session 401. `37cb1cd` added JWT, roles and the hashed demo accounts. `9beb433` added atomic draft/publication, demo progression and position references. `e6d2278` handled current-session expiry and refetched the server's campaign phase after publish.
+
+**Corrections verified** The initial protected 401 regression returned `'active-token'` instead of `null`. Shared invalidation now clears the active session and signals React, while the retained late-401 test and a paused real response verify the new login survives. The inherited campaign editor inferred demo advancement after publish. It now refreshes state from Express, and a Chromium check with the feature disabled verifies that publish leaves the advance control unavailable. The first bootstrap test attempt hit sandbox `EACCES` before assertions. The red checkpoint was captured after retrying over verified local loopback. The npm test runner accepts a local `.env`, verified with a temporary file and with an exported database URL in separate runs.
+
+**Validation** Original red HTTP run 2/10 passed and client 2/3 passed. Final HTTP 10/10, client 26/26, mock 3/3, Vite build and real Chromium passed. The unchanged checker gave 5/5 for Auth and 6/6 for Campaign on separate fresh standard profiles. Node 22 runtime verified twice-seed stability, restart without seed and the campaign row lock with a fixture confirmation. [Red evidence](checks/pa4/phuc/red.md) · [Review results and commands](checks/pa4/phuc/review.md).
+
+**Rejected** Reporting fixture behavior as proof of the owner applications or scheduling services. No local PA4 owner implementation for Trung was available for peer review. Full aggregate checks, live CV and domain ownership, C4–C11, the constrained Linux image and the extracted PA4 ZIP await integration.
+

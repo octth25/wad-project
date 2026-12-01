@@ -2,7 +2,8 @@ export const isObject = (value) => value !== null && typeof value === "object" &
 
 export function requiredText(fields, source, key, max, prefix = "") {
   const value = source?.[key];
-  if (typeof value !== "string" || !value.trim() || value.trim().length > max) {
+  if (typeof value !== "string" || !value.trim() || value.trim().length > max ||
+      value.includes("\u0000") || !value.isWellFormed()) {
     fields[prefix + key] = `Enter 1–${max} characters.`;
   }
 }

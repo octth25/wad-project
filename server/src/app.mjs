@@ -2,8 +2,10 @@ import express from "express";
 import { notFound, serializeError, invalid } from "./middleware/errors.mjs";
 import { isObject } from "./validation.mjs";
 import { createAuthRouter } from "./routes/auth.mjs";
+import { createCampaignRouter } from "./routes/campaigns.mjs";
+import { createDemoClock } from "./services/demo-clock.mjs";
 
-export function createApp({ pool, config, clock, storage, routerFactories = [] }) {
+export function createApp({ pool, config, clock = createDemoClock({ pool, config }), storage, routerFactories = [], campaignHooks }) {
   const app = express();
   app.disable("x-powered-by");
   const api = express.Router({ caseSensitive: true });
@@ -17,6 +19,7 @@ export function createApp({ pool, config, clock, storage, routerFactories = [] }
     next();
   });
   api.use(createAuthRouter({ pool, config }));
+  api.use(createCampaignRouter({ pool, config, clock, campaignHooks }));
   for (const createRouter of routerFactories) api.use(createRouter({ pool, config, clock, storage }));
   app.use("/api", api);
   app.use(notFound);

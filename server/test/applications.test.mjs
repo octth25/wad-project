@@ -173,3 +173,107 @@ test("R3 Closed Events is 409 APPLICATIONS_NOT_OPEN and writes nothing", async (
     assert.deepEqual(mine.data.applications.map(({ id }) => id), ["A01", "A02"]);
   });
 });
+
+function paddedDemoPdf(source, targetSize) {
+  const xrefOffset = source.indexOf(Buffer.from("\nxref\n")) + 1;
+  assert.ok(xrefOffset > 0, "The demo PDF must have a classic xref table");
+  const trailer = source.subarray(xrefOffset).toString("latin1");
+  const originalOffset = /startxref\n(\d+)\n%%EOF/.exec(trailer);
+  assert.ok(originalOffset);
+  assert.equal(Number(originalOffset[1]), xrefOffset);
+  // Whitespace before xref preserves every object and stream offset.
+  const digitGrowth = String(targetSize).length - originalOffset[1].length;
+  const padding = targetSize - source.length - digitGrowth;
+  assert.ok(padding > 0);
+  const newOffset = xrefOffset + padding;
+  const updatedTrailer = trailer.replace(/startxref\n\d+\n%%EOF/, `startxref\n${newOffset}\n%%EOF`);
+  const pdf = Buffer.concat([source.subarray(0, xrefOffset), Buffer.alloc(padding, 0x20), Buffer.from(updatedTrailer, "latin1")]);
+  assert.equal(pdf.length, targetSize);
+  assert.equal(pdf.subarray(newOffset, newOffset + 4).toString("ascii"), "xref");
+  assert.ok(pdf.subarray(-32).includes("%%EOF"));
+  return pdf;
+}
+
+async function assertR2Refused(t, invalidBody, expectedField) {
+  await withHttpApp(t, applicationFixture, async (fixture) => {
+    const { token, bytes } = await ready(t, fixture);
+    const before = await snapshot(fixture);
+    const response = await fixture.request("/applications", {
+      method: "POST", token, body: invalidBody(eventsRequest(bytes), bytes),
+    });
+    t.diagnostic(`R2 target HTTP ${response.status}, code ${response.data.error?.code}, field ${expectedField}.`);
+    assert.equal(response.status, 400);
+    assert.equal(response.data.error.code, "VALIDATION_ERROR");
+    assert.deepEqual(Object.keys(response.data.error.fields), [expectedField]);
+    assert.equal(typeof response.data.error.fields[expectedField], "string");
+    assert.ok(response.data.error.fields[expectedField].trim());
+    assert.deepEqual(await snapshot(fixture), before, "Refusal must preserve applications, CV metadata, counters and upload paths/hashes");
+  });
+}
+
+test("R2 exactly 5242880 PDF bytes and 300 words creates A04 with one CV", async (t) => {
+  await withHttpApp(t, applicationFixture, async (fixture) => {
+    const { token, bytes } = await ready(t, fixture);
+    const before = await snapshot(fixture);
+    const pdf = paddedDemoPdf(bytes, 5_242_880);
+    const body = eventsRequest(pdf);
+    body.motivation = Array(300).fill("contribute").join(" ");
+    const response = await fixture.request("/applications", { method: "POST", token, body });
+    t.diagnostic(`R2 boundary target HTTP ${response.status}, code ${response.data.error?.code}.`);
+    assert.equal(response.status, 201);
+    assert.equal(response.data.existing, false);
+    assert.equal(response.data.application.id, "A04");
+    assert.equal(response.data.application.positionId, "events");
+    assert.equal(response.data.application.screeningStatus, "Pending");
+    assert.equal(response.data.application.motivation, body.motivation);
+    assert.deepEqual(response.data.application.cv, { name: body.cv.name, mediaType: "application/pdf", size: pdf.length });
+    const after = await snapshot(fixture);
+    assert.equal(after.applications.length, before.applications.length + 1);
+    assert.equal(after.cvs.length, before.cvs.length + 1);
+    assert.equal(after.uploads.length, before.uploads.length + 1);
+    assert.deepEqual(after.applications.filter(({ id }) => id !== "A04"), before.applications);
+    assert.deepEqual(after.cvs.filter(({ application_id }) => application_id !== "A04"), before.cvs);
+    for (const prior of before.uploads) assert.deepEqual(after.uploads.find(({ path }) => path === prior.path), prior);
+    assert.equal(before.counters[0].next_number, 4);
+    assert.deepEqual(after.counters, before.counters.map((row) => ({ ...row, next_number: 5 })));
+    const created = after.applications.find(({ id }) => id === "A04");
+    assert.equal(created.applicant_id, "U-STUDENT-A");
+    assert.equal(created.campaign_id, "sab-2026");
+    assert.equal(created.motivation, body.motivation);
+    const cv = after.cvs.find(({ application_id }) => application_id === "A04");
+    assert.equal(cv.name, body.cv.name);
+    assert.equal(cv.media_type, "application/pdf");
+    assert.equal(cv.size, pdf.length);
+    const cvPath = resolve(fixture.uploadDir, cv.storage_key);
+    assert.ok(relative(fixture.uploadDir, cvPath) && !relative(fixture.uploadDir, cvPath).startsWith(".."));
+    const stored = await readFile(cvPath);
+    assert.deepEqual(stored, pdf);
+    const hash = createHash("sha256").update(pdf).digest("hex");
+    assert.equal(createHash("sha256").update(stored).digest("hex"), hash);
+    assert.deepEqual(after.uploads.filter(({ path }) => !before.uploads.some((prior) => prior.path === path)), [
+      { path: relative(fixture.uploadDir, cvPath), sha256: hash },
+    ]);
+  });
+});
+
+test("R2 5242881 decoded PDF bytes is refused without writes", async (t) => {
+  await assertR2Refused(t, (body, bytes) => ({
+    ...body, cv: { ...body.cv, base64: paddedDemoPdf(bytes, 5_242_881).toString("base64") },
+  }), "cv.base64");
+});
+
+test("R2 invalid PDF header is refused without writes", async (t) => {
+  await assertR2Refused(t, (body, bytes) => {
+    const invalid = Buffer.from(bytes);
+    invalid[0] = 0x21;
+    return { ...body, cv: { ...body.cv, base64: invalid.toString("base64") } };
+  }, "cv.base64");
+});
+
+test("R2 301 motivation words is refused without writes", async (t) => {
+  await assertR2Refused(t, (body) => ({ ...body, motivation: Array(301).fill("contribute").join(" ") }), "motivation");
+});
+
+test("R2 unknown availability window is refused without writes", async (t) => {
+  await assertR2Refused(t, (body) => ({ ...body, availabilityIds: ["unknown-window"] }), "availabilityIds");
+});

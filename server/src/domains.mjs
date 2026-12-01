@@ -1,6 +1,7 @@
 import { demoApplicationsSeed } from "../db/demo-applications.mjs";
+import { createApplicationRouter } from "./routes/applications.mjs";
+import { listSubmissions } from "./services/application-records.mjs";
 
-// Application HTTP behavior is absent at the R3 test-first checkpoint.
-export const domainRouterFactories = [];
+export const domainRouterFactories = [createApplicationRouter];
 export const domainSeedComponents = [demoApplicationsSeed];
-export const campaignHooks = {};
+export const campaignHooks = { listSubmissions };

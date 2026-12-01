@@ -1,6 +1,7 @@
 import express from "express";
 import { notFound, serializeError, invalid } from "./middleware/errors.mjs";
 import { isObject } from "./validation.mjs";
+import { createAuthRouter } from "./routes/auth.mjs";
 
 export function createApp({ pool, config, clock, storage, routerFactories = [] }) {
   const app = express();
@@ -15,6 +16,7 @@ export function createApp({ pool, config, clock, storage, routerFactories = [] }
     if (req.body !== undefined && !isObject(req.body)) invalid({ body: "Use a valid JSON object." });
     next();
   });
+  api.use(createAuthRouter({ pool, config }));
   for (const createRouter of routerFactories) api.use(createRouter({ pool, config, clock, storage }));
   app.use("/api", api);
   app.use(notFound);

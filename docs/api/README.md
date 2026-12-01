@@ -12,13 +12,13 @@ Protected calls use `Authorization: Bearer <token>`. Roles are `Executive`, `App
 | 401 | Missing or invalid token on a protected request, or invalid credentials |
 | 403 | Valid token with an unauthorized role or record ownership |
 | 404 | Unknown route/entity, unpublished public campaign or unconfirmed interview |
-| 409 | Current lifecycle or state blocks the change |
+| 409 | Current lifecycle or state blocks the change, including a duplicate application |
 | 413 | PA4 request body exceeds the shared JSON parser limit |
 | 500 | Internal failure, or PA3 mock error mode |
 
 Errors use `{"error":{"code":"VALIDATION_ERROR","message":"Check the submitted fields.","fields":{"departments.0.positions.1.quota":"Use a positive integer."}}}`. Codes are stable strings. Field names use dotted paths and zero-based array indexes, with `body` for malformed JSON. The `fields` object is empty for non-field errors. Shared codes include `INVALID_PATH` (400), `UNAUTHENTICATED` (401), `FORBIDDEN` (403), `ROUTE_NOT_FOUND` (404), and `MOCK_ERROR` or `INTERNAL_ERROR` (500). Confirmation errors can include `applicationIds` (array of strings) inside `error`. Each resource lists additional lifecycle errors. JSON requests are limited to 8 MiB and decoded PDFs to 5 MiB.
 
-PA4 integration must preserve R3. A duplicate returns `409 APPLICATION_ALREADY_EXISTS` with `error.existingApplicationId` and `error.fields: {}`. A new submission returns `201 {application,existing:false}`. The owning Applicant can recover a duplicate after closure with `positionId` alone. The PA3 application example and client handler still describe the historical successful duplicate response pending Trung's PA4 changes to resource 04 and C5.
+In PA4, a duplicate application returns `409 APPLICATION_ALREADY_EXISTS` with the caller's existing application ID in `error.existingApplicationId` and an empty `error.fields` object. The owning Applicant can recover the existing application using `positionId` alone, including after closure. A new submission returns `201 {application,existing:false}`. See [Applications](04-applications.md) for the response examples.
 
 ## Endpoint index
 
@@ -77,3 +77,5 @@ Normal responses use about 150 ms latency. Slow mode uses about 2 seconds. Error
 - 2026-11-26 — Documented non-JSON checker notes and the shared URL encoding error.
 - 2026-11-26 — Documented default seed and first-run startup scenarios without changing the endpoint table.
 - 2026-11-26 — Updated the C11 endpoint index for per-application publication, per the team’s C11 decision.
+- 2026-11-30 — Updated the HTTP status summary for the PA#4 R3 duplicate application response. See [Applications](04-applications.md) for the error shape and example.
+- 2026-12-01 — Documented `error.existingApplicationId` as an additional error field on the PA#4 duplicate application response.

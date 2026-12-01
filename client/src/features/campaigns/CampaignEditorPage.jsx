@@ -118,11 +118,11 @@ function CampaignEditor({ initial }) {
         return;
       }
       const { campaign } = await publishCampaign(signal);
-      const date = info.now.slice(0, 10);
-      const phase = campaign.acceptingApplications ? "Open" : date < campaign.opensOn ? "Upcoming" : "Closed";
-      setInfo((current) => ({ ...current, published: campaign, draft: null, phase, canAdvance: phase !== "Closed" }));
+      const phase = campaign.acceptingApplications ? "Open" : info.now.slice(0, 10) < campaign.opensOn ? "Upcoming" : "Closed";
+      setInfo((current) => ({ ...current, published: campaign, draft: null, phase, canAdvance: false }));
       setForm(fromCampaign(campaign));
       setNotice("Đã công bố chiến dịch.");
+      setInfo(await getExecutiveCampaign(signal));
     });
   }
 

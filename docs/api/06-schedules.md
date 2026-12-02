@@ -1,6 +1,30 @@
 # Interview schedules and demo clock
 
-Schedule contains `status` (NotGenerated, Draft or Confirmed), `date,startsAt,endsAt,duration,saved,rows,counts`. Each row represents one currently Shortlisted application with `applicationId,applicantName,positionId,positionTitle,interviewerId,interviewerName,roomId,roomName,startsAt,endsAt,status,reason,conflictWith`. Unassigned slot and resource fields are null, `reason` describes the blocker, and `conflictWith` lists affected application IDs. Counts are `proposed,conflict,unassigned,total`. Valid rows remain Proposed after confirmation with the separate schedule-level Confirmed status. One overlapping interval with a shared applicant, interviewer or room marks both rows Conflict.
+Schedule contains `status` (NotGenerated, Draft or Confirmed), `date,startsAt,endsAt,duration,saved,rows,counts`. Each row represents one currently Shortlisted application with `applicationId,applicantName,positionId,positionTitle,interviewerId,interviewerName,roomId,roomName,startsAt,endsAt,status,reason,conflictWith`. Unassigned slot and resource fields are null, `reason` describes the blocker, and `conflictWith` lists affected application IDs. Counts are `proposed,conflict,unassigned,total`. Valid rows remain Proposed after confirmation with the separate schedule-level Confirmed status. One overlapping interval with a shared applicant, interviewer or room marks both rows Conflict. All endpoints below require the `Executive` role (`401 UNAUTHENTICATED`, `403 FORBIDDEN` for non-Executives). Schedule JSON (`GET /api/schedule`) and CSV (`GET /api/schedule/export`) responses never expose `internalNote` (including `A01`'s seeded Executive note).
+
+## PA4 example setup
+
+### Standalone replay on a fresh PA4 seed
+
+Start a fresh isolated PostgreSQL database with the standard PA4 seed (`Open` phase at `2026-10-16T10:00:00+07:00`, `A01` and `A02` owned by Student A, `A03` owned by Student B, all `Pending`, with `A01` carrying `"Executive only: review Student A's writing sample."`). Execute the screening prerequisites below as Executive before running `06-schedules.md` alone. The summary below uses a non-executable `text` block so `tools/contract-check.mjs` does not send it during aggregate runs; recognized `http` examples begin at `GET /api/schedule`.
+
+| Order | Real contract request and caller | Required effect |
+|---|---|---|
+| 1 | `POST /api/auth/login` as `exec` | Capture the Executive Bearer token from [Authentication](01-auth.md). |
+| 2 | `PATCH /api/screening/A01`, `A02`, `A03` (and `A04` if present) as `exec` | Shortlist `A01` (preserving its nonempty internal note) and `A02`; reject `A03` (required so `A03` does not remain `Pending` and block confirmation) and reject `A04` if it exists. |
+
+Screening requests from [Screening](05-screening.md), with Executive Bearer auth and `Content-Type: application/json`:
+
+```text
+PATCH /api/screening/A01    {"decision":"Shortlisted"}
+PATCH /api/screening/A02    {"decision":"Shortlisted"}
+PATCH /api/screening/A03    {"decision":"Rejected"}
+PATCH /api/screening/A04    {"decision":"Rejected"}  (only if A04 exists)
+```
+
+### Continuing after files 04–05
+
+Skip the standalone setup above when replaying sequentially after [Applications](04-applications.md) and [Screening](05-screening.md) in the same process. Those files already created `A04`, shortlisted `A01` and `A02`, and rejected `A03` and `A04`, leaving the campaign `Open` with zero `Pending` applications and exactly two shortlisted rows (`A01`, `A02`).
 
 ## GET /api/schedule
 
@@ -136,7 +160,14 @@ Content-Type: application/json
 
 ## POST /api/schedule/confirm
 
-Confirm a saved valid draft. Returns 409 CONFIRMATION_BLOCKED until the campaign is closed, all applications are reviewed, at least one shortlist exists, and every shortlisted application is validly assigned without conflicts. The error includes relevant applicationIds, or an empty list for phase/save blockers. Already confirmed returns 409 SCHEDULE_LOCKED.
+Confirm a saved valid draft atomically under the shared campaign lock. Already confirmed returns `409 SCHEDULE_LOCKED` with empty `error.fields`. Otherwise the server rechecks live database state in the following precedence order and returns `409 CONFIRMATION_BLOCKED` with empty `error.fields` and `error.applicationIds` for the first failing gate:
+
+1. Campaign phase is not `Closed` → `applicationIds: []`.
+2. Any application remains `Pending` → sorted IDs of pending applications.
+3. Zero applications are `Shortlisted` → `applicationIds: []`.
+4. No schedule draft has been generated → sorted IDs of shortlisted applications.
+5. Any shortlisted row is `Conflict` or `Unassigned` under current setup, availability and assignments → sorted IDs of blocking applications.
+6. The draft has unsaved changes (`saved: false`) → `applicationIds: []`.
 
 Request
 
@@ -156,7 +187,7 @@ Content-Type: application/json
 
 ## POST /api/demo/advance
 
-Mock-only control. With no body, move Upcoming to opening or Open to 00:00 on the day after closing. Closed can advance to the day after the interview once confirmed. No records are removed. Returns `{phase,now,canAdvance}` or 409 DEMO_PHASE_BLOCKED when no transition is available, including before the first publication.
+Persisted demo clock transition (enabled in PA4 when `DEMO_ADVANCE_ENABLED=true`, the marking default). With no body, advances `Upcoming` to `00:00+07:00` on the opening date, `Open` to `00:00+07:00` on the day after closing, and `Closed` to `00:00+07:00` on the day after `interviewDate` once the schedule is confirmed. The updated timestamp persists in PostgreSQL across process restarts without reseeding, and no records are removed. Returns `{phase,now,canAdvance}` or `409 DEMO_PHASE_BLOCKED` when `DEMO_ADVANCE_ENABLED=false` or when no transition is available, including before the first publication.
 
 Request
 
@@ -196,7 +227,7 @@ Content-Type: application/json
 
 ## GET /api/schedule/export
 
-Download CSV for the current table, including status and reason. Columns are Application ID, Applicant, Position, Interviewer, Room, Start, End, Status and Reason.
+Download CSV for the current table, including status and reason. Columns are Application ID, Applicant, Position, Interviewer, Room, Start, End, Status and Reason. Internal screening notes are never exported.
 
 Request
 
@@ -214,6 +245,7 @@ Content-Type: text/csv; charset=utf-8
 
 ## Changes
 
+- 2026-12-02 — Added PA4 standalone fresh-seed setup prerequisites (including rejecting seeded `A03`), aggregate continuation notes, persisted PostgreSQL `POST /api/demo/advance` behavior, confirmation guard precedence, and explicit omission of `internalNote` without changing request or response shapes.
 - 2026-11-26 — Documented that the demo clock is blocked before the first campaign publication.
 
 - 2026-11-26 — Initial PA#3 contract for team review.

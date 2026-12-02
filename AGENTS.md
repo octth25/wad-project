@@ -1,5 +1,15 @@
 # ClubFlow — Agent Instructions
 
+## PA#4 Express application
+
+- Use the PA4 team plan, product brief and current `docs/api/`. The grading backend is `server/` on Node 22.12+ and PostgreSQL 17. Preserve the PA2 root prototype, the PA3 mock and `apps/web` and `apps/api`. Keep the client on relative `/api` requests through the Vite proxy.
+- Keep the established endpoint and response shapes. Commit contract changes and executable failing regressions before implementing behavior. Keep owner boundaries, record the real prompts in `brief.md`, and link actual commands and results in `AI-LOG.md` and `checks/pa4/`.
+- Use `server/.env.example` to configure a dedicated local demo database and private upload directory. Require a real `JWT_SECRET` and verify JWT signature, expiry, role and domain ownership at the API boundary. Use parameterized SQL, bounded request bodies and the shared error serializer. Keep internal screening notes out of Applicant and Interviewer responses.
+- Keep ordered migrations and the migration ledger. `npm run seed` explicitly resets the configured ClubFlow demo schema and its registered CVs to the selected profile. Stop Express before running it and use a dedicated database and upload directory. `npm start` preserves persisted data and starts the API without resetting anything. Register new marking-domain tables in `server/db/reset-demo.mjs` along with their migration and seed contribution, and keep unregistered tables and files outside the reset.
+- For shared writes, acquire the campaign lock first and preserve the PA4 rule checks inside the same transaction. For grading, the standard seed starts with A01/A02/A03 and the next application is A04. Keep the reset tests distinct from restart-without-seed persistence tests.
+- For final checks, run `npm ci --ignore-scripts` in `server/` and `client/`, run both test suites using an isolated test database, rebuild `client/dist/` and run Chromium against built React and real Express. Run the original contract checker on each fresh seeded resource and once in aggregate. Record actual FAIL and NOT RUN results, their first failing endpoint or prerequisite, and the execution environment.
+- Package the actual repo with `.git`, source, lockfiles, `.env.example`, reports and rebuilt `client/dist/`. Exclude local env files, credentials, dependency directories, database files and runtime uploads. Extract the candidate to a separate directory and verify install, startup, reset/restart, tests, contract replay and browser behavior there. Use the PA4 submission name only once the team has agreed the final self-assessment score.
+
 ## PA#3 Application
 
 - Use the ClubFlow final project brief and the PA#3 rubric for the Visitor, Executive, Applicant and Interviewer flow C1–C11. The PA#2 rules below apply to the root prototype. Preserve the root HTML/CSS and the existing `apps/web` and `apps/api` scaffold.

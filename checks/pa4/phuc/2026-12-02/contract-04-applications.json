@@ -1,0 +1,109 @@
+{
+  "base": "http://127.0.0.1:57395",
+  "examples": [
+    {
+      "where": "04-applications.md:11",
+      "request": "GET /api/application-options",
+      "expected": 200,
+      "status": 404,
+      "ok": false,
+      "problems": [
+        "status: the example shows 200, the answer is 404",
+        "$.campaignId: in the example, missing from the answer",
+        "$.date: in the example, missing from the answer",
+        "$.windows: in the example, missing from the answer",
+        "$.error: in the answer, not in the example"
+      ],
+      "notes": []
+    },
+    {
+      "where": "04-applications.md:37",
+      "request": "POST /api/applications",
+      "expected": 201,
+      "status": 201,
+      "ok": true,
+      "problems": [],
+      "notes": []
+    },
+    {
+      "where": "04-applications.md:60",
+      "request": "POST /api/applications",
+      "expected": 409,
+      "status": 409,
+      "ok": true,
+      "problems": [],
+      "notes": []
+    },
+    {
+      "where": "04-applications.md:85",
+      "request": "GET /api/applications/mine",
+      "expected": 200,
+      "status": 200,
+      "ok": true,
+      "problems": [],
+      "notes": []
+    },
+    {
+      "where": "04-applications.md:105",
+      "request": "GET /api/applications/A01",
+      "expected": 200,
+      "status": 200,
+      "ok": true,
+      "problems": [],
+      "notes": []
+    },
+    {
+      "where": "04-applications.md:125",
+      "request": "GET /api/applications/A01/cv",
+      "expected": 200,
+      "status": 404,
+      "ok": false,
+      "problems": [
+        "status: the example shows 200, the answer is 404"
+      ],
+      "notes": [
+        "the example shows no body, the answer has {\"error\":{\"code\":\"ROUTE_NOT_FOUND\",\"message\":\"There is no ma"
+      ]
+    }
+  ],
+  "endpoints": [
+    "POST /api/auth/login",
+    "GET /api/auth/me",
+    "GET /api/campaign/public",
+    "GET /api/campaign",
+    "PUT /api/campaign/draft",
+    "POST /api/campaign/publish",
+    "POST /api/demo/advance",
+    "GET /api/interview-setup",
+    "PUT /api/interview-setup",
+    "GET /api/application-options",
+    "POST /api/applications",
+    "GET /api/applications/mine",
+    "GET /api/applications/:id",
+    "GET /api/applications/:id/cv",
+    "GET /api/screening",
+    "PATCH /api/screening/:id",
+    "GET /api/screening/export",
+    "GET /api/schedule",
+    "POST /api/schedule/generate",
+    "PUT /api/schedule/assignments/:id",
+    "POST /api/schedule/save",
+    "POST /api/schedule/confirm",
+    "GET /api/schedule/export",
+    "GET /api/interviews/mine",
+    "GET /api/interviews/:id",
+    "POST /api/interviews/:id/assessment",
+    "GET /api/results",
+    "PUT /api/results/:id",
+    "POST /api/applications/:id/result/publish",
+    "GET /api/notifications"
+  ],
+  "covered": [
+    "GET /api/application-options",
+    "POST /api/applications",
+    "GET /api/applications/mine",
+    "GET /api/applications/:id",
+    "GET /api/applications/:id/cv"
+  ],
+  "fails": 2
+}

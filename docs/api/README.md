@@ -59,7 +59,7 @@ Paths below include the `/api` base.
 
 ## Running the examples
 
-For PA4, prepare a fresh standard seed for each resource against Express. Stop it and use a fresh database for the next resource. Run the default course checker separately against a single fresh seed for aggregate coverage. JWT values in auth examples are illustrative, so run the checker in its default mode and verify signature and expiry separately. The [PA4 integration interfaces](../superpowers/plans/2026-12-01-pa4-phuc-interfaces.md) define the scoped implementation and peer dependencies.
+For PA4, stop Express and run `npm run seed` in `server/` on the dedicated demo database to restore the standard profile before each independent resource replay. Restart Express with the same settings. Run the default course checker separately against a single fresh seed for aggregate coverage. JWT values in auth examples are illustrative, so run the checker in its default mode and verify signature and expiry separately. The [PA4 integration interfaces](../superpowers/plans/2026-12-01-pa4-phuc-interfaces.md) define the implementation and peer dependencies.
 
 ### PA3 mock
 
@@ -71,6 +71,7 @@ Normal responses use about 150 ms latency. Slow mode uses about 2 seconds. Error
 
 ## Changes
 
+- 2026-12-02 — Documented explicit CLI reset between independent checker replays. No HTTP response shapes changed.
 - 2026-12-01 — Documented PA4 shared HTTP, JWT, CORS, replay, the agreed R3 dependency and the platform handoff. The endpoint index retains all 30 paths. Express also uses the existing demo advance route under explicit configuration.
 - 2026-11-26 — Initial endpoint index, shared types and response conventions for PA#3.
 - 2026-11-26 — Aligned executable examples with the supplied course checker, including full response fields and canonical endpoint paths.

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { Router } from "express";
 import { createAuth } from "../middleware/auth.mjs";
 import { HttpError } from "../middleware/errors.mjs";
-import { applicantApplications } from "../services/application-records.mjs";
+import { applicantApplications, applicationDetail } from "../services/application-records.mjs";
 import { validateSubmission } from "../services/application-submission.mjs";
 import { withCampaignTransaction } from "../services/campaign-state.mjs";
 
@@ -16,6 +16,12 @@ export function createApplicationRouter({ pool, config, clock }) {
     const applications = await withCampaignTransaction(pool, (db, state) =>
       applicantApplications(db, state, req.user.id));
     res.json({ applications });
+  });
+
+  router.get("/applications/:id", createAuth({ pool, config }).requireRole("Executive", "Applicant"), async (req, res) => {
+    const application = await withCampaignTransaction(pool, (db, state) =>
+      applicationDetail(db, state, req.params.id, req.user));
+    res.json({ application });
   });
 
   router.post("/applications", applicant, async (req, res) => {

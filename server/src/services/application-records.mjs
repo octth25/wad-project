@@ -1,4 +1,9 @@
 import { campaignId } from "./campaign-state.mjs";
+import { HttpError } from "../middleware/errors.mjs";
+
+const applicationSelect = `SELECT a.*, c.name AS cv_name, c.media_type, c.size
+  FROM applications a JOIN application_cvs c ON c.application_id = a.id
+  WHERE a.campaign_id = $1`;
 
 export async function listSubmissions(db) {
   const { rows } = await db.query(
@@ -36,10 +41,31 @@ function projectApplication(row, titles) {
 }
 
 export async function executiveApplication(db, state, id) {
-  const { rows: [row] } = await db.query(`
-    SELECT a.*, c.name AS cv_name, c.media_type, c.size
-    FROM applications a JOIN application_cvs c ON c.application_id = a.id
-    WHERE a.campaign_id = $1 AND a.id = $2`, [state.id, id]);
+  const { rows: [row] } = await db.query(`${applicationSelect} AND a.id = $2`, [state.id, id]);
   const titles = positionTitles(state);
   return row && { ...projectApplication(row, titles), internalNote: row.internal_note };
+}
+
+export async function applicationDetail(db, state, id, user) {
+  const { rows: [row] } = await db.query(`${applicationSelect} AND a.id = $2`, [state.id, id]);
+  if (!row) throw new HttpError(404, "APPLICATION_NOT_FOUND", "This application does not exist.");
+  if (user.role !== "Executive" && row.applicant_id !== user.id) {
+    throw new HttpError(403, "FORBIDDEN", "You do not have permission to read this application.");
+  }
+  const application = projectApplication(row, positionTitles(state));
+  return user.role === "Executive" ? { ...application, internalNote: row.internal_note } : application;
+}
+
+export async function screeningApplications(db, state) {
+  const { rows } = await db.query(applicationSelect, [state.id]);
+  const titles = positionTitles(state);
+  const stats = {
+    applications: rows.length, applicants: new Set(rows.map(({ applicant_id }) => applicant_id)).size,
+    pending: 0, shortlisted: 0, rejected: 0,
+  };
+  for (const row of rows) stats[row.screening_status.toLowerCase()]++;
+  return {
+    applications: rows.map((row) => ({ ...projectApplication(row, titles), internalNote: row.internal_note })),
+    stats,
+  };
 }

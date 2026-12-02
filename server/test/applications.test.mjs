@@ -277,3 +277,63 @@ test("R2 301 motivation words is refused without writes", async (t) => {
 test("R2 unknown availability window is refused without writes", async (t) => {
   await assertR2Refused(t, (body) => ({ ...body, availabilityIds: ["unknown-window"] }), "availabilityIds");
 });
+
+test("C7 application detail exposes Executive note, preserves owner privacy and enforces access by ID", async (t) => {
+  await withHttpApp(t, applicationFixture, async (fixture) => {
+    const { request, pool } = fixture;
+    const { token, executive } = await ready(t, fixture);
+    const studentB = await login(request, demoEmails.studentB);
+    const interviewer = await login(request, demoEmails.interviewer);
+    assert.equal(studentB.status, 200);
+    assert.equal(studentB.data.user.role, "Applicant");
+    assert.equal(interviewer.status, 200);
+    assert.equal(interviewer.data.user.role, "Interviewer");
+    assert.ok(studentB.data.token);
+    assert.ok(interviewer.data.token);
+    const { rows: [seededA01] } = await pool.query("SELECT * FROM applications WHERE id=$1", ["A01"]);
+    assert.equal(seededA01.internal_note, "Executive only: review Student A's writing sample.");
+    t.diagnostic("C7 detail ready: production seed and real Executive/Student A/Student B/Interviewer logins verified before target traffic.");
+    const response = await request("/applications/A01", { token: executive });
+    t.diagnostic("C7 target GET /api/applications/A01: HTTP " + response.status + ", code " + response.data.error?.code + ".");
+    assert.equal(response.status, 200);
+    const { application } = response.data;
+    assert.equal(application.id, "A01");
+    assert.equal(application.internalNote, "Executive only: review Student A's writing sample.");
+    assert.equal(application.positionId, "content");
+    assert.equal(application.screeningStatus, "Pending");
+    assert.equal(application.interview, null);
+    assert.equal(application.result, null);
+    assert.deepEqual(application.student, {
+      name: "Nguyen Minh Student A", studentId: "DEMO-001", email: demoEmails.studentA,
+    });
+    assert.equal(application.motivation, seededA01.motivation);
+    assert.deepEqual(application.cv, { name: "demo-cv.pdf", mediaType: "application/pdf", size: 600 });
+    const { internalNote, ...publicA01 } = application;
+    const owner = await request("/applications/A01", { token });
+    assert.equal(owner.status, 200);
+    assert.deepEqual(owner.data, { application: publicA01 });
+    assert.equal(Object.hasOwn(owner.data.application, "internalNote"), false);
+    const second = await request("/applications/A02", { token });
+    assert.equal(second.status, 200);
+    assert.equal(second.data.application.id, "A02");
+    assert.equal(second.data.application.positionId, "communications");
+    assert.equal(Object.hasOwn(second.data.application, "internalNote"), false);
+    const ownB = await request("/applications/A03", { token: studentB.data.token });
+    assert.equal(ownB.status, 200);
+    assert.equal(ownB.data.application.id, "A03");
+    assert.equal(ownB.data.application.student.email, demoEmails.studentB);
+    assert.equal(Object.hasOwn(ownB.data.application, "internalNote"), false);
+    for (const [path, auth, status, code] of [
+      ["/applications/A01", undefined, 401, "UNAUTHENTICATED"],
+      ["/applications/A01", studentB.data.token, 403, "FORBIDDEN"],
+      ["/applications/A03", token, 403, "FORBIDDEN"],
+      ["/applications/A01", interviewer.data.token, 403, "FORBIDDEN"],
+      ["/applications/A99", executive, 404, "APPLICATION_NOT_FOUND"],
+    ]) {
+      const refused = await request(path, { token: auth });
+      assert.equal(refused.status, status, path);
+      assert.equal(refused.data.error.code, code, path);
+      assert.deepEqual(refused.data.error.fields, {});
+    }
+  });
+});

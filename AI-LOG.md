@@ -513,3 +513,15 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 
 **Rejected** Reporting fixture behavior as proof of the owner applications or scheduling services. No local PA4 owner implementation for Trung was available for peer review. Full aggregate checks, live CV and domain ownership, C4–C11, the constrained Linux image and the extracted PA4 ZIP await integration.
 
+### December 2, 2026 — Seed reset and integrated review
+
+**Asked for** Pull the current PA4, address Phúc's team feedback, review against the PA4 plan and prepare a clean-build review archive. [Actual prompt and attachment context](brief.md#december-2-2026--integrated-pa4-follow-up-on-phúc).
+
+**Changed** Fast-forwarded local `Phúc` to `b776f81`. Red checkpoint `f9d6641` showed CLI seed skipped mutated rows. Green `6b19863` made CLI reset transactional, restored the standard and first-run profiles, and retired DB-registered PDFs only after commit. An injected seed write failure now preserves prior rows and PDF bytes and removes the new unreferenced file. Startup and the programmatic fixture helper keep their distinct persistence behavior. Updated the Express rules, shared API guidance, backend handoff and review tooling.
+
+**Corrections verified** The previous verification compared salted password hashes across reseeds. The updated requirement is to recreate the same logical fixture state and authenticate against it, so the runtime snapshot compares fixture data while the retained auth tests check salted hashes. The first browser run failed because the old desktop runtime path had been removed in an update. The second used the current Playwright package and verified the full 401 suite.
+
+**Validation** Windows Node 22.23.5 and PostgreSQL 17.12. Server 39/39, client 28/28, and Chromium 15/15. Seed reset and restart were checked separately. The unchanged original checker returned exit 1 with 38/50 in aggregate and recorded each resource independently. It exposed missing application-options, CV download, result/notification routes and standalone prerequisites. These results remain visible in the review ZIP. [Commands, evidence and owner handoff](checks/pa4/phuc/2026-12-02/review.md).
+
+**Kept** Original HTTP and React assertions, PA2 prototype, PA3 mock, scaffold and original course checker. The package uses a portable Git configuration while keeping the checkout's actual tracked files, distribution build and Git history. The team's pending release and rubric scoring are recorded separately from the review copy.
+

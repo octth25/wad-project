@@ -37,9 +37,14 @@ function child(args, { cwd = server, env = {} } = {}) {
   process.stdout.on("data", (chunk) => { output += chunk; });
   process.stderr.on("data", (chunk) => { output += chunk; });
   const closed = once(process, "close");
+  async function result() {
+    const [code] = await closed;
+    return { code, output };
+  }
   return {
+    result,
     async check() {
-      const [code] = await closed;
+      const { code, output } = await result();
       assert.equal(code, 0, output);
       return output;
     },
@@ -80,6 +85,10 @@ async function withProfile(callback) {
   try {
     return await callback({ base, db, uploadDir,
       seed: (firstRun = false) => child(["db/seed.mjs", ...(firstRun ? ["--first-run"] : [])], { env }).check(),
+      async stop() {
+        await backend?.stop();
+        backend = undefined;
+      },
       async start({ rotate = false, expected = 200, demo = true } = {}) {
         await backend?.stop();
         if (rotate) env.JWT_SECRET = randomBytes(32).toString("hex");
@@ -101,6 +110,27 @@ async function withProfile(callback) {
   }
 }
 
+async function replayContract(filename) {
+  return withProfile(async ({ base, seed, start, uploadDir }) => {
+    await seed();
+    await start();
+    const output = join(uploadDir, "contract.json");
+    const args = ["tools/contract-check.mjs", "--base", base, "--repo", ".", "--json", output];
+    if (filename) args.push("--only", filename);
+    const { code } = await child(args, { cwd: repo }).result();
+    assert.ok(code === 0 || code === 1, `Checker did not finish replay, exit ${code}.`);
+    const json = JSON.parse(await readFile(output, "utf8"));
+    for (const example of json.examples) {
+      example.notes = (example.notes ?? []).map((note) => note.startsWith("$.token:") ? "$.token: runtime JWT differs from illustrative example (value removed)." : note);
+    }
+    const label = filename?.replace(".md", "") ?? "aggregate";
+    if (evidence) await writeFile(join(evidence, `contract-${label}.json`), `${JSON.stringify(json, null, 2)}\n`);
+    const failed = json.examples.filter(({ ok }) => !ok).map(({ where, request, expected, status }) => ({ where, request, expected, status }));
+    const coverage = filename ? undefined : { sampled: json.covered.length, documented: json.endpoints.length };
+    return { exit: code, passed: json.examples.length - failed.length, total: json.examples.length, failed, coverage };
+  });
+}
+
 async function runtimeChecks() {
   const fixture = demoData();
   assert.deepEqual(fixture.applications.map(({ id, applicantId, positionId, screeningStatus }) =>
@@ -112,13 +142,17 @@ async function runtimeChecks() {
   assert.equal(demoData("first-run").nextApplicationNumber, 1);
   assert.equal(fixture.applications[0].internalNote, "Executive only: review Student A's writing sample.");
   assert.equal((await readFile(fixture.cv.source)).subarray(0, 5).toString(), "%PDF-");
-  const report = await withProfile(async ({ db, base, seed, start }) => {
+  const report = await withProfile(async ({ db, base, seed, start, stop }) => {
     const { rows: [{ server_version: postgres }] } = await db.query("SHOW server_version");
     assert.equal((await db.query("SELECT tablename FROM pg_tables WHERE schemaname = current_schema()")).rowCount, 0);
     const read = async () => ({
-      users: (await db.query("SELECT id, role, password_hash FROM users ORDER BY id")).rows,
+      users: (await db.query("SELECT id, role, email FROM users ORDER BY id")).rows,
       campaign: (await db.query("SELECT * FROM campaign_state")).rows,
       positions: (await db.query("SELECT * FROM campaign_positions ORDER BY id")).rows,
+      applications: (await db.query("SELECT * FROM applications ORDER BY id")).rows,
+      cvs: (await db.query("SELECT application_id, name, media_type, size FROM application_cvs ORDER BY application_id")).rows,
+      counters: (await db.query("SELECT * FROM application_counters")).rows,
+      setup: (await db.query("SELECT * FROM interview_setups")).rows,
       migrations: (await db.query("SELECT * FROM schema_migrations ORDER BY name")).rows,
       profile: (await db.query("SELECT * FROM seed_profiles ORDER BY component")).rows,
     });
@@ -174,8 +208,17 @@ async function runtimeChecks() {
     const afterLock = await request("/campaign", {}, token);
     assert.deepEqual(afterLock.data.draft, state.data.draft);
     assert.deepEqual(afterLock.data.published, state.data.published);
+    await stop();
+    await seed();
+    await start();
+    assert.deepEqual(await read(), before);
+    const reset = await request("/campaign", {}, token);
+    assert.equal(reset.data.phase, "Open");
+    assert.equal(reset.data.locked, false);
+    assert.equal(reset.data.draft, null);
     return { postgres, firstSeed, secondSeed, users: before.users.length, positions: before.positions.length,
-      stableSeedRowsAndHashes: true, readyMs: ready, restartMs: restart,
+      applicationIds: before.applications.map(({ id }) => id), nextApplicationNumber: before.counters[0].next_number,
+      stableLogicalSeed: true, readyMs: ready, restartMs: restart, dirtyReset: { phase: reset.data.phase, locked: reset.data.locked, draft: reset.data.draft },
       persisted: { published: state.data.published.title, draft: state.data.draft.title, now: state.data.now, phase: state.data.phase },
       lockProbe: { fixtureConfirmation: true, publicationWaited: true, subsequentStatus: blocked.status, code: blocked.data.error.code } };
   });
@@ -187,20 +230,22 @@ async function runtimeChecks() {
   });
   report.isolatedChecker = {};
   for (const filename of ["01-auth.md", "02-campaigns.md"]) {
-    await withProfile(async ({ base, seed, start, uploadDir }) => {
-      await seed();
-      await start();
-      const output = join(uploadDir, "report.json");
-      await child(["tools/contract-check.mjs", "--base", base, "--repo", ".", "--only", filename, "--json", output], { cwd: repo }).check();
-      const json = JSON.parse(await readFile(output, "utf8"));
-      for (const example of json.examples) {
-        example.notes = example.notes.map((note) => note.startsWith("$.token:") ? "$.token: runtime JWT differs from illustrative example (value removed)." : note);
-      }
-      if (evidence) await writeFile(join(evidence, `contract-${filename.replace(".md", "")}.json`), `${JSON.stringify(json, null, 2)}\n`);
-      report.isolatedChecker[filename] = { exit: 0 };
-    });
+    const result = await replayContract(filename);
+    assert.equal(result.exit, 0, JSON.stringify(result.failed));
+    report.isolatedChecker[filename] = result;
   }
   return report;
+}
+
+async function contractChecks() {
+  const isolated = {};
+  for (const domain of ["01-auth", "02-campaigns", "03-interview-setup", "04-applications", "05-screening",
+    "06-schedules", "07-assessments", "08-results"]) {
+    isolated[domain] = await replayContract(`${domain}.md`);
+  }
+  const aggregate = await replayContract();
+  const result = [aggregate, ...Object.values(isolated)].some(({ exit }) => exit !== 0) ? "FAIL" : "PASS";
+  return { result, isolated, aggregate };
 }
 
 async function browserChecks() {
@@ -425,9 +470,11 @@ async function browserChecks() {
 }
 
 const mode = process.argv[2];
-assert.ok(["runtime", "browser"].includes(mode), "Use verify.mjs runtime or verify.mjs browser.");
+const checks = { runtime: runtimeChecks, browser: browserChecks, contracts: contractChecks };
+assert.ok(Object.hasOwn(checks, mode), "Use verify.mjs runtime, browser or contracts.");
 if (evidence) await mkdir(evidence, { recursive: true });
-const report = { mode, node: process.version, result: "PASS", ...await (mode === "runtime" ? runtimeChecks() : browserChecks()) };
+const report = { mode, node: process.version, result: "PASS", ...await checks[mode]() };
 const json = `${JSON.stringify(report, null, 2)}\n`;
 if (evidence) await writeFile(join(evidence, `${mode}.json`), json);
 process.stdout.write(json);
+if (report.result === "FAIL") process.exitCode = 1;

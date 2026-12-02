@@ -352,3 +352,11 @@ PASS, FAIL và NOT RUN dựa trên kết quả thật. Dừng ở bản local đ
 kiểm tra và tự push.
 ```
 
+### December 2, 2026 — Integrated PA4 follow-up on `Phúc`
+
+```text
+nhóm tôi nhận xét về các lỗi  và thiếu xót trong phần của tôi  như trong hình, hãy pull bản mới nhất của branch pa4 trên link github của nhóm tôi và làm các việc được đề cập trong hình ở phần của tôi, hãy làm thật chi tiết và đầy đủ, sau đó tự kiểm tra lại xem đã đủ các phần mà tôi được giao ở file 2026-11-30-pa4-team-plan.md
+```
+
+The prompt linked the [PA4 team plan](https://github.com/octth25/wad-project/blob/pa4/docs/superpowers/plans/2026-11-30-pa4-team-plan.md) and attached the team's feedback. Phúc's items in the image were to make explicit seed restore the marking state, test restart persistence separately, update Express rules and the backend handoff, rerun the clean Node 22/PostgreSQL 17 gates and expired JWT flow, and prepare a rebuilt ZIP for extraction review. The image listed Trọng's separate scheduling, assessment, contract-prerequisite and self-assessment tasks.
+

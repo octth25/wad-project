@@ -24,6 +24,6 @@ Result: two integration scenarios passed, zero failures, exit code 0. The scenar
 
 Node syntax checks passed for the mock modules and tests. The bundled pypdf reader parsed the one-page fictional CV using strict reading and extracted the fixture text.
 
-## Pending checks
+## Completed follow-up checks
 
-Team cross-review and sign-off are pending. The React client, Chromium walkthrough, three viewport sizes, rendered HTML validation and accessibility checks follow these gates.
+All post-gate deliverables are complete: the React client (`C1–C11`), integrated Chromium walkthroughs, three viewport widths (`360px`, `768px`, `1280px`), rendered HTML Nu validation, accessibility checks, team cross-reviews, final sign-off, and extracted-ZIP verification. See [FRONTEND.md](../../FRONTEND.md#verification) and [SELF_ASSESSMENT_REPORT.md](../../SELF_ASSESSMENT_REPORT.md) for the full evidence links.

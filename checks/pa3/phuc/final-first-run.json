@@ -1,0 +1,849 @@
+{
+  "baseline": "4644c36",
+  "scenario": "first-run",
+  "mockMode": "normal",
+  "steps": [
+    {
+      "id": "C1-C3",
+      "detail": "Public campaign is absent before first publish. Executive sign-in returns to the editor. Draft, private preview and first publication work."
+    },
+    {
+      "id": "C4",
+      "detail": "Saved distinct interviewer-qualified positions, two active rooms, shared morning availability and 20-minute duration."
+    },
+    {
+      "id": "C5-C6",
+      "detail": "Visitor Apply returns to the real form after sign-in. Two PDF submissions create A01 and A02, displayed separately."
+    },
+    {
+      "id": "C7",
+      "detail": "Shortlisted each application independently and moved from screening to scheduling. An Executive-only note stayed attached to A01."
+    },
+    {
+      "id": "C8",
+      "detail": "Generated, saved and resolved manual overlap and unassigned states for the two applicants. Conflicts name the shared applicant."
+    },
+    {
+      "id": "C9",
+      "detail": "409 before closing, with pending A02, overlapping A01/A02, and unassigned A02. Successful confirm locks C3/C4/C7/C8-C9 at API level and C4/C7/C8-C9 in UI."
+    },
+    {
+      "id": "C10",
+      "detail": "Both Interviewers signed in and received only their own assignments. The assigned CV returned a real PDF. Draft or unassigned CV access was denied and internal notes stayed private. Timing and duplicate assessment guards passed."
+    },
+    {
+      "id": "C11",
+      "detail": "Published A01 and A02 individually. The Applicant received two separate notifications and tracked the matching outcomes."
+    },
+    {
+      "id": "ROUTES",
+      "detail": "All four documented demo credentials match the fixture. The 19 documented/public-role route examples, including the not-found case, opened directly."
+    }
+  ],
+  "requests": [
+    {
+      "tab": "applicant",
+      "method": "GET",
+      "path": "/api/campaign/public",
+      "status": 404
+    },
+    {
+      "tab": "exec",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/campaign",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "PUT",
+      "path": "/api/campaign/draft",
+      "status": 200
+    },
+    {
+      "tab": "applicant",
+      "method": "GET",
+      "path": "/api/campaign/public",
+      "status": 404
+    },
+    {
+      "tab": "exec",
+      "method": "POST",
+      "path": "/api/campaign/publish",
+      "status": 200
+    },
+    {
+      "tab": "applicant",
+      "method": "GET",
+      "path": "/api/campaign/public",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/interview-setup",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/campaign",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "PUT",
+      "path": "/api/interview-setup",
+      "status": 200
+    },
+    {
+      "tab": "applicant",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "tab": "applicant",
+      "method": "GET",
+      "path": "/api/campaign/public",
+      "status": 200
+    },
+    {
+      "tab": "applicant",
+      "method": "GET",
+      "path": "/api/application-options",
+      "status": 200
+    },
+    {
+      "tab": "applicant",
+      "method": "GET",
+      "path": "/api/applications/mine",
+      "status": 200
+    },
+    {
+      "tab": "applicant",
+      "method": "POST",
+      "path": "/api/applications",
+      "status": 201
+    },
+    {
+      "tab": "applicant",
+      "method": "GET",
+      "path": "/api/campaign/public",
+      "status": 200
+    },
+    {
+      "tab": "applicant",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "tab": "applicant",
+      "method": "GET",
+      "path": "/api/campaign/public",
+      "status": 200
+    },
+    {
+      "tab": "applicant",
+      "method": "GET",
+      "path": "/api/application-options",
+      "status": 200
+    },
+    {
+      "tab": "applicant",
+      "method": "GET",
+      "path": "/api/applications/mine",
+      "status": 200
+    },
+    {
+      "tab": "applicant",
+      "method": "POST",
+      "path": "/api/applications",
+      "status": 201
+    },
+    {
+      "tab": "applicant",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "tab": "applicant",
+      "method": "GET",
+      "path": "/api/applications/mine",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/applications/A01",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/schedule",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/screening",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "PATCH",
+      "path": "/api/screening/A01",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/applications/A01",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/screening",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/schedule",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "POST",
+      "path": "/api/schedule/generate",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "POST",
+      "path": "/api/schedule/save",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "POST",
+      "path": "/api/schedule/confirm",
+      "status": 409
+    },
+    {
+      "tab": "int-content",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "tab": "int-content",
+      "method": "GET",
+      "path": "/api/interviews/mine",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/campaign",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "POST",
+      "path": "/api/demo/advance",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/schedule",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "POST",
+      "path": "/api/schedule/confirm",
+      "status": 409
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/applications/A02",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/screening",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/schedule",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "PATCH",
+      "path": "/api/screening/A02",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/applications/A02",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/screening",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/schedule",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "POST",
+      "path": "/api/schedule/generate",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "PUT",
+      "path": "/api/schedule/assignments/A02",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "POST",
+      "path": "/api/schedule/save",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "POST",
+      "path": "/api/schedule/confirm",
+      "status": 409
+    },
+    {
+      "tab": "exec",
+      "method": "PUT",
+      "path": "/api/schedule/assignments/A02",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "POST",
+      "path": "/api/schedule/save",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "POST",
+      "path": "/api/schedule/confirm",
+      "status": 409
+    },
+    {
+      "tab": "exec",
+      "method": "PUT",
+      "path": "/api/schedule/assignments/A02",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "POST",
+      "path": "/api/schedule/save",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "POST",
+      "path": "/api/schedule/confirm",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/interview-setup",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/campaign",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/screening",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/applications/A01",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/schedule",
+      "status": 200
+    },
+    {
+      "tab": "int-content",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "tab": "int-content",
+      "method": "GET",
+      "path": "/api/interviews/mine",
+      "status": 200
+    },
+    {
+      "tab": "int-content",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "tab": "int-content",
+      "method": "GET",
+      "path": "/api/interviews/A02",
+      "status": 403
+    },
+    {
+      "tab": "int-content",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "tab": "int-content",
+      "method": "GET",
+      "path": "/api/interviews/A01",
+      "status": 200
+    },
+    {
+      "tab": "int-content",
+      "method": "GET",
+      "path": "/api/applications/A01/cv",
+      "status": 200
+    },
+    {
+      "tab": "int-content",
+      "method": "POST",
+      "path": "/api/interviews/A01/assessment",
+      "status": 409
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/campaign",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "POST",
+      "path": "/api/demo/advance",
+      "status": 200
+    },
+    {
+      "tab": "int-content",
+      "method": "POST",
+      "path": "/api/interviews/A01/assessment",
+      "status": 201
+    },
+    {
+      "tab": "int-comms",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "tab": "int-comms",
+      "method": "GET",
+      "path": "/api/interviews/mine",
+      "status": 200
+    },
+    {
+      "tab": "int-comms",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "tab": "int-comms",
+      "method": "GET",
+      "path": "/api/interviews/A02",
+      "status": 200
+    },
+    {
+      "tab": "int-comms",
+      "method": "POST",
+      "path": "/api/interviews/A02/assessment",
+      "status": 201
+    },
+    {
+      "tab": "int-comms",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/results",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "PUT",
+      "path": "/api/results/A01",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "POST",
+      "path": "/api/applications/A01/result/publish",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "PUT",
+      "path": "/api/results/A02",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "POST",
+      "path": "/api/applications/A02/result/publish",
+      "status": 200
+    },
+    {
+      "tab": "applicant",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "tab": "applicant",
+      "method": "GET",
+      "path": "/api/notifications",
+      "status": 200
+    },
+    {
+      "tab": "applicant",
+      "method": "GET",
+      "path": "/api/applications/A02",
+      "status": 200
+    },
+    {
+      "tab": "public",
+      "method": "GET",
+      "path": "/api/campaign/public",
+      "status": 200
+    },
+    {
+      "tab": "public",
+      "method": "GET",
+      "path": "/api/campaign/public",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/campaign",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "tab": "exec",
+      "method": "GET",
+      "path": "/api/results",
+      "status": 200
+    },
+    {
+      "tab": "applicant",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "tab": "applicant",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "tab": "applicant",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "tab": "applicant",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "tab": "applicant",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "tab": "applicant",
+      "method": "GET",
+      "path": "/api/notifications",
+      "status": 200
+    },
+    {
+      "tab": "int-content",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "tab": "int-content",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "tab": "int-content",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "status": 200
+    }
+  ],
+  "layout": [
+    {
+      "screen": "C4 setup",
+      "width": 360,
+      "overflow": false,
+      "h1": 1,
+      "small": [],
+      "labels": 0
+    },
+    {
+      "screen": "C4 setup",
+      "width": 768,
+      "overflow": false,
+      "h1": 1,
+      "small": [],
+      "labels": 0
+    },
+    {
+      "screen": "C4 setup",
+      "width": 1280,
+      "overflow": false,
+      "h1": 1,
+      "small": [],
+      "labels": 0
+    },
+    {
+      "screen": "C8-C9 confirmed schedule",
+      "width": 360,
+      "overflow": false,
+      "h1": 1,
+      "small": [],
+      "labels": 0
+    },
+    {
+      "screen": "C8-C9 confirmed schedule",
+      "width": 768,
+      "overflow": false,
+      "h1": 1,
+      "small": [],
+      "labels": 0
+    },
+    {
+      "screen": "C8-C9 confirmed schedule",
+      "width": 1280,
+      "overflow": false,
+      "h1": 1,
+      "small": [],
+      "labels": 0
+    },
+    {
+      "screen": "C10 interviewer list",
+      "width": 360,
+      "overflow": false,
+      "h1": 1,
+      "small": [],
+      "labels": 0
+    },
+    {
+      "screen": "C10 interviewer list",
+      "width": 768,
+      "overflow": false,
+      "h1": 1,
+      "small": [],
+      "labels": 0
+    },
+    {
+      "screen": "C10 interviewer list",
+      "width": 1280,
+      "overflow": false,
+      "h1": 1,
+      "small": [],
+      "labels": 0
+    },
+    {
+      "screen": "C10 assigned interview",
+      "width": 360,
+      "overflow": false,
+      "h1": 1,
+      "small": [],
+      "labels": 0
+    },
+    {
+      "screen": "C10 assigned interview",
+      "width": 768,
+      "overflow": false,
+      "h1": 1,
+      "small": [],
+      "labels": 0
+    },
+    {
+      "screen": "C10 assigned interview",
+      "width": 1280,
+      "overflow": false,
+      "h1": 1,
+      "small": [],
+      "labels": 0
+    }
+  ],
+  "directRoutes": [
+    "/",
+    "/campaign",
+    "/login",
+    "/not-a-route",
+    "/executive",
+    "/executive/campaign",
+    "/executive/interview-setup",
+    "/executive/applications",
+    "/executive/applications/A01",
+    "/executive/schedule",
+    "/executive/results",
+    "/applicant",
+    "/positions/content/apply",
+    "/applications",
+    "/applications/A01",
+    "/notifications",
+    "/interviewer",
+    "/interviewer/interviews",
+    "/interviewer/interviews/A01"
+  ],
+  "result": "pass"
+}

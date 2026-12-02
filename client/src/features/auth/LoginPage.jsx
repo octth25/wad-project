@@ -7,7 +7,7 @@ import { validateCredentials } from "./credentials.js";
 import { getReturnPath, roleHome } from "./paths.js";
 
 export default function LoginPage() {
-  const { login, status, user, error, retry } = useAuth();
+  const { login, status, user, error, expired, retry } = useAuth();
   const { state } = useLocation();
   const [failure, setFailure] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
@@ -56,6 +56,7 @@ export default function LoginPage() {
       {status === "error" && <ErrorState message={error.message} onRetry={retry} />}
       {status === "signed-out" && (
         <form onSubmit={submit} aria-busy={pending} noValidate>
+          {expired && <p role="status">Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.</p>}
           {failure && <ErrorState message={failure.message} />}
           <FormField label="Email" id="login-email" name="email" type="email" autoComplete="username"
             required maxLength={254} error={fieldErrors.email} />

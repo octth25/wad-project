@@ -1,51 +1,85 @@
-# Self-Assessment Report — PA#2: ClubFlow Responsive Prototype
+# Self-Assessment Report — PA#3: ClubFlow Full-Flow React Application & Mock API
 
 **Course:** CSC13008 — Web Application Development
+
 **Project:** ClubFlow — SAB Recruitment 2026
-**Team members:** 24127107 — Lê Đức Phúc; 24127311 — Nguyễn Hải Trọng; 24127576 — Hoàng Quang Trung
-**Assessment target:** branch `pa2`, commit `59f9481` (`fix: shorten schedule select labels, recapture 1x screenshots, and update W3C checks`).
 
-## Total self-assessed score: **91 / 100**
+**Team members:** 24127107 — Lê Đức Phúc, 24127311 — Nguyễn Hải Trọng, 24127576 — Hoàng Quang Trung
 
-This is the team's evidence-based **self-assessment**, not a confirmed instructor grade. It uses the seven PA#2 criteria and point maxima from the supplied rubric. The scores below assess the current `pa2` source and evidence, while accounting for remaining cross-screen and accessibility limitations.
+**Assessment baseline:** `pa3` at `d2a61d0a53bfd4db29441c52b367ea52383a3072` on November 29, 2026, before the Phase 2 documentation edits. The assessment covers the integrated application, mock, contract, and tracked evidence through PR #25, including PR #24’s documentation corrections and PR #25’s C7 Retry and handoff spacing fixes.
 
-## 1. Rubric assessment
+## Total self-assessed score: **95 / 100**
+
+This is the team's self-assessment under the nine criteria in the course PA#3 rubric. The [team plan](docs/superpowers/plans/2026-11-25-pa3-team-plan.md) records the ownership split. The automated reruns below were performed on the assessment baseline. The linked browser, Nu and screenshot reports retain the dates and revisions of their original runs.
+
+## 1. Team & ownership
+
+| Member | Student ID | PA#3 scope and evidence |
+|---|---|---|
+| **Lê Đức Phúc** | `24127107` | G0–G2, shared client and mock foundations, C1–C3, [frontend handoff](FRONTEND.md), [integrated first-run walkthrough](checks/pa3/phuc/final-validation.md), and [peer review of C4 and C8–C10](checks/pa3/phuc/final-review.md). |
+| **Hoàng Quang Trung** | `24127576` | C5–C7 and C11, including the [per-application results contract](docs/api/08-results.md), [mock implementation](mock/routes/results.mjs), and [Lead's integrated verification](AI-LOG.md#pa3-integrated-walkthrough-a3f439f). See the [peer review of Trung's features](checks/pa3/trong/review-trung-c5-c6-c7-c11.md). |
+| **Nguyễn Hải Trọng** | `24127311` | C4 and C8–C10, including confirmation blockers and the shared [API error helper](client/src/api/http.js), [feature checks](checks/pa3/trong/c4-c8-c9-c10-checks.md), and [peer review of Trung's features](checks/pa3/trong/review-trung-c5-c6-c7-c11.md). Owns final release packaging. |
+
+## 2. PA#3 rubric assessment
 
 | Criterion | Maximum | Claimed | Evidence and rationale |
 |---|---:|---:|---|
-| **1. Three linked screens** | 20 | **18** | Root-level `index.html`, `review.html`, and `schedule.html` implement the Create Campaign → Application Review → Interview Scheduling flow. Relative navigation links point to existing local files. Campaign dates now show October 15–30, 2026 and **15 days duration**. Deduction: Review contains **3 shortlisted applications** (`CF26-*`), whereas Scheduling presents **8 shortlisted applications** (`APP-*`) from a different fictional dataset; the records are not reconciled. |
-| **2. Responsive layout** | 25 | **23** | All nine page/viewport combinations are documented at 360/768/1280 CSS px. A follow-up JavaScript-disabled Chromium run on the current working tree measured all nine combinations: no page-level horizontal overflow, no elements outside the table scroller, no standalone button/link below 44px, and no unlabeled controls. The Schedule select that previously clipped now shows `All 3 Department Panelists`; the full names remain visible in its helper text. All three Schedule screenshots were recaptured at device scale factor 1 after the fix. I reserve one point because not every screenshot was manually inspected for every control value.
-| **3. Semantic, valid HTML** | 20 | **19** | All three pages contain a single `<h1>`, named sections/navigation landmarks and labeled controls. `index.html` uses `role="group"` for named action/step groups, and its malformed `.stepper` closing tag was corrected by the November 9 Campaign fix. The repository includes validator results showing **0 errors and 0 warnings** on all three pages; the Schedule result was refreshed in `59f9481`. Deduction: comprehensive keyboard/screen-reader validation is not included. |
-| **4. Design system and visual consistency** | 10 | **8** | The shared `styles.css` contains reusable tokens, responsive breakpoints, page-specific rules and component styles for all three pages. Screen-specific styles reduce cross-page collisions; no `!important` is present in the stylesheet. Deduction: multiple content elements are rendered at 12–14px despite a 16px body baseline; spacing and token usage are not fully uniform across three independently developed screens. Full contrast and text-clipping audits are not documented. |
-| **5. Brief and rules file** | 10 | **9** | Root-level `brief.md` records detailed ordered prompts for the three pages; root `AGENTS.md` documents the static HTML/CSS implementation, responsiveness, accessibility and project constraints. Both files are present at the repository root. Deduction: the repository alone cannot independently prove that every item in `brief.md` was pasted verbatim into the AI assistant in the order shown. |
-| **6. AI usage log** | 10 | **9** | Root-level `AI-LOG.md` records multiple dated tasks, named tools, requested work, accepted suggestions, changes and rejected approaches, including CSS integration, validation, and responsive fixes. The repository contains relevant source files and Git history that make several changes traceable. Deduction: some historical checks and referenced artifacts are not fully reproducible; statements about prior manual testing are accepted as team records, not independently re-performed. |
-| **7. Commit history** | 5 | **5** | The `pa2` history records separate screen implementations, AI documentation, screenshot additions, stylesheet integration and later HTML validation fixes, culminating in `59f9481`. Commit messages identify meaningful tasks rather than a single final dump. |
-| **Total** | **100** | **91** | **18 + 23 + 19 + 8 + 9 + 9 + 5 = 91.** |
+| **1. Whole main flow (C1–C11)** | 25 | **24** | The headless Chrome walkthrough used one normal `first-run` mock from first publication through independent A01/A02 outcomes. It reached C5 after sign-in, moved from C7 into C8, exercised C9 blockers and read-only states, restricted C10 to assigned interviews and made C11 publication per application. The extracted-ZIP smoke test covered direct routes and C7 Retry. [Walkthrough](checks/pa3/phuc/final-validation.md), [114 browser API responses](checks/pa3/phuc/final-first-run.json), [ZIP verification](#5-remaining-checks-and-limitations). |
+| **2. Routing, auth & shared state** | 10 | **10** | BrowserRouter, one AuthContext, shared API requests and role guards. Evidence covers 19 direct route examples (including not-found), reload, Back, sign-in return, wrong-role denial and in-place updates. [C2 checks](checks/pa3/phuc/c2-auth.md), [integrated walkthrough](checks/pa3/phuc/final-validation.md), [C10 isolation checks](checks/pa3/trong/c4-c8-c9-c10-checks.md), [shared request helper](client/src/api/http.js). |
+| **3. API loading, error & empty states** | 10 | **10** | Feature checks exercised normal, slow, error and empty modes, including in-place Retry, empty messages and zero counts. Recorded checks are grouped by feature. [Campaign browsing](checks/pa3/phuc/c1-campaign.md), [sign-in](checks/pa3/phuc/c2-auth.md), [campaign editor](checks/pa3/phuc/c3-campaign.md), [interview features](checks/pa3/trong/c4-c8-c9-c10-checks.md), [applicant, review and results](checks/pa3/trong/review-trung-c5-c6-c7-c11.md), [C7 coordinated Retry](AI-LOG.md#november-29-2026--c7-coordinated-retry-base-1d5c6ae). |
+| **4. Forms & validation** | 10 | **10** | Required-field and limit checks, accessible field errors, preserved input after failures and pending-submit guards. Tested examples include campaign quotas, the PDF and 300-word boundaries, internal notes, assessment scores and per-application result saves. [Client tests](client/tests/), [C3 checks](checks/pa3/phuc/c3-campaign.md), [C4/C8–C10 checks](checks/pa3/trong/c4-c8-c9-c10-checks.md), [C5–C7/C11 review](checks/pa3/trong/review-trung-c5-c6-c7-c11.md). |
+| **5. Contract & mock** | 15 | **15** | Contract-first history, an indexed API, resource change logs and a dependency-free mock. The original checker passed **49/49 examples** and covered **30/30 endpoints** on the default seed. The mock test suite passed **3/3** scenarios. [Contract index](docs/api/README.md), [mock server](mock/server.mjs), [course checker](tools/contract-check.mjs), [recorded checker JSON](checks/pa3/phuc/final-contract-normal.json), [mock tests](mock/tests/server.test.mjs). |
+| **6. Responsive, semantic & valid HTML** | 5 | **4** | Feature reports cover the 360/768/1280 px layout and tap-target checks and document zero Nu errors and warnings for the rendered screens they checked. The November 29 audit did not rerun the entire route/viewport matrix or Nu. A separate screenshot set for Trung's screens is not committed. [C1](checks/pa3/phuc/c1-campaign.md), [C2](checks/pa3/phuc/c2-auth.md), [C3](checks/pa3/phuc/c3-campaign.md), [interview features](checks/pa3/trong/c4-c8-c9-c10-checks.md), [applicant, review and results](checks/pa3/trong/review-trung-c5-c6-c7-c11.md). |
+| **7. Brief & rules file** | 10 | **9** | The rules define the contract-first boundary, React stack and verification. The brief preserves available original prompts, including Phúc’s recorded messages and Trung’s actual dispatches. Some original supporting instructions and attachments are missing from the verbatim record. [Rules](AGENTS.md), [prompt brief](brief.md). |
+| **8. AI usage log** | 10 | **9** | The log retains task-level prompts, accepted changes, fixes and verification. Concrete examples include return-path handling, the sign-out redirect race, demo password synchronization, Nu markup and display of C9's blocking application IDs. Lead's integrated run is recorded in the log. [AI log](AI-LOG.md), [Lead's integrated walkthrough](AI-LOG.md#pa3-integrated-walkthrough-a3f439f), [Phúc's walkthrough](checks/pa3/phuc/final-validation.md). |
+| **9. Commit history** | 5 | **4** | The original history shows contract → mock → client for C3 ([contract](https://github.com/octth25/wad-project/commit/2a8aa2e), [mock](https://github.com/octth25/wad-project/commit/380283d), [client](https://github.com/octth25/wad-project/commit/3a6d156)) and C11 ([contract](https://github.com/octth25/wad-project/commit/e08a3e0), [mock](https://github.com/octth25/wad-project/commit/671edc5), [client](https://github.com/octth25/wad-project/commit/c2700aa)). The final evidence commits were regrouped after the review and do not count as separate implementation checkpoints. A pre-request checkpoint was not verified for every task. |
+| **Total** | **100** | **95** | **24 + 10 + 10 + 10 + 15 + 4 + 9 + 9 + 4 = 95.** |
 
-## 2. Verification performed on the current working tree
+## 3. Route and feature coverage
 
-- Assessed the current `pa2` project files at commit `59f9481`, including its select-label fix, refreshed Schedule screenshots, and responsive check update.
-- Confirmed all nine screenshot paths are present. The Schedule screenshot set was recaptured at device scale factor 1 after the selected panelist label was shortened.
-- Reviewed all three saved Nu HTML Checker results; each reports 0 errors and 0 warnings. The latest Schedule validator result still reports 0 errors and 0 warnings.
-- Ran Chromium with JavaScript disabled at 360, 768, and 1280 px for each of the three pages. All nine cases reported client width equal to scroll width, no measured element beyond the page edge outside the table scroller, no standalone button/link under 44px, and no unlabeled form controls.
-- Inspected the new 360 px Schedule screenshot: the selected label fits, full panelist names wrap in the helper below, and the wide schedule table remains contained in its own scrolling region. This is not a keyboard, screen-reader, or full contrast audit.
+| Steps | Representative routes and behavior | Evidence |
+|---|---|---|
+| **C1–C3** | `/campaign`, `/login`, the three role homes and `/executive/campaign`. First publication, a saved draft and its in-page preview, then an updated public campaign. | [C1 checks](checks/pa3/phuc/c1-campaign.md), [C2 checks](checks/pa3/phuc/c2-auth.md), [C3 checks](checks/pa3/phuc/c3-campaign.md) |
+| **C4** | `/executive/interview-setup`. Qualified Interviewer assignments, availability, rooms, one duration and the confirmed-schedule lock. | [Trọng's checks](checks/pa3/trong/c4-c8-c9-c10-checks.md), [Phúc's review](checks/pa3/phuc/final-review.md) |
+| **C5–C6** | `/positions/content/apply`, `/applications` and `/applications/A01`. Applicant sign-in return, independent submissions, duplicate recovery, tracking, PDF and ownership limits. | [Peer review](checks/pa3/trong/review-trung-c5-c6-c7-c11.md), [full walkthrough](checks/pa3/phuc/final-validation.md) |
+| **C7** | `/executive/applications` and `/executive/applications/A01`. List and drawer, filters, CSV, independent screening, coordinated Retry and handoff to scheduling. | [Peer review](checks/pa3/trong/review-trung-c5-c6-c7-c11.md), [C7 Retry regression check](AI-LOG.md#november-29-2026--c7-coordinated-retry-base-1d5c6ae) |
+| **C8–C9** | `/executive/schedule`. Generate, edit, resolve and save, identify blocking applications, confirm and enforce read-only state. | [Trọng's checks](checks/pa3/trong/c4-c8-c9-c10-checks.md), [Phúc's review](checks/pa3/phuc/final-review.md) |
+| **C10** | `/interviewer/interviews` and `/interviewer/interviews/A01`. Confirmed assigned interviews, assigned-only PDF, assessment timing and duplicate protection. | [Trọng's checks](checks/pa3/trong/c4-c8-c9-c10-checks.md), [Phúc's review](checks/pa3/phuc/final-review.md) |
+| **C11** | `/executive/results` and `/notifications`. Show assessed shortlisted applications, publish each saved result independently and link notifications to the corresponding C6 records. | [Peer review](checks/pa3/trong/review-trung-c5-c6-c7-c11.md), [full walkthrough](checks/pa3/phuc/final-validation.md) |
 
-## 3. What we completed well
+## 4. Verification and evidence
 
-We delivered three linked static screens using plain HTML and a shared CSS file. Each screen includes its portion of the executive recruitment workflow, with concrete campaign/application/interview information rather than placeholder layouts. The navigation refers to existing files so reviewers can open the sequence locally. Responsive screenshots are present for all three viewport widths and all three pages.
+### Automated reruns on `d2a61d0` (November 29, 2026)
 
-We also resolved several integration and quality problems during the work. In particular, we fixed the Campaign page's invalid ARIA group markup, corrected a malformed closing tag that produced W3C nesting errors, and reconciled the Campaign duration label with its displayed date range. The repository includes validator-result screenshots and an actual multi-commit Git history.
+| Command | Exit | Observed result |
+|---|---:|---|
+| `git diff -- docs/api mock` | 0 | Empty diff. |
+| `git diff --check` | 0 | No whitespace errors. |
+| `npm.cmd --prefix client test` | 0 | 23/23 passed, 0 failed, 0 skipped or cancelled. |
+| `npm.cmd --prefix client run build` | 0 | Vite 7.3.8 transformed 92 modules and built [client/dist/](client/dist/) in 4.49 s. |
+| `node --test mock/tests/server.test.mjs` | 0 | 3/3 scenarios passed, 0 failed, 0 skipped or cancelled. |
+| `node tools/contract-check.mjs --base http://localhost:53649` | 0 | 49/49 examples answered as written, 30/30 endpoints covered, and 0 FAIL lines. Three informational omitted-body notes covered the CV PDF, screening CSV, and schedule CSV responses. |
 
-## 4. What we did not manage / remaining weaknesses
+The build reported `dist/index.html` at 0.40 kB (0.27 kB gzip), `dist/assets/index-nNsrhCVP.css` at 22.79 kB (3.50 kB gzip), and `dist/assets/index-dpd08Qrn.js` at 345.40 kB (102.90 kB gzip). The checker ran against a fresh `node mock/server.mjs` process with `MOCK_SCENARIO=seeded`, `MOCK_MODE=normal`, and `PORT=0`. The process stopped after the check.
 
-**Cross-screen data consistency.** Application Review shows eight applications with only three shortlisted (`CF26-001`, `CF26-003`, and `CF26-008`). Interview Scheduling shows eight shortlisted applications using a separate `APP-*` list. These are not one consistent dataset, so the team should not claim complete workflow-state integration.
+The earlier November 29 audit at `de9d9f7` recorded 23/23 client tests, a 92-module build, 3/3 mock scenarios, and 49/49 checker examples with 30/30 endpoints. Those counts belong to that revision.
 
-**Screenshots and source.** The Campaign and Review screenshots remain the current 1x captures from commit `5020fb1`; Schedule screenshots were refreshed in `59f9481`. Screenshot PNG dimensions match their CSS viewport widths.
+### Recorded browser and validation evidence
 
-**Readability and design uniformity.** Some explanatory text remains smaller than 16px. The three pages use a common CSS file but still reflect independently created visual styles. A documented contrast audit and keyboard walkthrough are not included.
+- [Phúc's full walkthrough](checks/pa3/phuc/final-validation.md), [browser trace](checks/pa3/phuc/final-first-run.json) and [checker evidence](checks/pa3/phuc/final-contract-normal.json) are from the earlier run on `4644c36`.
+- [Phúc's review of Trọng](checks/pa3/phuc/final-review.md), [Trọng's verification metrics](checks/pa3/trong/trong-verification-summary.json) and [Trọng's review of Trung](checks/pa3/trong/review-trung-c5-c6-c7-c11.md).
+- [Lead's earlier integrated Chromium run](AI-LOG.md#pa3-integrated-walkthrough-a3f439f) records the handoffs on `a3f439f`.
+- [Trung’s C7 Retry regression run](AI-LOG.md#november-29-2026--c7-coordinated-retry-base-1d5c6ae) tested the Phase 1 changes based on `1d5c6ae`. Each of the three Retry entry points recovered all failed reads without reloading. PR #25 integrated those changes.
+- [Phúc's screenshots](screenshots/pa3/phuc/) contain 9 captures for C1–C3. [Trọng's screenshots](screenshots/pa3/trong/) contain 12 captures for C4 and C8–C10.
 
-**Other accessibility checks.** This pass did not complete keyboard traversal, screen-reader testing, a full contrast audit, or real-device testing. The W3C screenshots are saved validation artifacts; the live W3C upload was not repeated after the option-label change.
+## 5. Remaining checks and limitations
 
-## 5. What we would do differently
+- The `d2a61d0` rerun covered the automated commands above. Browser, responsive, accessibility, and rendered Nu results are from the linked earlier checks. The full route and viewport matrix, rendered Nu, and the integrated browser flow were not repeated on `d2a61d0`. Trung's screenshots and separate checks folder are missing from the checkout. [Trọng's peer review](checks/pa3/trong/review-trung-c5-c6-c7-c11.md) contains the recorded browser and Nu results for Trung's screens.
+- PR #25 resolved the C7 handoff spacing note. The select-control padding suggestion for C7/C11 remains open. The cited review observed no clipping or overflow. [Trọng's peer review](checks/pa3/trong/review-trung-c5-c6-c7-c11.md)
+- The smoke test of the extracted `24127107-24127311-24127576_95.zip` used the bundled [client build](client/dist/) and the mock from the ZIP. Headless Chromium opened all 20 documented URLs at 360, 768 and 1280 px with no page-level horizontal overflow, and all three C7 Retry buttons recovered the three failed reads without reloading. The extracted files passed 23/23 client tests, 3/3 mock scenarios and 49/49 contract examples across 30/30 endpoints. The ZIP includes Git history and the build and excludes `node_modules/` and `.env`. The full C1–C11 browser walkthrough and rendered Nu checks retain the scope of the earlier evidence above. [Frontend handoff](FRONTEND.md)
 
-First, define one campaign dataset with consistent application IDs, applicant names, shortlisted counts and interview assignments before dividing the work among teammates. Next, maintain shared CSS tokens and component rules from the first screen rather than integrating separate stylesheet versions late in the assignment. Re-run the final checks if any source changes afterward.
+## 6. What we would do differently
+
+- Capture the original prompts and supporting materials at each handoff, with the baseline and observed results, so release documentation can cite them directly. [Prompt brief](brief.md)
+- Add a review checkpoint for cross-feature navigation and simultaneous read failures before release. The C7 browser check showed why one Retry click needs to recover the schedule, list, and selected detail together. [C7 Retry regression check](AI-LOG.md#november-29-2026--c7-coordinated-retry-base-1d5c6ae)
+- Set aside a final verification slot for the rendered route and viewport matrix, Nu, and the extracted ZIP smoke test. Record each run against the revision and package it actually checked.

@@ -1,6 +1,6 @@
 # Campaigns
 
-Campaign contains string `id`, `title`, `description`, `instructions`, `opensOn`, `closesOn`, `club:{id,name}`, and `departments`. Each department has string `id`, `name` and a `positions` array. Positions contain string `id`, `title`, `description`, `requirements` and integer `quota`. The published snapshot has `status: Published` and `acceptingApplications` (boolean). Phase is `NotPublished`, `Upcoming`, `Open`, `Closed` or `PostInterview`. The working copy has `status: Draft`. The mock demo clock is described and exercised in [Schedules](06-schedules.md).
+Campaign contains string `id`, `title`, `description`, `instructions`, `opensOn`, `closesOn`, `club:{id,name}`, and `departments`. Each department has string `id`, `name` and a `positions` array. Positions contain string `id`, `title`, `description`, `requirements` and integer `quota`. The published snapshot has `status: Published` and `acceptingApplications` (boolean). Phase is `NotPublished`, `Upcoming`, `Open`, `Closed` or `PostInterview`. The working copy has `status: Draft`. Preview uses the saved draft locally. In PA4 each snapshot and demo time persist in PostgreSQL. `canAdvance` also requires `DEMO_ADVANCE_ENABLED=true`. The existing [Schedules](06-schedules.md) endpoint describes transitions. PA4 uses the same transition response and refuses advance with `409 DEMO_PHASE_BLOCKED` when disabled.
 
 ## GET /api/campaign/public
 
@@ -86,7 +86,7 @@ Content-Type: application/json
 
 ## PUT /api/campaign/draft
 
-Save the working copy for preview, including the first draft when no published campaign exists. Body requires title (1–120 chars), description and instructions (1–2000 chars each), valid opening and closing dates with opening no later than closing, and nonempty departments and positions (max 30 per array). Department name and position title are 1–120 chars. Position description and requirements are 1–2000 chars. Quota is an integer from 1 to 500. Department and position IDs are unique within their respective collections and match `[a-z0-9-]{1,40}`. The mock assigns the one campaign ID and the fixed SAB club. Invalid fields return 400. Confirmation returns 409 SCHEDULE_LOCKED.
+Save the working copy for preview, including the first draft when no published campaign exists. Body requires title (1–120 chars), description and instructions (1–2000 chars each), valid opening and closing dates with opening no later than closing, and nonempty departments and positions (max 30 per array). Department name and position title are 1–120 chars. Position description and requirements are 1–2000 chars. Quota is an integer from 1 to 500. Department and position IDs are unique within their respective collections and match `[a-z0-9-]{1,40}`. The server assigns the one campaign ID and the fixed SAB club. Invalid fields return 400 and preserve the saved copy. After confirmation, saving returns 409 SCHEDULE_LOCKED.
 
 Request
 
@@ -109,7 +109,7 @@ Content-Type: application/json
 
 ## POST /api/campaign/publish
 
-Publish the saved draft and clear it. Requires no request body. Returns `{campaign}`. The first publication exposes the campaign without creating applications. Publishing a later working copy preserves the campaign ID. 409 NO_DRAFT when missing, SCHEDULE_LOCKED when confirmed, or CAMPAIGN_IN_USE if a submitted position is moved or removed, a submission is outside the revised window, or application dates change after closing. The close date must precede the configured interview date (400 field error).
+Publish the saved draft and clear it as one transaction. Requires no request body. Returns `{campaign}`. The first publication exposes the campaign without creating applications. Publishing a later working copy preserves the campaign ID and stable position references. Returns 409 NO_DRAFT when missing, SCHEDULE_LOCKED when confirmed, or CAMPAIGN_IN_USE if a submitted position is moved or removed, a submission is outside the revised window, or application dates change after closing. The close date must precede the configured interview date (400 field error). A failed publication preserves both snapshots.
 
 Request
 
@@ -129,6 +129,7 @@ Content-Type: application/json
 
 ## Changes
 
+- 2026-12-01 — Specified PA4 persistence, draft preview, atomic publication and failure preservation, position references and the demo enable flag without altering the JSON shape.
 - 2026-11-26 — Initial PA#3 contract for team review.
 - 2026-11-26 — Aligned executable examples with the supplied course checker, including full response fields and canonical endpoint paths.
 

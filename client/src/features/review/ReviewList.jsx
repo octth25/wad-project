@@ -80,9 +80,9 @@ function ReviewPagination({ query, data }) {
   );
 }
 
-export function ReviewList({ read, query, selectedId, headingRef }) {
+export function ReviewList({ read, query, selectedId, headingRef, onRetry }) {
   const { search } = useLocation();
-  const { status, data, error, retry } = read;
+  const { status, data, error } = read;
 
   async function prepareCsv(signal) {
     const csv = await exportScreening(query, signal);
@@ -93,13 +93,13 @@ export function ReviewList({ read, query, selectedId, headingRef }) {
     <section className="panel review-panel" aria-labelledby="review-list-title">
       <h2 id="review-list-title" tabIndex={-1} ref={headingRef}>Danh sách hồ sơ</h2>
       {status === "loading" && <LoadingState message="Đang tải danh sách hồ sơ…" />}
-      {status === "error" && <ErrorState message={error.fields?.page ?? error.message} onRetry={retry} />}
+      {status === "error" && <ErrorState message={error.fields?.page ?? error.message} onRetry={onRetry} />}
       {data && (
         <>
           <div className="review-actions">
             <p>{data.total} hồ sơ phù hợp</p>
             <ReviewDownload key={screeningParams(query, false).toString()} prepare={prepareCsv}
-              filename="clubflow-screening.csv" label="Xuất CSV" saveLabel="Lưu tệp CSV" />
+              filename="clubflow-screening.csv" label="Xuất CSV" saveLabel="Lưu tệp CSV" onRetry={onRetry} />
           </div>
           {data.applications.length === 0 ? (
             <EmptyState message="Không có hồ sơ phù hợp trên trang này." />

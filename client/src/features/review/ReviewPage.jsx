@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
+import { getApplication } from "../../api/applications.js";
 import { getScreening, getScreeningSchedule, readScreeningQuery, updateScreening } from "../../api/screening.js";
 import { ErrorState, LoadingState } from "../../shared/Feedback.jsx";
 import { useAuth } from "../auth/AuthContext.jsx";
@@ -10,7 +11,9 @@ import "./review.css";
 
 function ScheduleHandoff({ available }) {
   const label = "Chuyển sang lập lịch phỏng vấn";
-  if (available) return <Link className="button" to="/executive/schedule">{label}</Link>;
+  if (available) {
+    return <div className="review-handoff"><Link className="button" to="/executive/schedule">{label}</Link></div>;
+  }
   return (
     <div className="review-handoff">
       <button className="button button--quiet" type="button" disabled aria-describedby="review-schedule-unavailable">{label}</button>
@@ -24,9 +27,12 @@ function ReviewSession({ scheduleAvailable }) {
   const { search } = useLocation();
   const query = useMemo(() => readScreeningQuery(search), [search]);
   const loadList = useCallback((signal) => getScreening(query, signal), [query]);
+  const loadDetail = useCallback((signal) => getApplication(signal, id), [id]);
   const [revision, setRevision] = useState(0);
   const list = useReviewRequest(loadList, revision);
   const schedule = useReviewRequest(getScreeningSchedule);
+  const detail = useReviewRequest(id ? loadDetail : null, revision);
+  const canRetryDetail = detail.status === "error" && detail.error.status !== 403 && detail.error.status !== 404;
   const [lockedByServer, setLockedByServer] = useState(false);
   const locked = lockedByServer || schedule.data?.schedule.status === "Confirmed";
   const pendingRequest = useRef(null);
@@ -39,6 +45,12 @@ function ReviewSession({ scheduleAvailable }) {
     if (!id && priorId.current) listHeading.current?.focus();
     priorId.current = id;
   }, [id]);
+
+  function retryFailedReads() {
+    if (schedule.status === "error") schedule.retry();
+    if (list.status === "error") list.retry();
+    if (canRetryDetail) detail.retry();
+  }
 
   async function update(applicationId, changes) {
     if (pendingRequest.current || locked || schedule.status !== "ready") return null;
@@ -68,12 +80,13 @@ function ReviewSession({ scheduleAvailable }) {
       {locked && <p role="status">Lịch phỏng vấn đã xác nhận. Hồ sơ chỉ có thể xem.</p>}
       {schedule.status === "loading" && <LoadingState message="Đang kiểm tra trạng thái lịch phỏng vấn…" />}
       {schedule.status === "error" && <ErrorState message={"Không kiểm tra được trạng thái lịch: " + schedule.error.message}
-        onRetry={schedule.retry} />}
+        onRetry={retryFailedReads} />}
       <ReviewFilters key={search} query={query} errors={list.error?.fields} />
       <div className={id ? "review-layout review-layout--selected" : "review-layout"}>
-        <ReviewList read={list} query={query} selectedId={id} headingRef={listHeading} />
+        <ReviewList read={list} query={query} selectedId={id} headingRef={listHeading} onRetry={retryFailedReads} />
         {id && (
-          <ReviewDetail id={id} key={id} revision={revision} canEdit={schedule.status === "ready" && !locked}
+          <ReviewDetail id={id} key={id} read={detail} canRetry={canRetryDetail} onRetry={retryFailedReads}
+            canEdit={schedule.status === "ready" && !locked}
             mutation={{ update, pendingId, busy: pendingId !== null }} />
         )}
       </div>

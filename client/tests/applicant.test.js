@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { File } from "node:buffer";
 import { test } from "node:test";
 import { applyForPosition, downloadApplicationCv } from "../src/api/applications.js";
+import { ApiError } from "../src/api/http.js";
 import {
   encodePdf,
   fieldError,
@@ -68,4 +69,41 @@ test("application API accepts both create and duplicate responses and authentica
     ["/api/applications", "POST", signal],
     ["/api/applications/A%2F01/cv", "GET", signal],
   ]);
+});
+
+test("R3 duplicate conflict provides the existing application for navigation", async (t) => {
+  const fetch = t.mock.method(globalThis, "fetch", async () => Response.json({
+    error: { code: "APPLICATION_ALREADY_EXISTS", message: "Duplicate application.", fields: {}, existingApplicationId: "A01" },
+  }, { status: 409 }));
+  const body = { positionId: "content" };
+
+  assert.deepEqual(await applyForPosition(body), { application: { id: "A01" }, existing: true });
+  assert.equal(fetch.mock.callCount(), 1);
+  assert.equal(fetch.mock.calls[0].arguments[1].body, JSON.stringify(body));
+});
+
+test("R3 invalid duplicate IDs and other submission errors remain errors", async (t) => {
+  const body = { positionId: "events" };
+  const response = t.mock.method(globalThis, "fetch");
+  for (const [status, code, existingApplicationId, fields] of [
+    [409, "APPLICATION_ALREADY_EXISTS", undefined, {}],
+    [409, "APPLICATION_ALREADY_EXISTS", 1, {}],
+    [409, "APPLICATION_ALREADY_EXISTS", "", {}],
+    [409, "APPLICATION_ALREADY_EXISTS", "..", {}],
+    [409, "APPLICATION_ALREADY_EXISTS", "A01/", {}],
+    [400, "APPLICATION_ALREADY_EXISTS", "A01", {}],
+    [409, "APPLICATIONS_NOT_OPEN", "A01", {}],
+    [400, "VALIDATION_ERROR", undefined, { motivation: "Required" }],
+  ]) {
+    response.mock.mockImplementation(async () => Response.json({
+      error: { code, message: "Submission failed.", fields, existingApplicationId },
+    }, { status }));
+    await assert.rejects(applyForPosition(body), (error) => {
+      assert.ok(error instanceof ApiError);
+      assert.equal(error.status, status);
+      assert.equal(error.code, code);
+      assert.deepEqual(error.fields, fields);
+      return true;
+    });
+  }
 });

@@ -307,3 +307,209 @@ By hand: Visually inspected the recaptured `screenshots/schedule-360.png`, `scre
 
 
 
+### Member 2 (Hoàng Quang Trung — 24127576) — PA#3 Implementation Log
+
+Dates use Vietnam time. The original Agent Code prompts are in [Trung’s section of the prompt brief](brief.md#pa3--hoàng-quang-trung-24127576).
+
+#### November 26, 2026 — C11 G1 contract amendment (`e08a3e0`)
+
+**Tool** Codex (Agent Code).
+
+**Asked for** Draft a read-only contract amendment for per-application publication, preserve the default-seed checker sequence, and identify compatibility changes before implementation.
+
+**Kept** The draft records and publishes only eligible shortlisted applications with a confirmed interview and a submitted assessment. The examples save A01 and A02 as drafts, publish A01, check that A02 remains unpublished, retry A01 with the original timestamp, and show one A01 notification. A03 remains CV-rejected.
+
+**Changed** The reviewed amendment replaced batch publication with `POST /api/applications/:id/result/publish`, returning one `{result}`. It updated the endpoint index, documented eligibility conflicts and idempotent retries, and retained the historical entries in both change logs. The contract was committed separately before the mock.
+
+**Rejected** The prior batch publication endpoint and the former final Fail and notification for a CV-rejected application were superseded by the team’s C11 decision.
+
+**Agent Code verification** Parsed the draft in memory with the course checker’s example-pairing and endpoint-index logic. All 10 C11 pairs were recognized and indexed. Source review established that screening, schedule confirmation, and both assessments precede those examples without a reset. HTTP replay and mock integration tests were not run on this read-only draft.
+
+**By hand** Lead independently checked the diff against `pa3` at `c0ca994`, including the order, JSON structure, and index coverage of the 10 examples. That review was a contract check. HTTP replay followed in the mock slice.
+
+#### November 26, 2026 — C11 mock implementation (`671edc5`)
+
+**Tool** Codex (Agent Code).
+
+**Asked for** Implement the reviewed C11 contract in the mock handler and extend its existing integration coverage.
+
+**Kept** Result recording and publication share eligibility checks in contract order. Publishing A01 leaves A02’s draft private. Concurrent and repeated A01 requests preserve the original timestamp and yield one notification. A03 remains `Rejected` without a final result.
+
+**Changed** Added a regression that failed against the old mock with `404 ROUTE_NOT_FOUND`, then implemented the application-scoped route and eligible list. The reviewed change was limited to `mock/routes/results.mjs` and `mock/tests/server.test.mjs`.
+
+**Rejected** Removed the obsolete batch route. The original course checker was retained.
+
+**Agent Code verification** `node --test mock/tests/server.test.mjs` passed 2/2. On a fresh default-seed normal mock, the original `node tools/contract-check.mjs` passed 49/49 examples covering 30/30 endpoints. A separate fresh normal run with `--strict-values` passed all 10 C11 examples and 46/49 overall. Its three failures were existing omitted-body notes promoted to failures for the CV PDF, screening CSV, and schedule CSV. Those downloads returned HTTP 200. The HTTP integration flow exercised the unconfirmed schedule guard. It did not inject an inconsistent confirmed schedule with a missing assignment.
+
+**By hand** Lead independently reran both integration tests and the course checker, confirmed 49/49 with 30/30 endpoints, and observed the same three strict-mode download failures with all 10 C11 cases passing.
+
+#### November 26, 2026 — C5 Apply and C6 My Applications (`634cea4`)
+
+**Tool** Codex (Agent Code).
+
+**Asked for** Build Applicant-only application submission, list, and detail routes against the reviewed API, including validation, duplicate handling, and authenticated CV access.
+
+**Kept** The submitted application ID controls navigation. A new valid submission returns `201`. A duplicate returns `200` and opens the existing application even after closure. C6 displays confirmed interviews and published results from the API and keeps CV rejection distinct from a final Fail.
+
+**Changed** Added an Applicant-home entry because the public C1 campaign screen was absent on this base. A browser assertion initially sampled the slow-mode loading state too early. The rerun waited for the loading element. The implementation stayed within the Applicant feature, API module, route registration, and tests.
+
+**Rejected** No additional implementation was rejected during review.
+
+**Agent Code verification** `npm --prefix client test` passed 8/8 and `npm --prefix client run build` succeeded. Chromium checked sign-in return, role denial, reload and Back, separate A01/A02 details, valid 300-word submission and duplicate-click prevention, and rejection of 301 words, invalid PDFs, and PDFs over 5 MiB. A real closed-window `409` retained all inputs including the file. An injected contract-shaped `400` exercised dotted field errors. Chromium also checked authenticated PDF download and URL cleanup, confirmed and published visibility, and absence of Executive notes. All four mock modes and 15 route/width combinations at 360, 768, and 1280 px were checked, along with accessible labels, keyboard order, and in-place Retry. Rendered Nu and switching between two Applicant accounts were not verified.
+
+**By hand** Lead independently reran 8/8 client tests and the build and checked Chromium sign-in return, A01/A02 separation, CV download, 300/301-word boundaries, A03 creation, duplicate A01, closed-window retention, and overflow at the three widths. After the C1 link landed, Lead separately verified Visitor Apply → sign-in → C5 and that C6 listed both applications on the `3265f7c` first-run integration.
+
+#### November 26, 2026 — C7 Executive Application Review (`43dc102`)
+
+**Tool** Codex (Agent Code).
+
+**Asked for** Build the Executive review list and detail routes with API totals, URL-backed search and paging, complete CSV export, per-application decisions and notes, and a confirmed-schedule lock.
+
+**Kept** The list and inline detail can be read together. Search, filter, sort, and page survive open, close, Back, and reload. CSV exports all matches regardless of the visible page. Screening and notes affect only the selected application, and a note can be cleared.
+
+**Changed** An edited note is saved atomically with its screening decision. The initial browser assertion could sample the previous panel during navigation. Scoping it to the newly selected application made the rerun pass. At slice review, the scheduling handoff appeared after shortlisting with an explanation because Trọng’s route was absent. Integration later enabled the link.
+
+**Rejected** No additional implementation was rejected during review.
+
+**Agent Code verification** Client tests passed 10/10 and the production build succeeded. Chromium checked the Executive guard, URL history, campaign totals, paging, filtered CSV, authenticated PDF, distinct A01/A02 decisions and notes, and note clearing. A simulated `400` and a real stale-state `409 SCHEDULE_LOCKED` preserved the draft. Reload showed read-only state after confirmation. Normal, slow, error, and empty modes passed, including stale list/detail cancellation and in-place Retry. At 360 and 768 px the list and detail stacked, and at 1280 px they were side by side. Label, keyboard, tap-target, and overflow checks passed. Rendered Nu was not verified on this slice.
+
+**By hand** Lead independently reran 10/10 client tests and the build. Chromium review covered all four modes and the three widths, filter/page persistence, export across pages, A02 changes leaving A01 intact, and preservation of a draft note when the confirmed schedule blocked a write.
+
+#### November 27, 2026 — C11 client results and notifications (`c2700aa`)
+
+**Tool** Codex (Agent Code).
+
+**Asked for** Add guarded Executive results and Applicant notifications routes using the per-application publication contract and link notifications to the correct C6 detail.
+
+**Kept** Each Executive row tracks its saved and unsaved decisions separately. Publication requires an assessment and a saved decision matching the current selection. Pending, unassessed, and published rows prevent the applicable writes. The Applicant receives published outcomes linked by application ID.
+
+**Changed** Updated the C11 route documentation to the per-application endpoint and added signed-in home links. An initial browser assertion matched both a rendered outcome and a select option. The corrected selector targeted the rendered outcome and the full rerun passed.
+
+**Rejected** No additional implementation was rejected during review.
+
+**Agent Code verification** Client tests passed 12/12 and the production build succeeded. Chromium checked the two role guards and sign-in return paths, no results before confirmation, awaiting-assessment state, duplicate-click prevention, and draft retention on a simulated failed save. A simulated lost reply after publishing A01 exercised a real retry. The original timestamp and one A01 notification were preserved. A02 remained private until its independent Fail publication, and both notifications opened their matching C6 details. A03 stayed outside C11. Normal, slow, error, and empty modes passed, including cancellation of an abandoned read and mutation, Retry without page reload, and keyboard, label, tap-target, and overflow checks at all three widths. C8–C10 prerequisites were prepared through documented mock APIs because those screens were absent on this base. Rendered Nu and isolation between two Applicant accounts were not verified.
+
+**By hand** Lead independently reran 12/12 client tests and the production build. Chromium verified failed-save retention, per-application publication, A02 remaining a draft after A01 publication, the matching C6 notification link, and A03 exclusion. Lead also exercised four modes and checked overflow at the three widths with API-prepared prerequisites.
+
+<a id="pa3-integrated-walkthrough-a3f439f"></a>
+
+#### November 28, 2026 — Lead’s integrated Chromium walkthrough (`a3f439f`)
+
+**Tool** Codex (Lead), headless Chromium via Playwright, Vite preview, and the project mock.
+
+**Asked for** Verify C1–C11 on the integrated `pa3` revision after the C1 Apply and C7 scheduling handoffs landed.
+
+**Kept** Lead used one fresh mock process with `MOCK_SCENARIO=first-run` and `MOCK_MODE=normal`. The roles had separate browser contexts sharing the same mock state. All state changes went through the UI.
+
+**Changed** An early harness attempt matched an application ID in both its row and the overlap warning. The successful run targeted the application-ID cell. The application code required no change for that retry.
+
+**Rejected** The first harness attempt was superseded by the corrected full run.
+
+**By hand** Lead built a snapshot with `npm --prefix client run build` and observed C1–C11 pass. Student A returned to C5 after sign-in and submitted A01, A02, and A03. Duplicate Content opened A01. C7 screened the applications and opened scheduling. C9 identified pending, overlapping, and unassigned blockers before confirmation. C10 checked assessment timing and interviewer access. After separate C11 publications, Student A saw the matching outcome and notification for each application. CV-rejected A03 remained outside C11.
+
+**Evidence and limits** The entry above records Lead’s run on `a3f439f`. See [Phúc's committed walkthrough and verification](checks/pa3/phuc/final-validation.md) for a separate run on `4644c36`. Lead's run did not repeat all mock modes, all route/viewport pairs, rendered Nu, or the default-seed contract checker.
+
+#### November 29, 2026 — C7 coordinated Retry (base `1d5c6ae`)
+
+**Tool** Codex (Agent Code), with a headless Chromium regression check against isolated mock processes.
+
+**Asked for** Implement Phase 1 of Lead’s dispatched handoff. Any visible C7 Retry should recover the failed schedule, screening list, and selected detail reads together. Successful and pending reads should continue as before. Add the enabled scheduling link’s spacing wrapper and update Trung’s documentation. The exact dispatch is recorded in [the prompt brief](brief.md#november-29-2026--c7-retry-and-documentation-phase-1). Phase 2 was completed subsequently on `pa3`.
+
+**Kept** The existing role guard, detail `403` and `404` behavior, URL filters, abort handling, and mutation-driven refresh. PDF and CSV retain their own download retry.
+
+**Changed** Before the fix, restarting the error mock and clicking schedule Retry recovered only the schedule. The list and selected detail remained in error. The review page now coordinates the three reads, and the enabled C8 link uses the same `review-handoff` wrapper as the unavailable state.
+
+**Rejected** A page refresh or unconditional refetch would have restarted successful and pending reads. Recovery is limited to the current failed, retryable reads.
+
+**Agent Code verification** `npm.cmd --prefix client test` passed 23/23, and `npm.cmd --prefix client run build` succeeded. Chromium at `/executive/applications/A01` exercised the schedule, screening list, and A01 detail Retry buttons from three fresh error states. Each run produced three initial HTTP 500s, then one HTTP 200 per read after restarting only the same-port mock in normal mode and clicking one button. The list and A01 detail became visible, schedule status enabled editing, and the original document and filter URL were retained. Additional cases left a successful list and a pending, forbidden, or missing detail read alone, exercised PDF and CSV Retry, verified the mutation refresh and C8 wrapper, and confirmed that closing the drawer aborts its pending detail read. The pending-read harness needed a persistent interceptor before it could hold the request reliably. The contract and mock diff was empty. Nu and the full release walkthrough were outside this check.
+
+**By hand** Lead reviewed the seven-file diff, reran the 23 client tests and production build, and independently verified all three Retry buttons in headless Chromium at /executive/applications/A01?q=A01. Each click recovered the three failed reads with one HTTP 200 per read, restored the list and detail, and enabled note editing. The document and filtered URL stayed in place.
+
+#### November 28, 2026 — Phúc's final walkthrough and checks (`4644c36`)
+
+**Tool** Codex, headless Chrome via Playwright, Vite preview, and the project mock.
+
+**Asked for** Verify the integrated PA3 flow and rerun the original checker from a fresh mock.
+
+**Kept** The course checker, API contracts and application code. The browser run kept one first-run mock from the empty campaign through per-application publication. The checker used a separate fresh default seed.
+
+**Changed** Linked the recorded walkthrough, browser evidence and default-seed checker output in FRONTEND.md.
+
+**Rejected** None.
+
+**Verification** Ran the production build, 23/23 client tests, 3/3 mock scenarios and the original checker with 49/49 passing examples. Chrome completed the C1–C11 path with four accounts and checked 19 direct routes. Results are recorded in `checks/pa3/phuc/final-validation.md`.
+
+#### November 28, 2026 — Phúc's peer review of Trọng (`4644c36`)
+
+**Tool** Codex and headless Chrome via Playwright.
+
+**Asked for** Review Trọng's C4 and C8–C10 in the integrated PA3 build.
+
+**Kept** The feature code and mock unchanged.
+
+**Changed** Recorded the review cases and limitations in `checks/pa3/phuc/final-review.md`.
+
+**Rejected** None.
+
+**Verification** Checked 12 layout cases, confirmation blockers, post-confirmation write locks, assigned-only interviews and PDF access, internal note privacy, and assessment timing. Nu, Accessibility tree inspection and release packaging were outside this run.
+
+#### November 28, 2026 — Trọng's peer review of Trung (`4644c36`) and PA#3 release documentation (`brief.md`, `SELF_ASSESSMENT_REPORT.md`)
+
+**Tool** Antigravity (Gemini), headless Chrome, and live W3C Nu HTML Checker.
+
+**Asked for** Perform a read-only peer review of Trung's C5/C6, C7, and C11 features (with focus on C7 → C8 and C10 → C11 handoffs) and record evidence in `checks/pa3/trong/review-trung-c5-c6-c7-c11.md`; then update `brief.md` with Trọng's PA#3 prompts and rewrite `SELF_ASSESSMENT_REPORT.md` for PA#3 grounded strictly in verified repository files and test outputs.
+
+**Kept** Preserved all teammates' source code, `docs/api/`, `mock/`, `client/src/`, `brief.md` sections for Phúc and Trung, and all committed check/screenshot files unchanged.
+
+**Changed** Verified Trung's C5/C6, C7 → C8, and C10 → C11 flows end-to-end in Chromium and W3C Nu (`0` errors/warnings across 6 rendered screens, `0` blocking defects, 2 minor non-blocking CSS polish notes recorded in `checks/pa3/trong/review-trung-c5-c6-c7-c11.md`). Appended Trọng's chronological PA#3 prompts to `brief.md` and replaced the PA#2 `SELF_ASSESSMENT_REPORT.md` with an honest PA#3 self-assessment (`96 / 100`) citing every verified artifact and explicitly deducting for missing `screenshots/pa3/trung/` / `checks/pa3/trung/` captures and the pending ZIP extraction check.
+
+**Rejected** Rejected claiming `100 / 100` or fabricating missing teammate screenshots/checks; kept deductions candid and traceable to files on disk.
+
+**By hand** Verified on `pa3` HEAD (`7d89b08`): `git diff -- docs/api mock client/src` (empty), `npm --prefix client test` (`23/23` passed), `npm --prefix client run build` (`92` modules built), `node --test mock/tests/server.test.mjs` (`3/3` scenarios passed), and programmatic existence verification of every file path cited in `SELF_ASSESSMENT_REPORT.md`.
+
+#### November 29, 2026 — Documentation audit (`de9d9f7`)
+
+**Tool** Codex.
+
+**Asked for** Verify the team's feedback about evidence links, route names and prompt fidelity, and correct the self-assessment with the course rubric.
+
+**Kept** The application, mock, API contracts, original user messages and recorded test evidence.
+
+**Changed** Replaced a missing evidence reference with the committed walkthrough, added team evidence links, documented concrete route examples, removed four reconstructed Phúc prompt blocks, and added the client contract boundary to AGENTS.md. Updated the assessment baseline and reserved one commit-history point because final evidence was regrouped after review and pre-request checkpoints were not verified for every task.
+
+**Rejected** Claiming a revision from the feedback image as the assessment baseline before it was present on `pa3`.
+
+**Verification** On `de9d9f7`, the client tests passed 23/23, Vite built 92 modules, mock tests passed 3/3, and the original default-seed checker passed 49/49 examples and covered 30/30 endpoints. Browser, Nu and ZIP checks were not rerun in this documentation audit.
+
+#### November 29, 2026 — Phase 2 release documentation, extracted-ZIP verification, and final completion (`844b55a`–`9cad8d4`)
+
+**Tool** Codex and Antigravity (Gemini), with headless Chromium and Node.js test/contract runners.
+
+**Asked for** Complete Phase 2 release documentation and build verification on `pa3` (`d2a61d0`), verify the extracted `24127107-24127311-24127576_95.zip` submission archive, and mark all remaining status notes across the PA#3 documents as completed.
+
+**Kept** Preserved all API contracts (`docs/api/`), mock routes (`mock/`), React source (`client/src/`), `client/dist/`, PA#2 root prototype files, and verbatim historical prompts in `brief.md`.
+
+**Changed** Recorded the `d2a61d0` automated reruns and reflection section in `SELF_ASSESSMENT_REPORT.md` (`844b55a`), documented the extracted-ZIP smoke test results in `FRONTEND.md` and `SELF_ASSESSMENT_REPORT.md` (`9cad8d4`), and updated the remaining status notes in `FRONTEND.md`, `AI-LOG.md`, `checks/pa3/README.md`, and `docs/superpowers/plans/2026-11-25-pa3-team-plan.md` to reflect completed release verification.
+
+**Rejected** Rejected modifying historical prompt blocks retroactively or including `node_modules/` or `.env` files in the submission archive.
+
+**Verification** On the extracted `24127107-24127311-24127576_95.zip` package, verified clean `.git` history and bundled `client/dist/`, `0` `node_modules/` entries, `23/23` passing client tests, `3/3` passing mock scenarios, `49/49` passing contract examples across `30/30` endpoints (`0` FAIL lines), headless Chromium direct-route loads across all 20 documented URLs at `360`, `768`, and `1280` px with zero page-level horizontal overflow, and in-place C7 Retry recovery across all three entry points.
+
+## PA#4
+
+### December 1, 2026 — Phúc's scoped Express and React implementation
+
+**Tool** Codex with PowerShell, Git, PostgreSQL 17, Node 22 and 24, and Playwright Chromium. [Actual prompt](brief.md#december-1-2026--local-implementation-and-review-handoff).
+
+**Asked for** Implement Phúc's PA4 platform, C1–C3, auth and 401 recovery, record integration interfaces and evidence, and leave seven local commits for review. Use the agreed R3 behavior and application IDs at the integration boundary.
+
+**Kept** The baseline mock, PA2 prototype, `apps/web`, `apps/api`, original checker and Trung/Trọng contracts. Git diff from `ff91dcd` verified their preservation. Original HTTP and client red assertions from `dd31c85` were preserved.
+
+**Changed** `1ef75f0` set up Express, PostgreSQL migrations and the HTTP fixture harness. `d5dc566` recorded auth/campaign contracts and peer interfaces first. `dd31c85` captured the initial missing endpoints and unresolved active-session 401. `37cb1cd` added JWT, roles and the hashed demo accounts. `9beb433` added atomic draft/publication, demo progression and position references. `e6d2278` handled current-session expiry and refetched the server's campaign phase after publish.
+
+**Corrections verified** The initial protected 401 regression returned `'active-token'` instead of `null`. Shared invalidation now clears the active session and signals React, while the retained late-401 test and a paused real response verify the new login survives. The inherited campaign editor inferred demo advancement after publish. It now refreshes state from Express, and a Chromium check with the feature disabled verifies that publish leaves the advance control unavailable. The first bootstrap test attempt hit sandbox `EACCES` before assertions. The red checkpoint was captured after retrying over verified local loopback. The npm test runner accepts a local `.env`, verified with a temporary file and with an exported database URL in separate runs.
+
+**Validation** Original red HTTP run 2/10 passed and client 2/3 passed. Final HTTP 10/10, client 26/26, mock 3/3, Vite build and real Chromium passed. The unchanged checker gave 5/5 for Auth and 6/6 for Campaign on separate fresh standard profiles. Node 22 runtime verified twice-seed stability, restart without seed and the campaign row lock with a fixture confirmation. [Red evidence](checks/pa4/phuc/red.md) · [Review results and commands](checks/pa4/phuc/review.md).
+
+**Rejected** Reporting fixture behavior as proof of the owner applications or scheduling services. No local PA4 owner implementation for Trung was available for peer review. Full aggregate checks, live CV and domain ownership, C4–C11, the constrained Linux image and the extracted PA4 ZIP await integration.
+

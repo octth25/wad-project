@@ -1,0 +1,37 @@
+{
+  "mode": "runtime",
+  "node": "v22.23.5",
+  "result": "PASS",
+  "postgres": "17.12",
+  "firstSeed": "Seed complete (standard).",
+  "secondSeed": "Seed complete (standard).",
+  "users": 5,
+  "positions": 3,
+  "stableSeedRowsAndHashes": true,
+  "readyMs": 293,
+  "restartMs": 346,
+  "persisted": {
+    "published": "Persisted publication",
+    "draft": "Persisted working copy",
+    "now": "2026-10-31T00:00:00+07:00",
+    "phase": "Closed"
+  },
+  "lockProbe": {
+    "fixtureConfirmation": true,
+    "publicationWaited": true,
+    "subsequentStatus": 409,
+    "code": "SCHEDULE_LOCKED"
+  },
+  "firstRun": {
+    "campaign": 404,
+    "emptyPositions": true
+  },
+  "isolatedChecker": {
+    "01-auth.md": {
+      "exit": 0
+    },
+    "02-campaigns.md": {
+      "exit": 0
+    }
+  }
+}

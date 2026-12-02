@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { Router } from "express";
 import { createAuth } from "../middleware/auth.mjs";
 import { HttpError } from "../middleware/errors.mjs";
+import { listClubWindows } from "../repositories/interview-setup.mjs";
 import { applicantApplications, applicationDetail } from "../services/application-records.mjs";
 import { validateSubmission } from "../services/application-submission.mjs";
 import { withCampaignTransaction } from "../services/campaign-state.mjs";
@@ -11,6 +12,14 @@ import { withCampaignTransaction } from "../services/campaign-state.mjs";
 export function createApplicationRouter({ pool, config, clock }) {
   const router = Router({ caseSensitive: true });
   const applicant = createAuth({ pool, config }).requireRole("Applicant");
+
+  router.get("/application-options", applicant, async (_req, res) => {
+    const options = await withCampaignTransaction(pool, async (db, state) => {
+      if (!state.published) throw new HttpError(404, "CAMPAIGN_NOT_PUBLISHED", "There is no published campaign.");
+      return { campaignId: state.id, date: state.interviewDate, windows: await listClubWindows(db) };
+    });
+    res.json(options);
+  });
 
   router.get("/applications/mine", applicant, async (req, res) => {
     const applications = await withCampaignTransaction(pool, (db, state) =>
@@ -46,7 +55,8 @@ export function createApplicationRouter({ pool, config, clock }) {
         if (clock.fromState(state).phase !== "Open") {
           throw new HttpError(409, "APPLICATIONS_NOT_OPEN", "This campaign is not accepting new applications.");
         }
-        const submission = validateSubmission(body, req.user);
+        const windows = await listClubWindows(db);
+        const submission = validateSubmission(body, req.user, windows);
         const { rows: [counter] } = await db.query(`
           UPDATE application_counters SET next_number = next_number + 1
           WHERE campaign_id = $1 RETURNING next_number - 1 AS number`, [state.id]);

@@ -1,5 +1,7 @@
 import { campaignId } from "./campaign-state.mjs";
 import { HttpError } from "../middleware/errors.mjs";
+import { confirmedInterviewProjections } from "../repositories/assessments.mjs";
+import { publishedApplicationResults } from "../repositories/results.mjs";
 
 const applicationSelect = `SELECT a.*, c.name AS cv_name, c.media_type, c.size
   FROM applications a JOIN application_cvs c ON c.application_id = a.id
@@ -19,8 +21,7 @@ export async function applicantApplications(db, state, applicantId) {
     FROM applications a JOIN application_cvs c ON c.application_id = a.id
     WHERE a.campaign_id = $1 AND a.applicant_id = $2
     ORDER BY a.id`, [state.id, applicantId]);
-  const titles = positionTitles(state);
-  return rows.map((row) => projectApplication(row, titles));
+  return projectApplications(db, state, rows);
 }
 
 function positionTitles(state) {
@@ -40,10 +41,21 @@ function projectApplication(row, titles) {
   };
 }
 
+async function projectApplications(db, state, rows) {
+  const titles = positionTitles(state);
+  const ids = rows.map(({ id }) => id);
+  const interviews = state.locked ? await confirmedInterviewProjections(db, state.id, ids) : new Map();
+  const published = state.locked ? await publishedApplicationResults(db, state.id, ids) : new Map();
+  return rows.map((row) => ({
+    ...projectApplication(row, titles), interview: interviews.get(row.id) ?? null, result: published.get(row.id) ?? null,
+  }));
+}
+
 export async function executiveApplication(db, state, id) {
   const { rows: [row] } = await db.query(`${applicationSelect} AND a.id = $2`, [state.id, id]);
-  const titles = positionTitles(state);
-  return row && { ...projectApplication(row, titles), internalNote: row.internal_note };
+  if (!row) return undefined;
+  const [application] = await projectApplications(db, state, [row]);
+  return { ...application, internalNote: row.internal_note };
 }
 
 export async function applicationDetail(db, state, id, user) {
@@ -52,20 +64,20 @@ export async function applicationDetail(db, state, id, user) {
   if (user.role !== "Executive" && row.applicant_id !== user.id) {
     throw new HttpError(403, "FORBIDDEN", "You do not have permission to read this application.");
   }
-  const application = projectApplication(row, positionTitles(state));
+  const [application] = await projectApplications(db, state, [row]);
   return user.role === "Executive" ? { ...application, internalNote: row.internal_note } : application;
 }
 
 export async function screeningApplications(db, state) {
   const { rows } = await db.query(applicationSelect, [state.id]);
-  const titles = positionTitles(state);
   const stats = {
     applications: rows.length, applicants: new Set(rows.map(({ applicant_id }) => applicant_id)).size,
     pending: 0, shortlisted: 0, rejected: 0,
   };
   for (const row of rows) stats[row.screening_status.toLowerCase()]++;
+  const applications = await projectApplications(db, state, rows);
   return {
-    applications: rows.map((row) => ({ ...projectApplication(row, titles), internalNote: row.internal_note })),
+    applications: applications.map((application, index) => ({ ...application, internalNote: rows[index].internal_note })),
     stats,
   };
 }

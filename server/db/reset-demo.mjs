@@ -5,7 +5,7 @@ const demoTables = [
   "interview_windows", "interview_rooms", "interview_room_windows", "interview_setups",
   "interview_setup_rooms", "interview_setup_interviewers", "interview_setup_interviewer_positions",
   "interview_setup_interviewer_windows", "interview_schedules", "schedule_assignments",
-  "confirmed_interviews", "interview_assessments", "users", "seed_profiles",
+  "confirmed_interviews", "interview_assessments", "application_results", "users", "seed_profiles",
 ];
 
 export async function resetDemoRows(db) {

@@ -22,8 +22,9 @@ export function validateSubmission(body, user, windows) {
       !availabilityIds.every((id) => knownWindows.has(id))) {
     fields.availabilityIds = "Choose one or more distinct club windows.";
   }
-  if (typeof cv?.name !== "string" || !cv.name.trim() || cv.name.trim().length > 120 ||
-      !/\.pdf$/iu.test(cv.name.trim()) || /[\\/\u0000-\u001f\u007f]/u.test(cv.name) || !cv.name.isWellFormed()) {
+  const cvName = typeof cv?.name === "string" ? cv.name.split(/[\\/]/u).at(-1).trim() : "";
+  if (typeof cv?.name !== "string" || !cvName || cv.name.trim().length > 120 ||
+      !/\.pdf$/iu.test(cvName) || /[\u0000-\u001f\u007f]/u.test(cv.name) || !cv.name.isWellFormed()) {
     fields["cv.name"] = "Use a PDF filename up to 120 characters.";
   }
   if (cv?.mediaType !== "application/pdf") fields["cv.mediaType"] = "Upload a PDF.";
@@ -41,6 +42,6 @@ export function validateSubmission(body, user, windows) {
   return {
     student: { name: student.name.trim(), studentId: student.studentId.trim(), email: user.email },
     motivation: motivation.trim(), availabilityIds,
-    cv: { name: cv.name.trim(), mediaType: cv.mediaType, bytes },
+    cv: { name: cvName, mediaType: cv.mediaType, bytes },
   };
 }

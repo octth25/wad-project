@@ -460,3 +460,72 @@ test("R2 C5 submission accepts a persisted evening catalog window independently 
     assert.deepEqual(stored.rows, [{ applicant_id: "U-STUDENT-A", position_id: "events", availability_ids: ["evening"] }]);
   });
 });
+
+test("S5 public CV basenames remain independent of generated private storage", async (t) => {
+  for (const [label, name] of [
+    ["plain basename", "demo-cv.pdf"],
+    ["portfolio folder label with slash", "portfolio/demo-cv.pdf"],
+    ["portfolio folder label with backslash", "portfolio\\demo-cv.pdf"],
+  ]) {
+    await t.test(label, async (attempt) => {
+      await withHttpApp(attempt, applicationFixture, async (fixture) => {
+        const { request, pool, uploadDir, baseUrl } = fixture;
+        const { token, bytes } = await ready(attempt, fixture);
+        const before = await snapshot(fixture);
+        const body = eventsRequest(bytes);
+        body.cv.name = name;
+        const response = await request("/applications", { method: "POST", token, body });
+        attempt.diagnostic("S5 POST /api/applications: HTTP " + response.status + ", code " +
+          response.data.error?.code + ", field keys " + JSON.stringify(Object.keys(response.data.error?.fields ?? {})) + ".");
+        assert.equal(response.status, 201);
+        assert.equal(response.data.existing, false);
+        assert.equal(response.data.application.id, "A04");
+        assert.equal(response.data.application.screeningStatus, "Pending");
+        assert.equal(response.data.application.cv.name, "demo-cv.pdf");
+        const { rows: [cv] } = await pool.query("SELECT * FROM application_cvs WHERE application_id=$1", ["A04"]);
+        assert.ok(cv);
+        assert.match(cv.storage_key, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.pdf$/i);
+        assert.notEqual(cv.storage_key, name);
+        assert.notEqual(cv.storage_key, cv.name);
+        assert.equal(cv.name, "demo-cv.pdf");
+        assert.equal(cv.media_type, "application/pdf");
+        assert.equal(cv.size, bytes.length);
+        assert.deepEqual(await readFile(join(uploadDir, cv.storage_key)), bytes);
+        const after = await snapshot(fixture);
+        assert.equal(after.applications.length, before.applications.length + 1);
+        assert.equal(after.cvs.length, before.cvs.length + 1);
+        assert.equal(after.uploads.length, before.uploads.length + 1);
+        assert.deepEqual(after.applications.filter(({ id }) => id !== "A04"), before.applications);
+        assert.deepEqual(after.cvs.filter(({ application_id }) => application_id !== "A04"), before.cvs);
+        assert.deepEqual(after.uploads.filter(({ path }) => before.uploads.some((prior) => prior.path === path)), before.uploads);
+        assert.equal(before.counters[0].next_number, 4);
+        assert.deepEqual(after.counters, before.counters.map((counter) => ({ ...counter, next_number: 5 })));
+        const created = after.applications.find(({ id }) => id === "A04");
+        assert.equal(created.applicant_id, "U-STUDENT-A");
+        assert.equal(created.position_id, "events");
+        const extra = after.uploads.filter(({ path }) => !before.uploads.some((prior) => prior.path === path));
+        assert.deepEqual(extra, [{
+          path: cv.storage_key, sha256: createHash("sha256").update(bytes).digest("hex"),
+        }]);
+        const downloaded = await fetch(baseUrl + "/api/applications/A04/cv", {
+          headers: { Authorization: "Bearer " + token },
+        });
+        const pdf = Buffer.from(await downloaded.arrayBuffer());
+        const error = downloaded.headers.get("content-type")?.includes("application/json")
+          ? JSON.parse(pdf.toString("utf8")).error : undefined;
+        attempt.diagnostic("S5 GET /api/applications/A04/cv: HTTP " + downloaded.status + ", code " +
+          error?.code + ", field keys " + JSON.stringify(Object.keys(error?.fields ?? {})) + ".");
+        assert.equal(downloaded.status, 200);
+        assert.equal(downloaded.headers.get("content-type"), "application/pdf");
+        const disposition = downloaded.headers.get("content-disposition");
+        assert.match(disposition, /^attachment(?:;|$)/i);
+        const filename = /(?:^|;)\s*filename=(?:"([^"]*)"|([^;\s]+))/i.exec(disposition);
+        assert.ok(filename);
+        assert.equal(filename[1] ?? filename[2], "demo-cv.pdf");
+        assert.equal(disposition.includes(cv.storage_key), false);
+        assert.equal(disposition.includes(uploadDir), false);
+        assert.deepEqual(pdf, bytes);
+      });
+    });
+  }
+});

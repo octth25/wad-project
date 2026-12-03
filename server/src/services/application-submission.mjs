@@ -1,13 +1,11 @@
-import { demoData } from "../../db/demo-data.mjs";
 import { invalid } from "../middleware/errors.mjs";
 import { requiredText } from "../validation.mjs";
 
 const maxPdfBytes = 5 * 1024 * 1024;
 const maxBase64Length = 4 * Math.ceil(maxPdfBytes / 3);
-// Use the shared demo windows until Interview Setup supplies the persisted catalog.
-const knownWindows = new Set(demoData().windows.map(({ id }) => id));
 
-export function validateSubmission(body, user) {
+export function validateSubmission(body, user, windows) {
+  const knownWindows = new Set(windows.map(({ id }) => id));
   const { student, motivation, availabilityIds, cv } = body;
   const fields = {};
   requiredText(fields, student, "name", 120, "student.");

@@ -337,3 +337,126 @@ test("C7 application detail exposes Executive note, preserves owner privacy and 
     }
   });
 });
+
+const c5StandardWindows = [
+  { id: "morning", startsAt: "09:00", endsAt: "11:00" },
+  { id: "afternoon", startsAt: "13:00", endsAt: "15:00" },
+];
+
+async function c5EveningWindow(t, pool) {
+  const inserted = await pool.query(
+    "INSERT INTO interview_windows (id, starts_at, ends_at, sort_order) VALUES ($1,$2,$3,$4)",
+    ["evening", "17:00", "18:00", 3],
+  );
+  assert.equal(inserted.rowCount, 1);
+  assert.deepEqual((await pool.query("SELECT * FROM interview_windows WHERE id=$1", ["evening"])).rows, [
+    { id: "evening", starts_at: "17:00", ends_at: "18:00", sort_order: 3 },
+  ]);
+  t.diagnostic("C5 fixture ready: unreferenced evening window inserted and read back after ready() reseeding.");
+}
+
+async function c5Options(t, request, token) {
+  const response = await request("/application-options", { token });
+  t.diagnostic("C5 target GET /api/application-options: HTTP " + response.status + ", code " + response.data.error?.code + ".");
+  return response;
+}
+
+test("C5 standard application options expose exact catalog, enforce Applicant role and remain readable Closed", async (t) => {
+  await withHttpApp(t, applicationFixture, async (fixture) => {
+    const { request } = fixture;
+    const { token, executive } = await ready(t, fixture);
+    const expected = { campaignId: "sab-2026", date: "2026-11-05", windows: c5StandardWindows };
+    const response = await c5Options(t, request, token);
+    assert.equal(response.status, 200);
+    assert.deepEqual(response.data, expected);
+    const anonymous = await c5Options(t, request);
+    assert.equal(anonymous.status, 401);
+    assert.equal(anonymous.data.error.code, "UNAUTHENTICATED");
+    assert.deepEqual(anonymous.data.error.fields, {});
+    const invalidToken = await c5Options(t, request, "invalid-token");
+    assert.equal(invalidToken.status, 401);
+    assert.equal(invalidToken.data.error.code, "UNAUTHENTICATED");
+    assert.deepEqual(invalidToken.data.error.fields, {});
+    const interviewer = await login(request, demoEmails.interviewer);
+    assert.equal(interviewer.status, 200);
+    assert.equal(interviewer.data.user.role, "Interviewer");
+    assert.ok(interviewer.data.token);
+    for (const auth of [executive, interviewer.data.token]) {
+      const refused = await c5Options(t, request, auth);
+      assert.equal(refused.status, 403);
+      assert.equal(refused.data.error.code, "FORBIDDEN");
+      assert.deepEqual(refused.data.error.fields, {});
+    }
+    await closeCampaign(t, request, executive);
+    const closed = await c5Options(t, request, token);
+    assert.equal(closed.status, 200);
+    assert.deepEqual(closed.data, expected);
+  });
+});
+
+test("C5 first-run application options return specific CAMPAIGN_NOT_PUBLISHED after successful login", async (t) => {
+  await withHttpApp(t, async ({ pool, config }) => {
+    await seed(pool, config, { profile: "first-run", components: domainSeedComponents });
+    return { routerFactories: domainRouterFactories };
+  }, async ({ request, pool }) => {
+    const applicant = await login(request, demoEmails.studentA);
+    assert.equal(applicant.status, 200);
+    assert.equal(applicant.data.user.role, "Applicant");
+    assert.equal(typeof applicant.data.token, "string");
+    assert.ok(applicant.data.token);
+    const { rows: [campaign] } = await pool.query("SELECT published FROM campaign_state WHERE id=$1", ["sab-2026"]);
+    assert.equal(campaign.published, null);
+    assert.equal((await pool.query("SELECT * FROM applications")).rowCount, 0);
+    t.diagnostic("C5 first-run readiness passed: real Applicant login 200/token/role, unpublished campaign and no applications.");
+    const response = await c5Options(t, request, applicant.data.token);
+    assert.equal(response.status, 404);
+    assert.equal(response.data.error.code, "CAMPAIGN_NOT_PUBLISHED");
+    assert.deepEqual(Object.keys(response.data), ["error"]);
+    assert.deepEqual(Object.keys(response.data.error).sort(), ["code", "fields", "message"]);
+    assert.equal(typeof response.data.error.message, "string");
+    assert.ok(response.data.error.message.trim());
+    assert.deepEqual(response.data.error.fields, {});
+  });
+});
+
+test("C5 application options read the persisted complete catalog and updated Interview Setup date", async (t) => {
+  await withHttpApp(t, applicationFixture, async (fixture) => {
+    const { request, pool } = fixture;
+    const { token, executive } = await ready(t, fixture);
+    await c5EveningWindow(t, pool);
+    const initial = await request("/interview-setup", { token: executive });
+    t.diagnostic("C5 prerequisite GET /api/interview-setup: HTTP " + initial.status + ", code " + initial.data.error?.code + ".");
+    assert.equal(initial.status, 200);
+    assert.equal(initial.data.setup.date, "2026-11-05");
+    const revised = { ...initial.data.setup, date: "2026-11-08" };
+    const updated = await request("/interview-setup", { method: "PUT", token: executive, body: revised });
+    t.diagnostic("C5 prerequisite PUT /api/interview-setup: HTTP " + updated.status + ", code " + updated.data.error?.code + ".");
+    assert.equal(updated.status, 200);
+    assert.deepEqual(updated.data.setup, revised);
+    t.diagnostic("C5 setup date change succeeded through the real Executive API before the options target.");
+    const response = await c5Options(t, request, token);
+    assert.equal(response.status, 200);
+    assert.deepEqual(response.data, {
+      campaignId: "sab-2026", date: "2026-11-08",
+      windows: [...c5StandardWindows, { id: "evening", startsAt: "17:00", endsAt: "18:00" }],
+    });
+  });
+});
+
+test("R2 C5 submission accepts a persisted evening catalog window independently of options GET", async (t) => {
+  await withHttpApp(t, applicationFixture, async (fixture) => {
+    const { request, pool } = fixture;
+    const { token, bytes } = await ready(t, fixture);
+    await c5EveningWindow(t, pool);
+    const body = { ...eventsRequest(bytes), availabilityIds: ["evening"] };
+    const response = await request("/applications", { method: "POST", token, body });
+    t.diagnostic("R2 C5 target POST /api/applications: HTTP " + response.status + ", code " +
+      response.data.error?.code + ", fields " + JSON.stringify(response.data.error?.fields) + ".");
+    assert.equal(response.status, 201);
+    assert.equal(response.data.existing, false);
+    assert.equal(response.data.application.id, "A04");
+    assert.deepEqual(response.data.application.availabilityIds, ["evening"]);
+    const stored = await pool.query("SELECT applicant_id, position_id, availability_ids FROM applications WHERE id=$1", ["A04"]);
+    assert.deepEqual(stored.rows, [{ applicant_id: "U-STUDENT-A", position_id: "events", availability_ids: ["evening"] }]);
+  });
+});

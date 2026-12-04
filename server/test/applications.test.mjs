@@ -529,3 +529,56 @@ test("S5 public CV basenames remain independent of generated private storage", a
     });
   }
 });
+
+test("PA4 application position validation distinguishes malformed and unknown IDs", async (t) => {
+  await withHttpApp(t, applicationFixture, async (fixture) => {
+    const { token } = await ready(t, fixture);
+    const before = await snapshot(fixture);
+    const submit = (body) => fixture.request("/applications", { method: "POST", token, body });
+    const unknown = await submit({ positionId: "unlisted-position" });
+    assert.equal(unknown.status, 404);
+    assert.equal(unknown.data.error.code, "POSITION_NOT_FOUND");
+
+    for (const [label, body] of [
+      ["missing", {}], ["numeric", { positionId: 123 }], ["blank", { positionId: " " }],
+    ]) {
+      await t.test(label, async (attempt) => {
+        const response = await submit(body);
+        attempt.diagnostic("POST /api/applications: HTTP " + response.status + " " + response.data.error?.code);
+        assert.deepEqual(await snapshot(fixture), before);
+        assert.equal(response.status, 400);
+        assert.equal(response.data.error.code, "VALIDATION_ERROR");
+        assert.deepEqual(Object.keys(response.data.error.fields), ["positionId"]);
+      });
+    }
+  });
+});
+
+test("S5 a genuine PDF with a different filename suffix is stored and downloaded as PDF", async (t) => {
+  await withHttpApp(t, applicationFixture, async (fixture) => {
+    const { token, bytes } = await ready(t, fixture);
+    const before = await snapshot(fixture);
+    const body = eventsRequest(bytes);
+    body.cv.name = "portfolio/resume.txt";
+    const response = await fixture.request("/applications", { method: "POST", token, body });
+    t.diagnostic("POST /api/applications: HTTP " + response.status + " " + response.data.error?.code +
+      " fields " + JSON.stringify(Object.keys(response.data.error?.fields ?? {})));
+    assert.equal(response.status, 201);
+    assert.equal(response.data.application.id, "A04");
+    assert.equal(response.data.application.cv.mediaType, "application/pdf");
+    assert.match(response.data.application.cv.name, /^[^\\/]+\.pdf$/iu);
+    const after = await snapshot(fixture);
+    const cv = after.cvs.find(({ application_id }) => application_id === "A04");
+    assert.equal(cv.name, response.data.application.cv.name);
+    assert.match(cv.storage_key, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.pdf$/i);
+    assert.deepEqual(after.uploads.filter(({ path }) => !before.uploads.some((file) => file.path === path)), [
+      { path: cv.storage_key, sha256: createHash("sha256").update(bytes).digest("hex") },
+    ]);
+    const downloaded = await fetch(fixture.baseUrl + "/api/applications/A04/cv", {
+      headers: { Authorization: "Bearer " + token },
+    });
+    assert.equal(downloaded.status, 200);
+    assert.equal(downloaded.headers.get("content-type"), "application/pdf");
+    assert.deepEqual(Buffer.from(await downloaded.arrayBuffer()), bytes);
+  });
+});

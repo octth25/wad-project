@@ -61,7 +61,7 @@ POST /api/interviews/A02/assessment    (int-comms)
 
 Skip standalone setup when replaying after [Applications](04-applications.md), [Screening](05-screening.md), [Schedules](06-schedules.md), and [Assessments](07-assessments.md) in order in the same process. Those examples create A04, reject A03/A04, confirm A01/A02 and submit both assessments. Check that state before continuing. Repeating setup after confirmation would attempt locked screening and duplicate assessments.
 
-An isolated `--only 08-results.md` run does not execute prerequisites from the other files. Prepare them explicitly first, then run the unchanged checker. Aggregate replay retains state across files. These are separate verification modes. Student B credentials/alias and exact seed values remain shared dependencies. No Express or checker execution is claimed here. See the independently reset [C11/R8 HTTP cases](../../checks/pa4/c11-test-cases.md).
+For an isolated replay, complete the API setup above and run `node tools/contract-check.mjs --base http://localhost:3001 --only 08-results.md` against the same Express process. The standard PA4 seed provides Student B credentials through the [demo accounts table](../../BACKEND.md#demo-accounts). Aggregate replay retains state across files. See the independently reset [C11/R8 HTTP cases and verification record](../../checks/pa4/c11-test-cases.md).
 
 ## GET /api/results
 
@@ -85,9 +85,9 @@ Content-Type: application/json
 
 ## PUT /api/results/A01
 
-Executive only. `:id` is a case-sensitive application ID. The JSON object requires `decision` as the string `Pass` or `Fail`. Record or revise an unpublished decision and return `200 {result}`. Returns `400 VALIDATION_ERROR` for invalid fields, including `decision`.
+Executive only. `:id` is a case-sensitive application ID. For a known application, validate the required `decision` field before evaluating eligibility. A missing value or any value other than the strings `Pass` and `Fail` returns `400 VALIDATION_ERROR` with `error.fields.decision`. Record or revise an unpublished valid decision and return `200 {result}`.
 
-Both result mutations return `404 APPLICATION_NOT_FOUND` for an unknown ID. For a known application, check eligibility in this order and return `409` for the first failing condition. The `error.fields` object is empty for each of these errors.
+Both result mutations return `404 APPLICATION_NOT_FOUND` for an unknown ID. For a publish request or a valid record request on a known application, check eligibility in this order and return `409` for the first failing condition. The `error.fields` object is empty for each of these errors.
 
 | Code | Condition |
 |---|---|
@@ -288,6 +288,7 @@ Content-Type: application/json
 
 ## Changes
 
+- 2026-12-04 — Specify that malformed decisions on known applications receive a field error before the result-eligibility checks.
 - 2026-11-26 — Initial PA#3 contract for team review.
 - 2026-11-26 — Aligned executable examples with the supplied course checker, including full response fields and canonical endpoint paths.
 - 2026-11-26 — Included screening-rejected applications in the C11 final outcome flow.

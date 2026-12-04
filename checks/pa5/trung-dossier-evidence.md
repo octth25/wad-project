@@ -24,7 +24,21 @@ Collected on 2026-12-04 from `Trung` at `37e0186`. This packet supplies the Self
 - **Repair and rerun.** Agent Code quoted the plain filename parameter while retaining Express's Unicode handling. `123faa6` contains the corrected route and storage helper. The same focused test passed 10/10 including the parent and nine cases, and the full suite passed 53/53 on the rerun. `git diff 092ef40 123faa6 -- server/test/uploads.test.mjs` is empty. [Fix `123faa6`](https://github.com/octth25/wad-project/commit/123faa60c6bfc4e2ba73537dc3608d59266daf7c)
 - **Provenance and rule outcome.** Codex chat `code`, thread `01a217eb-1abf-7b91-afcd-cd1518612a2d`, turn `01a23bf0-63d0-7740-92ad-2a3d1f1fbf33`, first failing output `exec-0b50b9d5-3276-4423-b460-e7d810206033`. See the [PA4 log entry](../../AI-LOG.md#pa4--trung--authorized-pdf-downloads). The existing PA4 rule to preserve endpoint and response shapes and keep failing regressions was sufficient. The fix introduced no rule change. This is a local automated test-gate incident, with no CI failure claim.
 
-**Reflection for HARNESS.** Establish the test gate first, with a small end-to-end test for each shared response contract. The CV test detected a wire-level mismatch on otherwise successful HTTP requests. The C7 rerun shows why a one-button check should also assert the complete user-visible recovery.
+## Trung's contribution for HARNESS.md
+
+**Team row.** Hoàng Quang Trung (24127576) — PA2 Application Review prototype and responsive verification. PA3 Applicant submission and application history, Executive screening and final results (C5/C6/C7/C11). PA4 Express applications, CVs, screening and results. PA5 incident evidence and peer review of the rules timeline and release evidence.
+
+**5. Self-review**
+
+| Milestone | Assistant mistake and observed check | Fix and rule outcome |
+|---|---|---|
+| PA2 | The Application Review prototype used five headingless `article` elements for statistic cards. W3C Nu reported five warnings. The recorded rerun had zero errors and warnings. | `4527b0a` is the first committed Screen 2 snapshot and contains the five corrected `div` cards. The pre-fix markup was corrected before commit. The existing semantic HTML and Nu verification rules already covered the issue. [Verification record](checks/review-verification.md#html-validation) |
+| PA3 | C7 handled Retry separately for each read. A browser reproduction recovered only the schedule, leaving the screening list and A01 detail failed. The original detector is unverified. | `c76fe47` coordinates failed reads so any Retry button recovers all three without a page reload. The change was local to screen recovery and needed no new rule. [Before-and-after output](checks/pa5/c7-retry-evidence.md) |
+| PA4 | The first Express CV handler returned HTTP 200 with an unquoted attachment filename. The already committed automated HTTP test detected the mismatch during implementation and exited 1. | `123faa6` restored the quoted form while preserving Unicode handling. The unchanged focused tests passed 10/10 and the full suite passed 53/53 on rerun. The existing response-compatibility and regression rule was sufficient. [Recorded test evidence](checks/pa5/trung-dossier-evidence.md#i-03--pa4-cv-download-attachment-header-compatibility) |
+
+**7. What we would change.** Establish the test gate first, with a small end-to-end test for each shared response contract. The CV test detected a header mismatch despite successful HTTP status codes. The C7 rerun shows why the browser check should assert recovery of every affected read after a single click. Make those checks part of the regular test command as soon as the corresponding flows exist.
+
+The evidence links in this contribution are relative to the repository root, where Trọng assembles `HARNESS.md`.
 
 ## AI log preservation
 
@@ -44,3 +58,22 @@ The two tracked versions differ by one historical sentence and a new entry. In t
 | PA4 | `37e0186:AI-LOG.md`, blob `442d1f56d78cbabdc8d8a3d23f27ce156a97d454`, integrated by PA4 PR #43. | Actual submitted PA4 ZIP. Check whether its log is an exact byte prefix of the PA5 release log and record any intervening changes. |
 
 The archive hashes distinguish local copies. They do not establish what Classroom received. The reviewer can verify the recorded incidents now and complete submission provenance when the original artifacts are available.
+
+### Drive archive follow-up — 2026-12-04
+
+Downloaded the PA2 and PA3 ZIPs from the team's shared Drive, hashed each archive and read only the relevant ZIP entries for this comparison. In each ZIP, `wad-project/AI-LOG.md` matches the Git log at the packed revision after normalizing line endings. The original entry bytes of both archives are exact prefixes of the current root log.
+
+| Drive copy | Packed revision | Archive SHA-256 | AI log bytes and SHA-256 |
+|---|---|---|---|
+| [PA2 ZIP, self-assessed 91](https://drive.google.com/file/d/1DVM4LtbMV2LU6tsspZPFNhYlUbxYnQZN/view) | `1d5d1cea908a96ff4665f501ab7bf383254d553e` | `775c71def2a35f9c8307e8dae72cbeba9a434a977fee881ae1ec3d39c097a9fd` | 38,212 · `2f4817da5260cca496d167f6568d5d3646c081bb1dfc432ef03b5ce33ec23e29` |
+| [PA3 ZIP, self-assessed 95](https://drive.google.com/file/d/1CzXQ5TJueRlVGqtKPEhVWkWJQdNw2Ru2/view) | `6c2731435aa61fda8003320471a6a0dfb162958e` | `57e34ef335dded4d305cf5a7ee9cb0e6469ff4867f8aa653151a8b89538e0ea6` | 80,262 · `63900f6cb2507b69632d7a9c0976667b80c4910d831d1c47086f22113847ed92` |
+
+The PA3 Drive ZIP has the same SHA-256 as the Project-folder copy. The earlier `844b55a` ZIP is the distinct local backup. Confirm the Drive copies against the original Classroom attachments or the submitter's records before treating them as submitted copies. The [PA4 Drive folder](https://drive.google.com/drive/folders/1DTvPY4XB0qNfLhSI8d81V94NGo_TKG3V) contained the plan, rubric, project brief and checker materials on December 4. PA4 archive comparison remains pending.
+
+### Rule links for the timeline reviewer
+
+These links record which rules the reviews exercised and when the rules existed. They do not attribute a historical rule change to a later incident.
+
+- **I-01, PA2 semantic HTML.** `4c74f54` added the semantic HTML rule on November 6, before the November 7 review. The Nu warning and markup fix are documented in the [PA2 review record](../review-verification.md#html-validation).
+- **I-02, PA3 client integration boundary.** `9f6d315` added the explicit restriction on changing `docs/api/` or `mock/` during client implementation. The [C7 Retry prompt and review](c7-retry-evidence.md) independently record that scoped client repair. The rule guards the edit boundary, and the Retry fix adds no rule about request coordination.
+- **I-03, PA4 response compatibility and regressions.** `5a0af97` added “Keep the established endpoint and response shapes. Commit contract changes and executable failing regressions before implementing behavior.” The December 3 CV check exercised that existing rule by keeping the committed header assertion and correcting the Express response. [PA4 CV log](../../AI-LOG.md#pa4--trung--authorized-pdf-downloads)

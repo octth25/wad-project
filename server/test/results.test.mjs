@@ -281,3 +281,30 @@ for (const method of ["PUT", "POST"]) {
     });
   });
 }
+
+test("R8 C11 validates the decision field before eligibility for a known application", async (t) => {
+  await withHttpApp(t, resultFixture, async ({ request }) => {
+    const loginResponse = await login(request, demoEmails.exec);
+    assert.equal(loginResponse.status, 200);
+    assert.equal(loginResponse.data.user.role, "Executive");
+    const { token } = loginResponse.data;
+    assert.ok(token);
+    const before = await accepted(request, "/applications/A01", { token });
+    assert.equal(before.application.screeningStatus, "Pending");
+    const submit = (id, body) => request("/results/" + id, { token, method: "PUT", body });
+    const absent = await submit("A99", {});
+    assert.equal(absent.status, 404);
+    assert.equal(absent.data.error.code, "APPLICATION_NOT_FOUND");
+
+    for (const [label, body] of [["missing", {}], ["numeric", { decision: 5 }]]) {
+      await t.test(label, async (attempt) => {
+        const response = await submit("A01", body);
+        attempt.diagnostic("PUT /api/results/A01: HTTP " + response.status + " " + response.data.error?.code);
+        assert.deepEqual(await accepted(request, "/applications/A01", { token }), before);
+        assert.equal(response.status, 400);
+        assert.equal(response.data.error.code, "VALIDATION_ERROR");
+        assert.deepEqual(Object.keys(response.data.error.fields), ["decision"]);
+      });
+    }
+  });
+});

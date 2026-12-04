@@ -1,0 +1,559 @@
+
+> clubflow-server@1.0.0 test
+> node --env-file-if-exists=.env --test test/*.test.mjs
+
+TAP version 13
+# Subtest: R3 duplicate Content is 409 with A01 and no writes in Open and Closed
+    # Subtest: Open
+    ok 1 - Open
+      ---
+      duration_ms: 13.1277
+      type: 'test'
+      ...
+    # Target POST /applications (Open duplicate): HTTP 409, code APPLICATION_ALREADY_EXISTS.
+    # Subtest: Closed
+    ok 2 - Closed
+      ---
+      duration_ms: 14.5544
+      type: 'test'
+      ...
+    # Target POST /applications (Closed duplicate): HTTP 409, code APPLICATION_ALREADY_EXISTS.
+    1..2
+ok 1 - R3 duplicate Content is 409 with A01 and no writes in Open and Closed
+  ---
+  duration_ms: 958.7006
+  type: 'test'
+  ...
+# Readiness reached: logins 200, Open phase 200, A01/A02/A03 ownership, notes, CV bytes and next A04 verified.
+# Closed readiness reached through the real Executive demo-clock HTTP request.
+# Subtest: R3 Open Events creates A04 and exactly one stored CV
+ok 2 - R3 Open Events creates A04 and exactly one stored CV
+  ---
+  duration_ms: 641.319
+  type: 'test'
+  ...
+# Readiness reached: logins 200, Open phase 200, A01/A02/A03 ownership, notes, CV bytes and next A04 verified.
+# Target POST /applications (Open Events): HTTP 201, code undefined.
+# Subtest: R3 Closed Events is 409 APPLICATIONS_NOT_OPEN and writes nothing
+ok 3 - R3 Closed Events is 409 APPLICATIONS_NOT_OPEN and writes nothing
+  ---
+  duration_ms: 575.41
+  type: 'test'
+  ...
+# Readiness reached: logins 200, Open phase 200, A01/A02/A03 ownership, notes, CV bytes and next A04 verified.
+# Closed readiness reached through the real Executive demo-clock HTTP request.
+# Target POST /applications (Closed Events): HTTP 409, code APPLICATIONS_NOT_OPEN.
+# Subtest: R2 exactly 5242880 PDF bytes and 300 words creates A04 with one CV
+ok 4 - R2 exactly 5242880 PDF bytes and 300 words creates A04 with one CV
+  ---
+  duration_ms: 621.9211
+  type: 'test'
+  ...
+# Readiness reached: logins 200, Open phase 200, A01/A02/A03 ownership, notes, CV bytes and next A04 verified.
+# R2 boundary target HTTP 201, code undefined.
+# Subtest: R2 5242881 decoded PDF bytes is refused without writes
+ok 5 - R2 5242881 decoded PDF bytes is refused without writes
+  ---
+  duration_ms: 618.3258
+  type: 'test'
+  ...
+# Readiness reached: logins 200, Open phase 200, A01/A02/A03 ownership, notes, CV bytes and next A04 verified.
+# R2 target HTTP 400, code VALIDATION_ERROR, field cv.base64.
+# Subtest: R2 invalid PDF header is refused without writes
+ok 6 - R2 invalid PDF header is refused without writes
+  ---
+  duration_ms: 505.8552
+  type: 'test'
+  ...
+# Readiness reached: logins 200, Open phase 200, A01/A02/A03 ownership, notes, CV bytes and next A04 verified.
+# R2 target HTTP 400, code VALIDATION_ERROR, field cv.base64.
+# Subtest: R2 301 motivation words is refused without writes
+ok 7 - R2 301 motivation words is refused without writes
+  ---
+  duration_ms: 476.6509
+  type: 'test'
+  ...
+# Readiness reached: logins 200, Open phase 200, A01/A02/A03 ownership, notes, CV bytes and next A04 verified.
+# R2 target HTTP 400, code VALIDATION_ERROR, field motivation.
+# Subtest: R2 unknown availability window is refused without writes
+ok 8 - R2 unknown availability window is refused without writes
+  ---
+  duration_ms: 477.8001
+  type: 'test'
+  ...
+# Readiness reached: logins 200, Open phase 200, A01/A02/A03 ownership, notes, CV bytes and next A04 verified.
+# R2 target HTTP 400, code VALIDATION_ERROR, field availabilityIds.
+# Subtest: C7 application detail exposes Executive note, preserves owner privacy and enforces access by ID
+ok 9 - C7 application detail exposes Executive note, preserves owner privacy and enforces access by ID
+  ---
+  duration_ms: 573.681
+  type: 'test'
+  ...
+# Readiness reached: logins 200, Open phase 200, A01/A02/A03 ownership, notes, CV bytes and next A04 verified.
+# C7 detail ready: production seed and real Executive/Student A/Student B/Interviewer logins verified before target traffic.
+# C7 target GET /api/applications/A01: HTTP 200, code undefined.
+# Subtest: C5 standard application options expose exact catalog, enforce Applicant role and remain readable Closed
+ok 10 - C5 standard application options expose exact catalog, enforce Applicant role and remain readable Closed
+  ---
+  duration_ms: 640.1928
+  type: 'test'
+  ...
+# Readiness reached: logins 200, Open phase 200, A01/A02/A03 ownership, notes, CV bytes and next A04 verified.
+# C5 target GET /api/application-options: HTTP 200, code undefined.
+# C5 target GET /api/application-options: HTTP 401, code UNAUTHENTICATED.
+# C5 target GET /api/application-options: HTTP 401, code UNAUTHENTICATED.
+# C5 target GET /api/application-options: HTTP 403, code FORBIDDEN.
+# C5 target GET /api/application-options: HTTP 403, code FORBIDDEN.
+# Closed readiness reached through the real Executive demo-clock HTTP request.
+# C5 target GET /api/application-options: HTTP 200, code undefined.
+# Subtest: C5 first-run application options return specific CAMPAIGN_NOT_PUBLISHED after successful login
+ok 11 - C5 first-run application options return specific CAMPAIGN_NOT_PUBLISHED after successful login
+  ---
+  duration_ms: 408.9088
+  type: 'test'
+  ...
+# C5 first-run readiness passed: real Applicant login 200/token/role, unpublished campaign and no applications.
+# C5 target GET /api/application-options: HTTP 404, code CAMPAIGN_NOT_PUBLISHED.
+# Subtest: C5 application options read the persisted complete catalog and updated Interview Setup date
+ok 12 - C5 application options read the persisted complete catalog and updated Interview Setup date
+  ---
+  duration_ms: 575.5388
+  type: 'test'
+  ...
+# Readiness reached: logins 200, Open phase 200, A01/A02/A03 ownership, notes, CV bytes and next A04 verified.
+# C5 fixture ready: unreferenced evening window inserted and read back after ready() reseeding.
+# C5 prerequisite GET /api/interview-setup: HTTP 200, code undefined.
+# C5 prerequisite PUT /api/interview-setup: HTTP 200, code undefined.
+# C5 setup date change succeeded through the real Executive API before the options target.
+# C5 target GET /api/application-options: HTTP 200, code undefined.
+# Subtest: R2 C5 submission accepts a persisted evening catalog window independently of options GET
+ok 13 - R2 C5 submission accepts a persisted evening catalog window independently of options GET
+  ---
+  duration_ms: 666.6976
+  type: 'test'
+  ...
+# Readiness reached: logins 200, Open phase 200, A01/A02/A03 ownership, notes, CV bytes and next A04 verified.
+# C5 fixture ready: unreferenced evening window inserted and read back after ready() reseeding.
+# R2 C5 target POST /api/applications: HTTP 201, code undefined, fields undefined.
+# Subtest: S5 public CV basenames remain independent of generated private storage
+    # Subtest: plain basename
+    ok 1 - plain basename
+      ---
+      duration_ms: 468.9631
+      type: 'test'
+      ...
+    # Readiness reached: logins 200, Open phase 200, A01/A02/A03 ownership, notes, CV bytes and next A04 verified.
+    # S5 POST /api/applications: HTTP 201, code undefined, field keys [].
+    # S5 GET /api/applications/A04/cv: HTTP 200, code undefined, field keys [].
+    # Subtest: portfolio folder label with slash
+    ok 2 - portfolio folder label with slash
+      ---
+      duration_ms: 461.3506
+      type: 'test'
+      ...
+    # Readiness reached: logins 200, Open phase 200, A01/A02/A03 ownership, notes, CV bytes and next A04 verified.
+    # S5 POST /api/applications: HTTP 201, code undefined, field keys [].
+    # S5 GET /api/applications/A04/cv: HTTP 200, code undefined, field keys [].
+    # Subtest: portfolio folder label with backslash
+    ok 3 - portfolio folder label with backslash
+      ---
+      duration_ms: 429.9556
+      type: 'test'
+      ...
+    # Readiness reached: logins 200, Open phase 200, A01/A02/A03 ownership, notes, CV bytes and next A04 verified.
+    # S5 POST /api/applications: HTTP 201, code undefined, field keys [].
+    # S5 GET /api/applications/A04/cv: HTTP 200, code undefined, field keys [].
+    1..3
+ok 14 - S5 public CV basenames remain independent of generated private storage
+  ---
+  duration_ms: 1361.0807
+  type: 'test'
+  ...
+# Subtest: R8 assigned interviewer assesses a confirmed completed interview once and rejects wrong, early, or duplicate submissions
+ok 15 - R8 assigned interviewer assesses a confirmed completed interview once and rejects wrong, early, or duplicate submissions
+  ---
+  duration_ms: 1266.2832
+  type: 'test'
+  ...
+# R8 pre-confirm GET /interviews/mine: HTTP 200, code undefined
+# Subtest: S4 interviewer endpoints enforce assignment scope and never leak A01 internal note
+ok 16 - S4 interviewer endpoints enforce assignment scope and never leak A01 internal note
+  ---
+  duration_ms: 1101.1863
+  type: 'test'
+  ...
+# S4 pre-confirm GET /interviews/mine: HTTP 200
+# Subtest: S1 assessment route rejects injection payloads and malformed paths safely
+ok 17 - S1 assessment route rejects injection payloads and malformed paths safely
+  ---
+  duration_ms: 768.2879
+  type: 'test'
+  ...
+# S1 pre-confirm GET /interviews/mine: HTTP 200
+# Subtest: S1 login injection cannot sign in or alter accounts
+ok 18 - S1 login injection cannot sign in or alter accounts
+  ---
+  duration_ms: 1012.2817
+  type: 'test'
+  ...
+# Subtest: S2 missing JWT secret prevents startup
+ok 19 - S2 missing JWT secret prevents startup
+  ---
+  duration_ms: 755.8924
+  type: 'test'
+  ...
+# Subtest: S3 attacker origin receives no CORS permission on a known route
+ok 20 - S3 attacker origin receives no CORS permission on a known route
+  ---
+  duration_ms: 462.2432
+  type: 'test'
+  ...
+# Subtest: S4 protected auth rejects invalid JWTs and profiles expose only user fields
+ok 21 - S4 protected auth rejects invalid JWTs and profiles expose only user fields
+  ---
+  duration_ms: 732.5345
+  type: 'test'
+  ...
+# Subtest: R1 a first saved draft is private until a valid publication
+ok 22 - R1 a first saved draft is private until a valid publication
+  ---
+  duration_ms: 859.612
+  type: 'test'
+  ...
+# Subtest: R1 invalid required fields, dates and quotas preserve a draft and public snapshot
+ok 23 - R1 invalid required fields, dates and quotas preserve a draft and public snapshot
+  ---
+  duration_ms: 534.1972
+  type: 'test'
+  ...
+# Subtest: R1 publication preserves referenced positions and refuses invalidated submissions
+ok 24 - R1 publication preserves referenced positions and refuses invalidated submissions
+  ---
+  duration_ms: 555.659
+  type: 'test'
+  ...
+# Subtest: R1 demo clock and drafts persist, and confirmation locks writes but allows progression
+ok 25 - R1 demo clock and drafts persist, and confirmation locks writes but allows progression
+  ---
+  duration_ms: 489.1849
+  type: 'test'
+  ...
+# Subtest: S4 only Executive can use protected campaign and demo routes
+ok 26 - S4 only Executive can use protected campaign and demo routes
+  ---
+  duration_ms: 1020.0185
+  type: 'test'
+  ...
+# Subtest: grading config accepts a short supplied JWT secret and rejects a blank or missing one
+ok 27 - grading config accepts a short supplied JWT secret and rejects a blank or missing one
+  ---
+  duration_ms: 3.6966
+  type: 'test'
+  ...
+# Subtest: config reads server/.env outside server and honors environment overrides
+ok 28 - config reads server/.env outside server and honors environment overrides
+  ---
+  duration_ms: 81.2746
+  type: 'test'
+  ...
+# Subtest: R5 interview setup persists window, duration, qualifications, and rooms and syncs interview date
+ok 29 - R5 interview setup persists window, duration, qualifications, and rooms and syncs interview date
+  ---
+  duration_ms: 1592.4313
+  type: 'test'
+  ...
+# R5 GET /interview-setup: HTTP 200, code undefined
+# Subtest: S1 interview setup rejects malformed and injection payloads without 500 or schema mutation
+ok 30 - S1 interview setup rejects malformed and injection payloads without 500 or schema mutation
+  ---
+  duration_ms: 545.7511
+  type: 'test'
+  ...
+# S1 control GET /interview-setup: HTTP 200
+# Subtest: S4 only Executive can read or edit interview setup
+ok 31 - S4 only Executive can read or edit interview setup
+  ---
+  duration_ms: 1021.9666
+  type: 'test'
+  ...
+# S4 control GET /interview-setup: HTTP 200
+# Subtest: platform migrates an isolated schema and serves real HTTP with a JSON error boundary
+ok 32 - platform migrates an isolated schema and serves real HTTP with a JSON error boundary
+  ---
+  duration_ms: 543.2134
+  type: 'test'
+  ...
+# Subtest: R8 C11 GET results independently returns exact assessed rows before decisions
+ok 33 - R8 C11 GET results independently returns exact assessed rows before decisions
+  ---
+  duration_ms: 1116.3551
+  type: 'test'
+  ...
+# R8 C11 readiness passed: five real logins; seeded A01/A02/A03 only; screening, 20-minute schedule, save, Closed, confirm, assigned A01/A02 HTTP reads, PostInterview and both actual assessments 201. No C11 endpoint used in setup.
+# C11 target GET /api/results: HTTP 200, code undefined.
+# C11 target GET /api/results: HTTP 401, code UNAUTHENTICATED.
+# C11 target GET /api/results: HTTP 403, code FORBIDDEN.
+# C11 target GET /api/results: HTTP 403, code FORBIDDEN.
+# C11 target GET /api/results: HTTP 403, code FORBIDDEN.
+# Subtest: R8 C11 PUT result independently records an eligible unpublished Pass
+ok 34 - R8 C11 PUT result independently records an eligible unpublished Pass
+  ---
+  duration_ms: 808.1224
+  type: 'test'
+  ...
+# R8 C11 readiness passed: five real logins; seeded A01/A02/A03 only; screening, 20-minute schedule, save, Closed, confirm, assigned A01/A02 HTTP reads, PostInterview and both actual assessments 201. No C11 endpoint used in setup.
+# C11 target PUT /api/results/A01: HTTP 200, code undefined.
+# C11 target PUT /api/results/A01: HTTP 401, code UNAUTHENTICATED.
+# C11 target PUT /api/results/A01: HTTP 403, code FORBIDDEN.
+# C11 target PUT /api/results/A01: HTTP 403, code FORBIDDEN.
+# Subtest: R8 C11 publish independently refuses eligible assessed application without a recorded decision
+ok 35 - R8 C11 publish independently refuses eligible assessed application without a recorded decision
+  ---
+  duration_ms: 842.1667
+  type: 'test'
+  ...
+# R8 C11 readiness passed: five real logins; seeded A01/A02/A03 only; screening, 20-minute schedule, save, Closed, confirm, assigned A01/A02 HTTP reads, PostInterview and both actual assessments 201. No C11 endpoint used in setup.
+# C11 target POST /api/applications/A01/result/publish: HTTP 409, code RESULT_NOT_RECORDED.
+# C11 target POST /api/applications/A01/result/publish: HTTP 401, code UNAUTHENTICATED.
+# C11 target POST /api/applications/A01/result/publish: HTTP 403, code FORBIDDEN.
+# C11 target POST /api/applications/A01/result/publish: HTTP 403, code FORBIDDEN.
+# Subtest: R8 C11 GET notifications independently returns empty owner envelope
+ok 36 - R8 C11 GET notifications independently returns empty owner envelope
+  ---
+  duration_ms: 769.7986
+  type: 'test'
+  ...
+# R8 C11 readiness passed: five real logins; seeded A01/A02/A03 only; screening, 20-minute schedule, save, Closed, confirm, assigned A01/A02 HTTP reads, PostInterview and both actual assessments 201. No C11 endpoint used in setup.
+# C11 target GET /api/notifications: HTTP 200, code undefined.
+# C11 target GET /api/notifications: HTTP 200, code undefined.
+# C11 target GET /api/notifications: HTTP 401, code UNAUTHENTICATED.
+# C11 target GET /api/notifications: HTTP 403, code FORBIDDEN.
+# C11 target GET /api/notifications: HTTP 403, code FORBIDDEN.
+# Subtest: R8 C11 independent drafts and publication preserve A02 and isolate Student B
+ok 37 - R8 C11 independent drafts and publication preserve A02 and isolate Student B
+  ---
+  duration_ms: 732.9582
+  type: 'test'
+  ...
+# R8 C11 readiness passed: five real logins; seeded A01/A02/A03 only; screening, 20-minute schedule, save, Closed, confirm, assigned A01/A02 HTTP reads, PostInterview and both actual assessments 201. No C11 endpoint used in setup.
+# C11 target PUT /api/results/A01: HTTP 200, code undefined.
+# C11 target PUT /api/results/A02: HTTP 200, code undefined.
+# C11 target GET /api/notifications: HTTP 200, code undefined.
+# C11 target GET /api/notifications: HTTP 200, code undefined.
+# C11 target POST /api/applications/A01/result/publish: HTTP 200, code undefined.
+# C11 target GET /api/results: HTTP 200, code undefined.
+# C11 target GET /api/notifications: HTTP 200, code undefined.
+# C11 target GET /api/notifications: HTTP 200, code undefined.
+# C11 target POST /api/applications/A02/result/publish: HTTP 200, code undefined.
+# C11 target PUT /api/results/A01: HTTP 409, code RESULT_PUBLISHED.
+# C11 target GET /api/results: HTTP 200, code undefined.
+# C11 target GET /api/notifications: HTTP 200, code undefined.
+# C11 target GET /api/notifications: HTTP 200, code undefined.
+# Subtest: R8 C11 simultaneous first publication and serial retries keep one stable N-A01 notification
+ok 38 - R8 C11 simultaneous first publication and serial retries keep one stable N-A01 notification
+  ---
+  duration_ms: 809.9264
+  type: 'test'
+  ...
+# R8 C11 readiness passed: five real logins; seeded A01/A02/A03 only; screening, 20-minute schedule, save, Closed, confirm, assigned A01/A02 HTTP reads, PostInterview and both actual assessments 201. No C11 endpoint used in setup.
+# C11 target PUT /api/results/A01: HTTP 200, code undefined.
+# C11 target PUT /api/results/A02: HTTP 200, code undefined.
+# C11 target POST /api/applications/A01/result/publish: HTTP 200, code undefined.
+# C11 target POST /api/applications/A01/result/publish: HTTP 200, code undefined.
+# C11 target GET /api/notifications: HTTP 200, code undefined.
+# C11 target POST /api/applications/A01/result/publish: HTTP 200, code undefined.
+# C11 target GET /api/notifications: HTTP 200, code undefined.
+# C11 target POST /api/applications/A01/result/publish: HTTP 200, code undefined.
+# C11 target GET /api/notifications: HTTP 200, code undefined.
+# C11 target GET /api/results: HTTP 200, code undefined.
+# C11 target GET /api/notifications: HTTP 200, code undefined.
+# Subtest: R8 C11 rejected A03 independently refuses final Fail without projection changes
+ok 39 - R8 C11 rejected A03 independently refuses final Fail without projection changes
+  ---
+  duration_ms: 656.6013
+  type: 'test'
+  ...
+# R8 C11 readiness passed: five real logins; seeded A01/A02/A03 only; screening, 20-minute schedule, save, Closed, confirm, assigned A01/A02 HTTP reads, PostInterview and both actual assessments 201. No C11 endpoint used in setup.
+# C11 target PUT /api/results/A03: HTTP 409, code APPLICATION_NOT_SHORTLISTED.
+# C11 target PUT /api/results/A01: HTTP 200, code undefined.
+# C11 target GET /api/results: HTTP 200, code undefined.
+# C11 target GET /api/notifications: HTTP 200, code undefined.
+# C11 target GET /api/notifications: HTTP 200, code undefined.
+# Subtest: R8 C11 rejected A03 independently refuses publication without projection changes
+ok 40 - R8 C11 rejected A03 independently refuses publication without projection changes
+  ---
+  duration_ms: 685.2288
+  type: 'test'
+  ...
+# R8 C11 readiness passed: five real logins; seeded A01/A02/A03 only; screening, 20-minute schedule, save, Closed, confirm, assigned A01/A02 HTTP reads, PostInterview and both actual assessments 201. No C11 endpoint used in setup.
+# C11 target POST /api/applications/A03/result/publish: HTTP 409, code APPLICATION_NOT_SHORTLISTED.
+# C11 target PUT /api/results/A01: HTTP 200, code undefined.
+# C11 target GET /api/results: HTTP 200, code undefined.
+# C11 target GET /api/notifications: HTTP 200, code undefined.
+# C11 target GET /api/notifications: HTTP 200, code undefined.
+# Subtest: R5 schedule uses only eligible feasible assignments and reports distinct Unassigned reasons
+ok 41 - R5 schedule uses only eligible feasible assignments and reports distinct Unassigned reasons
+  ---
+  duration_ms: 1025.3642
+  type: 'test'
+  ...
+# R5 GET /schedule: HTTP 200, code undefined
+# Subtest: R6 edits mark both overlapping applications Conflict and half-open adjacency clears conflict
+ok 42 - R6 edits mark both overlapping applications Conflict and half-open adjacency clears conflict
+  ---
+  duration_ms: 758.4235
+  type: 'test'
+  ...
+# R6 POST /schedule/generate: HTTP 200, code undefined
+# Subtest: R7 confirm blocks invalid state and locks mutations across all domains
+ok 43 - R7 confirm blocks invalid state and locks mutations across all domains
+  ---
+  duration_ms: 645.704
+  type: 'test'
+  ...
+# R7 POST /schedule/confirm (Open): HTTP 409, code CONFIRMATION_BLOCKED
+# Subtest: R7 concurrent screening or schedule edit racing confirm never commits an invalid confirmed schedule
+    # Subtest: screening change racing confirm
+    ok 1 - screening change racing confirm
+      ---
+      duration_ms: 668.3529
+      type: 'test'
+      ...
+    # Subtest: conflicting assignment edit racing confirm
+    ok 2 - conflicting assignment edit racing confirm
+      ---
+      duration_ms: 589.8078
+      type: 'test'
+      ...
+    1..2
+ok 44 - R7 concurrent screening or schedule edit racing confirm never commits an invalid confirmed schedule
+  ---
+  duration_ms: 1258.6336
+  type: 'test'
+  ...
+# Subtest: S1 and S4 schedule endpoints reject injection/malformed inputs and enforce Executive-only access
+ok 45 - S1 and S4 schedule endpoints reject injection/malformed inputs and enforce Executive-only access
+  ---
+  duration_ms: 1505.8383
+  type: 'test'
+  ...
+# S1/S4 control GET /schedule: HTTP 200
+# Subtest: R4 updating A01 leaves A02 and its note unchanged
+ok 46 - R4 updating A01 leaves A02 and its note unchanged
+  ---
+  duration_ms: 788.7324
+  type: 'test'
+  ...
+# R4 readiness reached: Executive login 200 with token/role, campaign unlocked, distinct Pending A01/A02 owned by Student A, original seed notes verified, A02 fixture-only note set by ID, and both full rows snapshotted.
+# R4 target PATCH /api/screening/A01: HTTP 200, code undefined.
+# Subtest: C7 screening list reads defaults, filters, pagination, campaign stats and invalid queries
+ok 47 - C7 screening list reads defaults, filters, pagination, campaign stats and invalid queries
+  ---
+  duration_ms: 762.1935
+  type: 'test'
+  ...
+# C7 fixture ready: production seed, Executive login 200/token/role, A01/A02/A03 ownership, positions, Pending statuses and notes verified.
+# C7 list setup ready: A01 Shortlisted and A03 Rejected set by ID in this schema only.
+# C7 target GET /api/screening: HTTP 200, code undefined.
+# Subtest: C7 screening CSV exports all filtered matches in order with safe quoting and no notes or CV
+ok 48 - C7 screening CSV exports all filtered matches in order with safe quoting and no notes or CV
+  ---
+  duration_ms: 698.4758
+  type: 'test'
+  ...
+# C7 fixture ready: production seed, Executive login 200/token/role, A01/A02/A03 ownership, positions, Pending statuses and notes verified.
+# C7 CSV setup ready: A01 quoted/comma name and A01/A03 Rejected set by ID in this schema only.
+# C7 target GET /api/screening/export: HTTP 200, code undefined.
+# Subtest: PA4 CLI seed restores the marking state after a separate restart preserved real writes
+ok 49 - PA4 CLI seed restores the marking state after a separate restart preserved real writes
+  ---
+  duration_ms: 3071.6002
+  type: 'test'
+  ...
+# Subtest: PA4 CLI seed rolls back the reset and new PDF writes if fixture insertion fails
+ok 50 - PA4 CLI seed rolls back the reset and new PDF writes if fixture insertion fails
+  ---
+  duration_ms: 1164.4462
+  type: 'test'
+  ...
+# Subtest: S4 CV downloads enforce ownership and confirmed interviewer assignment with exact fictional PDF bytes
+    # Subtest: Executive downloads A01
+    ok 1 - Executive downloads A01
+      ---
+      duration_ms: 7.6532
+      type: 'test'
+      ...
+    # Target GET /api/applications/A01/cv: HTTP 200, code undefined.
+    # Subtest: owning Student A downloads A01
+    ok 2 - owning Student A downloads A01
+      ---
+      duration_ms: 6.172
+      type: 'test'
+      ...
+    # Target GET /api/applications/A01/cv: HTTP 200, code undefined.
+    # Subtest: Content interviewer cannot download A01 before confirmation
+    ok 3 - Content interviewer cannot download A01 before confirmation
+      ---
+      duration_ms: 6.3677
+      type: 'test'
+      ...
+    # Target GET /api/applications/A01/cv: HTTP 403, code FORBIDDEN.
+    # Subtest: assigned Content interviewer downloads A01 after confirmation
+    ok 4 - assigned Content interviewer downloads A01 after confirmation
+      ---
+      duration_ms: 6.3284
+      type: 'test'
+      ...
+    # Target GET /api/applications/A01/cv: HTTP 200, code undefined.
+    # Subtest: missing token is unauthenticated
+    ok 5 - missing token is unauthenticated
+      ---
+      duration_ms: 2.4744
+      type: 'test'
+      ...
+    # Target GET /api/applications/A01/cv: HTTP 401, code UNAUTHENTICATED.
+    # Subtest: Student B cannot download Student A's A01
+    ok 6 - Student B cannot download Student A's A01
+      ---
+      duration_ms: 4.2301
+      type: 'test'
+      ...
+    # Target GET /api/applications/A01/cv: HTTP 403, code FORBIDDEN.
+    # Subtest: Communications interviewer cannot download A01
+    ok 7 - Communications interviewer cannot download A01
+      ---
+      duration_ms: 4.4943
+      type: 'test'
+      ...
+    # Target GET /api/applications/A01/cv: HTTP 403, code FORBIDDEN.
+    # Subtest: Content interviewer cannot download unassigned known A03
+    ok 8 - Content interviewer cannot download unassigned known A03
+      ---
+      duration_ms: 4.9573
+      type: 'test'
+      ...
+    # Target GET /api/applications/A03/cv: HTTP 403, code FORBIDDEN.
+    # Subtest: Executive unknown application returns the domain missing-record error
+    ok 9 - Executive unknown application returns the domain missing-record error
+      ---
+      duration_ms: 3.9786
+      type: 'test'
+      ...
+    # Target GET /api/applications/A99/cv: HTTP 404, code APPLICATION_NOT_FOUND.
+    1..9
+ok 51 - S4 CV downloads enforce ownership and confirmed interviewer assignment with exact fictional PDF bytes
+  ---
+  duration_ms: 1118.5995
+  type: 'test'
+  ...
+# CV readiness passed: all five real role logins 200; A01 owner, public metadata and stored/source fictional PDF bytes verified; A03 exists; no confirmed Content interview.
+# CV confirmed-assignment readiness passed through screening, generation, A02 assignment, save, advance, confirmation and /interviews/mine showing Content A01 and Communications A02.
+1..51
+# tests 67
+# suites 0
+# pass 67
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9536.8178

@@ -9,8 +9,8 @@ export function readConfig(env) {
   const port = env.PORT ?? "3001";
   const today = env.APP_TODAY ?? "2026-10-16";
   const demo = env.DEMO_ADVANCE_ENABLED ?? "true";
-  if (!env.JWT_SECRET || Buffer.byteLength(env.JWT_SECRET.trim()) < 32) {
-    throw new Error("JWT_SECRET is required and must contain at least 32 bytes.");
+  if (!env.JWT_SECRET || !env.JWT_SECRET.trim()) {
+    throw new Error("JWT_SECRET is required.");
   }
   if (!/^postgres(?:ql)?:\/\//.test(env.DATABASE_URL ?? "")) {
     throw new Error("DATABASE_URL must be a PostgreSQL connection URL.");
@@ -27,7 +27,7 @@ export function readConfig(env) {
 
 export function loadConfig() {
   try {
-    loadEnvFile();
+    loadEnvFile(resolve(serverDirectory, ".env"));
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
   }

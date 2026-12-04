@@ -525,3 +525,13 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 
 **Kept** Original HTTP and React assertions, PA2 prototype, PA3 mock, scaffold and original course checker. The package uses a portable Git configuration while keeping the checkout's actual tracked files, distribution build and Git history. The team's pending release and rubric scoring are recorded separately from the review copy.
 
+### December 4, 2026 — Grader configuration and live BACKEND.md examples
+
+**Asked for** Finish the configuration and backend documentation items in the supplied review image. [Actual prompt and attachment context](brief.md#december-4-2026--grader-configuration-and-nine-part-backendmd)
+
+**Changed** On `Phúc` from `dbbec8f`, test checkpoint `4a1a254` reproduced the rejected short secret and wrong `.env` lookup. Fix `d176a18` accepts any nonblank supplied `JWT_SECRET` and reads `server/.env` relative to the server source. The original S2 assertions were kept. Its child environment prevents the test from taking a developer's local secret when the file exists. `BACKEND.md` now includes the five named rubric commands, migration 033 and all 13 independent R/S entries. Updated current upload, result and confirmed-interview status.
+
+**Corrections verified** The first S5 replay expected a positive result for the plan's `../../index.js` sample. The real server returned `400 VALIDATION_ERROR` on `cv.name`. The recorded replay now checks that refusal and the separate successful `.pdf` basename control required by the current application contract. Kept the course checker and peer contract files intact.
+
+**Validation** Both new configuration tests passed unchanged after the fix. A clean copy with an 18-character generated secret started from the repository root and returned three HTTP 200 controls. The actual missing secret startup exited 1 before listening. Clean suites passed 67/67 server, 28/28 client and 15/15 Chromium, with 12/12 independent BACKEND HTTP replays. The original aggregate checker passed 50/50 and touched 30/30 operations. Separate file replays still exposed state prerequisites in 05–08. [December 4 evidence](checks/pa4/phuc/2026-12-04/review.md)
+

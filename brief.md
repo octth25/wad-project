@@ -360,3 +360,11 @@ nhóm tôi nhận xét về các lỗi  và thiếu xót trong phần của tôi
 
 The prompt linked the [PA4 team plan](https://github.com/octth25/wad-project/blob/pa4/docs/superpowers/plans/2026-11-30-pa4-team-plan.md) and attached the team's feedback. Phúc's items in the image were to make explicit seed restore the marking state, test restart persistence separately, update Express rules and the backend handoff, rerun the clean Node 22/PostgreSQL 17 gates and expired JWT flow, and prepare a rebuilt ZIP for extraction review. The image listed Trọng's separate scheduling, assessment, contract-prerequisite and self-assessment tasks.
 
+### December 4, 2026 — Grader configuration and nine-part BACKEND.md
+
+```text
+đây là phần việc tiếp theo của tôi trong pa4, hãy làm đầy đủ các việc được giao như trong hình,
+```
+
+The attachment asked for nonblank `JWT_SECRET` handling and server-relative `.env` loading. It also asked for the nine rubric sections in `BACKEND.md`, the exact server commands, the `application_results` schema, all 13 R/S rules with enforcement paths, exact test names and independently replayed HTTP or S2 shell examples, and removal of obsolete December 2 status notes.
+

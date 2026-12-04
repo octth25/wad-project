@@ -1,0 +1,98 @@
+{
+  "base": "http://127.0.0.1:58509",
+  "examples": [
+    {
+      "where": "02-campaigns.md:11",
+      "request": "GET /api/campaign/public",
+      "expected": 200,
+      "status": 200,
+      "ok": true,
+      "problems": [],
+      "notes": []
+    },
+    {
+      "where": "02-campaigns.md:30",
+      "request": "GET /api/campaign",
+      "expected": 200,
+      "status": 200,
+      "ok": true,
+      "problems": [],
+      "notes": []
+    },
+    {
+      "where": "02-campaigns.md:50",
+      "request": "PUT /api/campaign/draft",
+      "expected": 200,
+      "status": 200,
+      "ok": true,
+      "problems": [],
+      "notes": []
+    },
+    {
+      "where": "02-campaigns.md:73",
+      "request": "POST /api/campaign/publish",
+      "expected": 400,
+      "status": 400,
+      "ok": true,
+      "problems": [],
+      "notes": []
+    },
+    {
+      "where": "02-campaigns.md:93",
+      "request": "PUT /api/campaign/draft",
+      "expected": 200,
+      "status": 200,
+      "ok": true,
+      "problems": [],
+      "notes": []
+    },
+    {
+      "where": "02-campaigns.md:116",
+      "request": "POST /api/campaign/publish",
+      "expected": 200,
+      "status": 200,
+      "ok": true,
+      "problems": [],
+      "notes": []
+    }
+  ],
+  "endpoints": [
+    "POST /api/auth/login",
+    "GET /api/auth/me",
+    "GET /api/campaign/public",
+    "GET /api/campaign",
+    "PUT /api/campaign/draft",
+    "POST /api/campaign/publish",
+    "POST /api/demo/advance",
+    "GET /api/interview-setup",
+    "PUT /api/interview-setup",
+    "GET /api/application-options",
+    "POST /api/applications",
+    "GET /api/applications/mine",
+    "GET /api/applications/:id",
+    "GET /api/applications/:id/cv",
+    "GET /api/screening",
+    "PATCH /api/screening/:id",
+    "GET /api/screening/export",
+    "GET /api/schedule",
+    "POST /api/schedule/generate",
+    "PUT /api/schedule/assignments/:id",
+    "POST /api/schedule/save",
+    "POST /api/schedule/confirm",
+    "GET /api/schedule/export",
+    "GET /api/interviews/mine",
+    "GET /api/interviews/:id",
+    "POST /api/interviews/:id/assessment",
+    "GET /api/results",
+    "PUT /api/results/:id",
+    "POST /api/applications/:id/result/publish",
+    "GET /api/notifications"
+  ],
+  "covered": [
+    "GET /api/campaign/public",
+    "GET /api/campaign",
+    "PUT /api/campaign/draft",
+    "POST /api/campaign/publish"
+  ],
+  "fails": 0
+}

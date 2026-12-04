@@ -15,10 +15,14 @@ export async function listResults(db, state) {
   }));
 }
 
-async function eligibleInterview(db, state, id) {
+async function findResultApplication(db, state, id) {
   const { rows: [application] } = await db.query(
     "SELECT screening_status FROM applications WHERE campaign_id = $1 AND id = $2", [state.id, id]);
   if (!application) throw new HttpError(404, "APPLICATION_NOT_FOUND", "This application does not exist.");
+  return application;
+}
+
+async function eligibleInterview(db, state, id, application) {
   if (application.screening_status !== "Shortlisted") {
     throw new HttpError(409, "APPLICATION_NOT_SHORTLISTED", "Only shortlisted applications can receive a final result.");
   }
@@ -42,16 +46,18 @@ function resultView(interview, outcome) {
 
 // Callers hold the campaign lock for the entire eligibility/read/write transaction.
 export async function recordResult(db, state, id, body) {
-  const interview = await eligibleInterview(db, state, id);
+  const application = await findResultApplication(db, state, id);
+  if (!["Pass", "Fail"].includes(body.decision)) invalid({ decision: "Choose Pass or Fail." });
+  const interview = await eligibleInterview(db, state, id, application);
   const previous = await findOutcome(db, state.id, id);
   if (previous?.publishedAt) throw new HttpError(409, "RESULT_PUBLISHED", "This result has already been published.");
-  if (!["Pass", "Fail"].includes(body.decision)) invalid({ decision: "Choose Pass or Fail." });
   const outcome = await saveResultDraft(db, state.id, id, body.decision);
   return resultView(interview, outcome);
 }
 
 export async function publishApplicationResult(db, state, id) {
-  const interview = await eligibleInterview(db, state, id);
+  const application = await findResultApplication(db, state, id);
+  const interview = await eligibleInterview(db, state, id, application);
   if (!await findOutcome(db, state.id, id)) {
     throw new HttpError(409, "RESULT_NOT_RECORDED", "Record a decision for this application before publishing it.");
   }

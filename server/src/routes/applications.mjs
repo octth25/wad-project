@@ -3,7 +3,7 @@ import { mkdir, open, unlink } from "node:fs/promises";
 import { join } from "node:path";
 import { Router } from "express";
 import { createAuth } from "../middleware/auth.mjs";
-import { HttpError } from "../middleware/errors.mjs";
+import { HttpError, invalid } from "../middleware/errors.mjs";
 import { listClubWindows } from "../repositories/interview-setup.mjs";
 import { isAssignedConfirmedInterviewer } from "../repositories/assessments.mjs";
 import { applicantApplications, applicationDetail } from "../services/application-records.mjs";
@@ -65,6 +65,9 @@ export function createApplicationRouter({ pool, config, clock }) {
       application = await withCampaignTransaction(pool, async (db, state) => {
         if (!state.published) throw new HttpError(404, "CAMPAIGN_NOT_PUBLISHED", "There is no published campaign.");
         const body = req.body ?? {};
+        if (typeof body.positionId !== "string" || !body.positionId.trim()) {
+          invalid({ positionId: "Choose a campaign position." });
+        }
         const positions = state.published.departments.flatMap(({ positions }) => positions);
         if (!positions.some(({ id }) => id === body.positionId)) {
           throw new HttpError(404, "POSITION_NOT_FOUND", "This position does not exist.");

@@ -24,7 +24,7 @@ export function validateSubmission(body, user, windows) {
   }
   const cvName = typeof cv?.name === "string" ? cv.name.split(/[\\/]/u).at(-1).trim() : "";
   if (typeof cv?.name !== "string" || !cvName || cv.name.trim().length > 120 ||
-      !/\.pdf$/iu.test(cvName) || /[\u0000-\u001f\u007f]/u.test(cv.name) || !cv.name.isWellFormed()) {
+      /[\u0000-\u001f\u007f]/u.test(cv.name) || !cv.name.isWellFormed()) {
     fields["cv.name"] = "Use a PDF filename up to 120 characters.";
   }
   if (cv?.mediaType !== "application/pdf") fields["cv.mediaType"] = "Upload a PDF.";
@@ -39,9 +39,13 @@ export function validateSubmission(body, user, windows) {
     }
   }
   invalid(fields);
+  const suffix = /\.pdf$/iu.test(cvName) ? "" : ".pdf";
+  let publicName = cvName.slice(0, 120 - suffix.length);
+  // A shortened label must not end in half of a valid Unicode character.
+  if (!publicName.isWellFormed()) publicName = publicName.slice(0, -1);
   return {
     student: { name: student.name.trim(), studentId: student.studentId.trim(), email: user.email },
     motivation: motivation.trim(), availabilityIds,
-    cv: { name: cvName, mediaType: cv.mediaType, bytes },
+    cv: { name: publicName + suffix, mediaType: cv.mediaType, bytes },
   };
 }

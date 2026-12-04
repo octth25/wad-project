@@ -609,3 +609,15 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 
 **Final check** On `06a5c97`, Node 24.22.1 with PostgreSQL 17 passed all 48 focused HTTP tests, the eight independently seeded prepared resources and all 50 aggregate examples. Chromium completed C1–C11 through Express and verified persistence after restart without reseeding. The [review closeout](checks/pa4/trung-review-closeout.md) records the findings and the remaining shared S5 documentation update.
 
+### December 4, 2026 — PA5 — Trung — Incident and AI log provenance review
+
+**Tool** Codex, PowerShell, Git, .NET ZIP inspection and the existing Agent Code execution record.
+
+**Asked for** Check Trung's remaining PA5 work and continue on branch `Trung` locally without pushing.
+
+**Kept** All earlier AI log bytes and the original C7 Retry evidence.
+
+**Changed** Added the [PA5 evidence packet](checks/pa5/trung-dossier-evidence.md) for the PA2 Nu warnings, PA3 C7 Retry defect and PA4 attachment header mismatch. Verified the PA4 test's original failing output and fix linkage. Compared both local PA3 ZIPs with their packed Git revisions and the current log, and recorded the Phase 2 wording difference.
+
+**Rejected** Counting the planned missing-route TDD run as an assistant mistake, treating C7's reproduction as its original detection, or claiming a local ZIP matches Classroom without submission evidence.
+

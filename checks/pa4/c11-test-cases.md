@@ -1,6 +1,6 @@
 # PA4 C11/R8 HTTP test cases
 
-Status is Draft / Not Run. These are real HTTP test specifications for the Express API. No runtime or concurrency result has been recorded.
+Implemented and verified in [results.test.mjs](../../server/test/results.test.mjs). The sections below describe the test scenarios and the final section records the observed results.
 
 ## Common setup for each independent case
 
@@ -98,7 +98,7 @@ Authorization: Bearer {{token:exec}}
 
 Expect 200. Save the complete result as `firstResult`. Read Student A's notifications, expect one A01 entry, and save its whole value as `firstNotification`, including its nonempty ID and timestamp.
 
-Repeat the same no-body POST twice with the same Executive token. Both responses must be 200 and deeply equal to `firstResult`. After every retry, `GET /api/notifications` as Student A must return 200, and `response.body.notifications` must deep-equal `[firstNotification]`, preserving the same ID, timestamp and count. Student A's A01 detail stays Pass. A02 detail stays null and its Executive draft remains unchanged. Student B's notifications remain empty.
+Repeat the same no-body POST twice with the same Executive token. Both responses must be 200 and deeply equal to `firstResult`. After every retry, `GET /api/notifications` as Student A must return 200, and the JSON `notifications` array must deep-equal `[firstNotification]`, preserving the same ID, timestamp and count. Student A's A01 detail stays Pass. A02 detail stays null and its Executive draft remains unchanged. Student B's notifications remain empty.
 
 If the shared harness supports concurrent requests, perform another fresh common setup and save both drafts. Issue two identical A01 publish POSTs concurrently before either completes, using the real HTTP client. Await both. Expect 200 responses with deeply equal results and timestamps, one notification with one stable ID, and unchanged unpublished A02. Repeat once after completion and compare the full result and notification again. Record this subcase as Not Run if the harness has no concurrency facility.
 
@@ -131,6 +131,10 @@ Expect 409 with the same code, message and empty fields. Repeat the A03 details,
 
 ## Dependencies and execution record
 
-The [result contract](../../docs/api/08-results.md), [screening contract](../../docs/api/05-screening.md), [schedule contract](../../docs/api/06-schedules.md) and [assessment contract](../../docs/api/07-assessments.md) own these requests. The shared Express server, isolated database/seed lifecycle, Student B credentials and alias, persisted clock/progression, and HTTP harness are pending. Confirm the exact PA4 fixture values and agreed A01 internal note against the other contracts before execution. The PA3 mock seed does not establish the required two-Applicant PA4 fixture.
+The [result contract](../../docs/api/08-results.md), [screening contract](../../docs/api/05-screening.md), [schedule contract](../../docs/api/06-schedules.md) and [assessment contract](../../docs/api/07-assessments.md) own these requests. The Express tests use a separate PostgreSQL schema for each case and the standard PA4 demo accounts.
 
-Each future execution must record the seed/server revision, setup and test commands, HTTP statuses and assertions, process exit code and concurrency coverage. Every independent case starts fresh. Continuing after files 04–07 applies to aggregate contract replay only. Keep this document at Not Run until actual HTTP evidence exists.
+- Red checkpoint `d43d3c7`. Real login, schedule confirmation and both assessments completed through HTTP. All eight first C11 requests returned `404 ROUTE_NOT_FOUND`; the focused run exited 1.
+- Green checkpoint `03e7e50`. `node --test --test-reporter=tap server/test/results.test.mjs` passed 8/8, exit 0. The concurrency case starts with two simultaneous publish requests, then retries serially and compares the result timestamp and the single owner notification. The full suite passed 61/61 in a separate rerun.
+- On `dbbec8f`, the original course checker passed the prepared standalone replay for resources 05 (6/6), 06 (10/10), 07 (5/5) and 08 (10/10), plus the separate aggregate replay (50/50), all exit 0. Each standalone run started with a fresh standard seed and prepared its input through API requests. Environment: Windows, Node 24.22.1 and PostgreSQL 17.
+- Chromium on `4743f55` completed C1–C11 with one Express first-run seed. Student A saw two separate results and could still read the confirmed interview and CV after restart without reseeding.
+- On the final reviewed runtime `06a5c97`, the combined application, screening, results and CV suite passed 48/48. The prepared standalone results replay passed 10/10 and the newly rebuilt client passed C1–C11 and the restart check again. See the [review closeout](trung-review-closeout.md).

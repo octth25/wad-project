@@ -6,6 +6,8 @@ Screening and internal notes affect a single application. Shortlisting is eligib
 
 Start from the standard Open seed with A01 and A02 owned by Student A and A03 owned by Student B. Sign in as Student A and run the first [application submission example](04-applications.md#post-apiapplications) once to create A04 (Events). If A04 already exists from that example in the same run, continue without resubmitting. Sign in as Executive for the examples below.
 
+For a standalone replay, verify that the preparation request returns `201` with `application.id: "A04"`, then run `node tools/contract-check.mjs --base http://localhost:3001 --only 05-screening.md` against the same Express process. The aggregate replay creates A04 in resource 04 before reaching this file.
+
 The confirmed fixture in server/db/demo-data.mjs gives A01 the initial internal note "Executive only: review Student A's writing sample." and A03 the motivation "I want to contribute interviews to the SAB newsletter.". A03 uses Student B's Content application, the submission time shown below, morning availability and the demo PDF.
 
 ## GET /api/screening?status=Pending&sort=id-asc&page=1&pageSize=20
@@ -140,6 +142,7 @@ Content-Type: text/csv; charset=utf-8
 
 ## Changes
 
+- 2026-12-04 — Clarify the standalone A04 preflight and the checker invocation without adding a second aggregate submission.
 - 2026-11-26 — Initial PA#3 contract for team review.
 - 2026-11-26 — Aligned executable examples with the supplied course checker, including full response fields and canonical endpoint paths.
 - 2026-12-01 — Drafted PA#4 screening examples for seeded A03 and newly submitted A04, including the setup request, totals and separate screening decisions.

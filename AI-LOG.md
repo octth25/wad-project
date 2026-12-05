@@ -513,3 +513,99 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 
 **Rejected** Reporting fixture behavior as proof of the owner applications or scheduling services. No local PA4 owner implementation for Trung was available for peer review. Full aggregate checks, live CV and domain ownership, C4–C11, the constrained Linux image and the extracted PA4 ZIP await integration.
 
+### December 2, 2026 — Seed reset and integrated review
+
+**Asked for** Pull the current PA4, address Phúc's team feedback, review against the PA4 plan and prepare a clean-build review archive. [Actual prompt and attachment context](brief.md#december-2-2026--integrated-pa4-follow-up-on-phúc).
+
+**Changed** Fast-forwarded local `Phúc` to `b776f81`. Red checkpoint `f9d6641` showed CLI seed skipped mutated rows. Green `6b19863` made CLI reset transactional, restored the standard and first-run profiles, and retired DB-registered PDFs only after commit. An injected seed write failure now preserves prior rows and PDF bytes and removes the new unreferenced file. Startup and the programmatic fixture helper keep their distinct persistence behavior. Updated the Express rules, shared API guidance, backend handoff and review tooling.
+
+**Corrections verified** The previous verification compared salted password hashes across reseeds. The updated requirement is to recreate the same logical fixture state and authenticate against it, so the runtime snapshot compares fixture data while the retained auth tests check salted hashes. The first browser run failed because the old desktop runtime path had been removed in an update. The second used the current Playwright package and verified the full 401 suite.
+
+**Validation** Windows Node 22.23.5 and PostgreSQL 17.12. Server 39/39, client 28/28, and Chromium 15/15. Seed reset and restart were checked separately. The unchanged original checker returned exit 1 with 38/50 in aggregate and recorded each resource independently. It exposed missing application-options, CV download, result/notification routes and standalone prerequisites. These results remain visible in the review ZIP. [Commands, evidence and owner handoff](checks/pa4/phuc/2026-12-02/review.md).
+
+**Kept** Original HTTP and React assertions, PA2 prototype, PA3 mock, scaffold and original course checker. The package uses a portable Git configuration while keeping the checkout's actual tracked files, distribution build and Git history. The team's pending release and rubric scoring are recorded separately from the review copy.
+
+### December 4, 2026 — Grader configuration and live BACKEND.md examples
+
+**Asked for** Finish the configuration and backend documentation items in the supplied review image. [Actual prompt and attachment context](brief.md#december-4-2026--grader-configuration-and-nine-part-backendmd)
+
+**Changed** On `Phúc` from `dbbec8f`, test checkpoint `4a1a254` reproduced the rejected short secret and wrong `.env` lookup. Fix `d176a18` accepts any nonblank supplied `JWT_SECRET` and reads `server/.env` relative to the server source. The original S2 assertions were kept. Its child environment prevents the test from taking a developer's local secret when the file exists. `BACKEND.md` now includes the five named rubric commands, migration 033 and all 13 independent R/S entries. Updated current upload, result and confirmed-interview status.
+
+**Corrections verified** The first S5 replay expected a positive result for the plan's `../../index.js` sample. The real server returned `400 VALIDATION_ERROR` on `cv.name`. The recorded replay now checks that refusal and the separate successful `.pdf` basename control required by the current application contract. Kept the course checker and peer contract files intact.
+
+**Validation** Both new configuration tests passed unchanged after the fix. A clean copy with an 18-character generated secret started from the repository root and returned three HTTP 200 controls. The actual missing secret startup exited 1 before listening. Clean suites passed 67/67 server, 28/28 client and 15/15 Chromium, with 12/12 independent BACKEND HTTP replays. The original aggregate checker passed 50/50 and touched 30/30 operations. Separate file replays still exposed state prerequisites in 05–08. [December 4 evidence](checks/pa4/phuc/2026-12-04/review.md)
+
+### PA4 — Trung — Application submission, CV boundaries and screening
+
+**Tool** Codex Agent Plan and Agent Code with PowerShell and PostgreSQL 17.
+
+**Changed** R3 contract `574b7d5` documented the duplicate response. Red checkpoint `96d7d57` exercised the real application flow. Implementation `20298f3` added submission, owner listing and persisted CVs. The three R3 HTTP cases then passed. Student A's duplicate returned A01 in Open and Closed, the first Events submission created A04, and a fresh Closed Events submission wrote nothing. See the [R3 HTTP specification](checks/pa4/r3-test-cases.md).
+
+**Kept** The committed R3 assertions when adding the R2 boundary cases in `5f73535`. All five R2 tests passed on their first run against the existing implementation. They cover exact PDF size and motivation limits and rejection without writes. The server suite then passed 20/20.
+
+**Changed** R4 test `47c7f8e` reached a missing PATCH route after successful login and seed setup. Implementation `6d2b26e` scoped the decision and note mutation to one application under the campaign lock. The comparison of A02's persisted row and sentinel note passed after editing A01. The server suite then passed 21/21. See the [R4 HTTP specification](checks/pa4/r4-test-case.md).
+
+**Rejected** Counting the first green R2 regression run as a test-first implementation. The implementation was already present before those tests were added.
+
+### PA4 — Trung — C7 screening reads and CSV
+
+**Tool** Codex Agent Plan and Agent Code with PostgreSQL 17. [Actual implementation prompt](brief.md#c7-screening-read-endpoints-implementation).
+
+**Changed** Test commit `e2c1105` reproduced three missing read endpoints. Implementation `eded03d` added the screening list, CSV export and authorized detail read. Rechecked request validation, filters, paging, campaign totals and note visibility before PR #35.
+
+**Rejected** Assuming the first integrated suite failure was a C7 regression. The test database hit its 25-connection limit. The rerun with 100 connections passed all 37 server tests. The three focused C7 cases passed.
+
+### PA4 — Trung — C5 persisted availability
+
+**Tool** Codex Agent Plan and Agent Code with PostgreSQL 17. [Actual implementation prompt](brief.md#c5-application-options-implementation).
+
+**Changed** Four HTTP cases in `4d78fc5` reproduced three missing options reads and a submission rejected for a window already in PostgreSQL. Fix `c431fce` made both reads and submission validation use the persisted catalog. The existing duplicate lookup and closed-window guards stayed ahead of new-submission validation.
+
+**Validation** The applications tests passed 15/15. A separate default server-suite rerun passed 43/43 after an initial startup and reseed failure. Lead verified the two-file implementation scope before PR #37.
+
+### PA4 — Trung — Authorized PDF downloads
+
+**Tool** Codex Agent Plan and Agent Code with PostgreSQL 17. [Actual implementation prompt](brief.md#authorized-cv-downloads-implementation).
+
+**Changed** Test commit `092ef40` exercised nine requests after successful authentication and verified interviewer assignment. Implementation `123faa6` checks ownership or a confirmed assignment before reading private storage. Lead verified the exact PDF bytes, normal and Unicode filenames, and authorized or refused access.
+
+**Rejected** Accepting the initial attachment response as verified. The three positive cases rejected the unquoted filename form. Agent Code adjusted the response header and kept the test assertions. The final nine cases passed, and the combined application and download suite passed 25/25 before PR #38.
+
+### PA4 — Trung — Results publication and Applicant notifications
+
+**Tool** Codex Agent Plan and Agent Code, PowerShell, Git, PostgreSQL 17 and Node. [Actual implementation prompt](brief.md#c11-results-and-notifications-implementation).
+
+**Asked for** Add the four C11 endpoints, keep decisions private until publication, and persist one result per application with one stable owner notification.
+
+**Changed** The tests in `d43d3c7` failed at the missing routes after completing real confirmation and assessments. Implementation `03e7e50` persists the outcome and derives the notification from its publication timestamp. Applicant list and detail now show the confirmed interview and published outcome. The changes were merged in PR #39.
+
+**Kept** All committed test assertions. Lead checked the test-file hash and reviewed the seven-file production diff before commit.
+
+**Rejected** Treating the first full-suite run as passing. Its startup and reseed tests failed in that run. A separate rerun with unchanged tests passed 61/61. The eight focused C11 tests passed, including concurrent publication and serial retries. The prepared checker results and Chromium scope are recorded in the [C11 verification record](checks/pa4/c11-test-cases.md#dependencies-and-execution-record).
+
+### PA4 — Trung — Public CV filename metadata
+
+**Tool** Codex Agent Plan and Agent Code, PowerShell, Git, PostgreSQL 17 and Node. [Actual implementation prompt](brief.md#s5-cv-filename-metadata-implementation).
+
+**Asked for** Use the public basename from a folder-qualified CV label and retain server-generated private storage keys.
+
+**Changed** `1813650` added three HTTP cases. The plain label returned 201 and both folder-qualified labels returned 400 on `cv.name`. Fix `4a924b2` made all three return 201 with UUID storage and an exact PDF download. The changes were merged in PR #40.
+
+**Kept** Prior upload validation and committed tests. The final applications/uploads run passed 29/29, and Agent Code's server suite passed 65/65.
+
+**Rejected** A broader Unicode control-character rule introduced in the first diff. Lead asked for the existing control-character range to be restored and reviewed the final single-file diff.
+
+### PA4 — Trung — Follow-up on submission and result validation
+
+**Tool** Codex and Agent Code, PowerShell, Git, Node and isolated PostgreSQL 17. [Actual implementation prompt](brief.md#application-and-result-validation-follow-up).
+
+**Asked for** Review the team's release checklist against the merged code and address the outstanding items owned by Trung.
+
+**Changed** Contract commit `9dcbe3a` clarified position and result field validation, PDF filename metadata and standalone replay. Test commit `3f9bde1` appended the HTTP regressions. Implementation `c6c8f2c` corrected the three validation paths. PR #42 merged the three commits.
+
+**Validation** On the pre-implementation runtime, `node --test --test-reporter=tap --test-concurrency=2 server/test/applications.test.mjs server/test/results.test.mjs server/test/uploads.test.mjs` reported 37 passes, 8 failures and exit 1. Six first-target assertions failed and two parent tests inherited their subtest failures. After implementation the same group passed 45/45 independently, and Agent Code's full server run passed 75/75. Lead checked the scope and the previously committed test and contract files before reviewing the implementation.
+
+**Rejected** Duplicating state-changing setup in checker-recognized HTTP blocks for standalone replay. The unchanged checker would also replay those blocks in the aggregate run. Prepared standalone and aggregate runs are recorded separately.
+
+**Final check** On `06a5c97`, Node 24.22.1 with PostgreSQL 17 passed all 48 focused HTTP tests, the eight independently seeded prepared resources and all 50 aggregate examples. Chromium completed C1–C11 through Express and verified persistence after restart without reseeding. The [review closeout](checks/pa4/trung-review-closeout.md) records the findings and the remaining shared S5 documentation update.
+

@@ -1,0 +1,177 @@
+{
+  "mode": "contracts",
+  "node": "v22.23.5",
+  "result": "FAIL",
+  "isolated": {
+    "01-auth": {
+      "exit": 0,
+      "passed": 5,
+      "total": 5,
+      "failed": []
+    },
+    "02-campaigns": {
+      "exit": 0,
+      "passed": 6,
+      "total": 6,
+      "failed": []
+    },
+    "03-interview-setup": {
+      "exit": 0,
+      "passed": 2,
+      "total": 2,
+      "failed": []
+    },
+    "04-applications": {
+      "exit": 0,
+      "passed": 6,
+      "total": 6,
+      "failed": []
+    },
+    "05-screening": {
+      "exit": 1,
+      "passed": 5,
+      "total": 6,
+      "failed": [
+        {
+          "where": "05-screening.md:106",
+          "request": "PATCH /api/screening/A04",
+          "expected": 200,
+          "status": 404
+        }
+      ]
+    },
+    "06-schedules": {
+      "exit": 1,
+      "passed": 4,
+      "total": 10,
+      "failed": [
+        {
+          "where": "06-schedules.md:55",
+          "request": "POST /api/schedule/generate",
+          "expected": 200,
+          "status": 409
+        },
+        {
+          "where": "06-schedules.md:78",
+          "request": "PUT /api/schedule/assignments/A02",
+          "expected": 200,
+          "status": 409
+        },
+        {
+          "where": "06-schedules.md:101",
+          "request": "PUT /api/schedule/assignments/A02",
+          "expected": 200,
+          "status": 409
+        },
+        {
+          "where": "06-schedules.md:124",
+          "request": "PUT /api/schedule/assignments/A02",
+          "expected": 200,
+          "status": 409
+        },
+        {
+          "where": "06-schedules.md:147",
+          "request": "POST /api/schedule/save",
+          "expected": 200,
+          "status": 409
+        },
+        {
+          "where": "06-schedules.md:214",
+          "request": "POST /api/schedule/confirm",
+          "expected": 200,
+          "status": 409
+        }
+      ]
+    },
+    "07-assessments": {
+      "exit": 1,
+      "passed": 1,
+      "total": 5,
+      "failed": [
+        {
+          "where": "07-assessments.md:46",
+          "request": "GET /api/interviews/mine",
+          "expected": 200,
+          "status": 200
+        },
+        {
+          "where": "07-assessments.md:66",
+          "request": "GET /api/interviews/A01",
+          "expected": 200,
+          "status": 404
+        },
+        {
+          "where": "07-assessments.md:114",
+          "request": "POST /api/interviews/A01/assessment",
+          "expected": 201,
+          "status": 404
+        },
+        {
+          "where": "07-assessments.md:137",
+          "request": "POST /api/interviews/A02/assessment",
+          "expected": 201,
+          "status": 404
+        }
+      ]
+    },
+    "08-results": {
+      "exit": 1,
+      "passed": 3,
+      "total": 10,
+      "failed": [
+        {
+          "where": "08-results.md:72",
+          "request": "GET /api/results",
+          "expected": 200,
+          "status": 200
+        },
+        {
+          "where": "08-results.md:102",
+          "request": "PUT /api/results/A01",
+          "expected": 200,
+          "status": 409
+        },
+        {
+          "where": "08-results.md:125",
+          "request": "PUT /api/results/A02",
+          "expected": 200,
+          "status": 409
+        },
+        {
+          "where": "08-results.md:195",
+          "request": "POST /api/applications/A01/result/publish",
+          "expected": 200,
+          "status": 409
+        },
+        {
+          "where": "08-results.md:215",
+          "request": "GET /api/results",
+          "expected": 200,
+          "status": 200
+        },
+        {
+          "where": "08-results.md:235",
+          "request": "POST /api/applications/A01/result/publish",
+          "expected": 200,
+          "status": 409
+        },
+        {
+          "where": "08-results.md:275",
+          "request": "GET /api/notifications",
+          "expected": 200,
+          "status": 200
+        }
+      ]
+    }
+  },
+  "aggregate": {
+    "exit": 0,
+    "passed": 50,
+    "total": 50,
+    "failed": [],
+    "coverage": {
+      "sampled": 30,
+      "documented": 30
+    }
+  }
+}

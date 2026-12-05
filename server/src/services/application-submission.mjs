@@ -1,13 +1,11 @@
-import { demoData } from "../../db/demo-data.mjs";
 import { invalid } from "../middleware/errors.mjs";
 import { requiredText } from "../validation.mjs";
 
 const maxPdfBytes = 5 * 1024 * 1024;
 const maxBase64Length = 4 * Math.ceil(maxPdfBytes / 3);
-// Use the shared demo windows until Interview Setup supplies the persisted catalog.
-const knownWindows = new Set(demoData().windows.map(({ id }) => id));
 
-export function validateSubmission(body, user) {
+export function validateSubmission(body, user, windows) {
+  const knownWindows = new Set(windows.map(({ id }) => id));
   const { student, motivation, availabilityIds, cv } = body;
   const fields = {};
   requiredText(fields, student, "name", 120, "student.");
@@ -24,8 +22,9 @@ export function validateSubmission(body, user) {
       !availabilityIds.every((id) => knownWindows.has(id))) {
     fields.availabilityIds = "Choose one or more distinct club windows.";
   }
-  if (typeof cv?.name !== "string" || !cv.name.trim() || cv.name.trim().length > 120 ||
-      !/\.pdf$/iu.test(cv.name.trim()) || /[\\/\u0000-\u001f\u007f]/u.test(cv.name) || !cv.name.isWellFormed()) {
+  const cvName = typeof cv?.name === "string" ? cv.name.split(/[\\/]/u).at(-1).trim() : "";
+  if (typeof cv?.name !== "string" || !cvName || cv.name.trim().length > 120 ||
+      /[\u0000-\u001f\u007f]/u.test(cv.name) || !cv.name.isWellFormed()) {
     fields["cv.name"] = "Use a PDF filename up to 120 characters.";
   }
   if (cv?.mediaType !== "application/pdf") fields["cv.mediaType"] = "Upload a PDF.";
@@ -40,9 +39,13 @@ export function validateSubmission(body, user) {
     }
   }
   invalid(fields);
+  const suffix = /\.pdf$/iu.test(cvName) ? "" : ".pdf";
+  let publicName = cvName.slice(0, 120 - suffix.length);
+  // A shortened label must not end in half of a valid Unicode character.
+  if (!publicName.isWellFormed()) publicName = publicName.slice(0, -1);
   return {
     student: { name: student.name.trim(), studentId: student.studentId.trim(), email: user.email },
     motivation: motivation.trim(), availabilityIds,
-    cv: { name: cv.name.trim(), mediaType: cv.mediaType, bytes },
+    cv: { name: publicName + suffix, mediaType: cv.mediaType, bytes },
   };
 }

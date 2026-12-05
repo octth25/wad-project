@@ -1,0 +1,176 @@
+{
+  "base": "http://127.0.0.1:57508",
+  "examples": [
+    {
+      "where": "08-results.md:72",
+      "request": "GET /api/results",
+      "expected": 200,
+      "status": 404,
+      "ok": false,
+      "problems": [
+        "status: the example shows 200, the answer is 404",
+        "$.results: in the example, missing from the answer",
+        "$.error: in the answer, not in the example"
+      ],
+      "notes": []
+    },
+    {
+      "where": "08-results.md:102",
+      "request": "PUT /api/results/A01",
+      "expected": 200,
+      "status": 404,
+      "ok": false,
+      "problems": [
+        "status: the example shows 200, the answer is 404",
+        "$.result: in the example, missing from the answer",
+        "$.error: in the answer, not in the example"
+      ],
+      "notes": []
+    },
+    {
+      "where": "08-results.md:125",
+      "request": "PUT /api/results/A02",
+      "expected": 200,
+      "status": 404,
+      "ok": false,
+      "problems": [
+        "status: the example shows 200, the answer is 404",
+        "$.result: in the example, missing from the answer",
+        "$.error: in the answer, not in the example"
+      ],
+      "notes": []
+    },
+    {
+      "where": "08-results.md:148",
+      "request": "PUT /api/results/A03",
+      "expected": 409,
+      "status": 404,
+      "ok": false,
+      "problems": [
+        "status: the example shows 409, the answer is 404"
+      ],
+      "notes": [
+        "$.error.code: example \"APPLICATION_NOT_SHORTLISTED\", answer \"ROUTE_NOT_FOUND\"",
+        "$.error.message: example \"Only shortlisted applications can receive a final result.\", answer \"There is no matching API route.\""
+      ]
+    },
+    {
+      "where": "08-results.md:171",
+      "request": "GET /api/notifications",
+      "expected": 200,
+      "status": 404,
+      "ok": false,
+      "problems": [
+        "status: the example shows 200, the answer is 404",
+        "$.notifications: in the example, missing from the answer",
+        "$.error: in the answer, not in the example"
+      ],
+      "notes": []
+    },
+    {
+      "where": "08-results.md:195",
+      "request": "POST /api/applications/A01/result/publish",
+      "expected": 200,
+      "status": 404,
+      "ok": false,
+      "problems": [
+        "status: the example shows 200, the answer is 404",
+        "$.result: in the example, missing from the answer",
+        "$.error: in the answer, not in the example"
+      ],
+      "notes": []
+    },
+    {
+      "where": "08-results.md:215",
+      "request": "GET /api/results",
+      "expected": 200,
+      "status": 404,
+      "ok": false,
+      "problems": [
+        "status: the example shows 200, the answer is 404",
+        "$.results: in the example, missing from the answer",
+        "$.error: in the answer, not in the example"
+      ],
+      "notes": []
+    },
+    {
+      "where": "08-results.md:235",
+      "request": "POST /api/applications/A01/result/publish",
+      "expected": 200,
+      "status": 404,
+      "ok": false,
+      "problems": [
+        "status: the example shows 200, the answer is 404",
+        "$.result: in the example, missing from the answer",
+        "$.error: in the answer, not in the example"
+      ],
+      "notes": []
+    },
+    {
+      "where": "08-results.md:255",
+      "request": "POST /api/applications/A03/result/publish",
+      "expected": 409,
+      "status": 404,
+      "ok": false,
+      "problems": [
+        "status: the example shows 409, the answer is 404"
+      ],
+      "notes": [
+        "$.error.code: example \"APPLICATION_NOT_SHORTLISTED\", answer \"ROUTE_NOT_FOUND\"",
+        "$.error.message: example \"Only shortlisted applications can receive a final result.\", answer \"There is no matching API route.\""
+      ]
+    },
+    {
+      "where": "08-results.md:275",
+      "request": "GET /api/notifications",
+      "expected": 200,
+      "status": 404,
+      "ok": false,
+      "problems": [
+        "status: the example shows 200, the answer is 404",
+        "$.notifications: in the example, missing from the answer",
+        "$.error: in the answer, not in the example"
+      ],
+      "notes": []
+    }
+  ],
+  "endpoints": [
+    "POST /api/auth/login",
+    "GET /api/auth/me",
+    "GET /api/campaign/public",
+    "GET /api/campaign",
+    "PUT /api/campaign/draft",
+    "POST /api/campaign/publish",
+    "POST /api/demo/advance",
+    "GET /api/interview-setup",
+    "PUT /api/interview-setup",
+    "GET /api/application-options",
+    "POST /api/applications",
+    "GET /api/applications/mine",
+    "GET /api/applications/:id",
+    "GET /api/applications/:id/cv",
+    "GET /api/screening",
+    "PATCH /api/screening/:id",
+    "GET /api/screening/export",
+    "GET /api/schedule",
+    "POST /api/schedule/generate",
+    "PUT /api/schedule/assignments/:id",
+    "POST /api/schedule/save",
+    "POST /api/schedule/confirm",
+    "GET /api/schedule/export",
+    "GET /api/interviews/mine",
+    "GET /api/interviews/:id",
+    "POST /api/interviews/:id/assessment",
+    "GET /api/results",
+    "PUT /api/results/:id",
+    "POST /api/applications/:id/result/publish",
+    "GET /api/notifications"
+  ],
+  "covered": [
+    "GET /api/results",
+    "PUT /api/results/:id",
+    "GET /api/notifications",
+    "POST /api/applications/:id/result/publish"
+  ],
+  "fails": 10
+}

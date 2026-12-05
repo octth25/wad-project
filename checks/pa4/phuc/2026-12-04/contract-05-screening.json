@@ -1,0 +1,108 @@
+{
+  "base": "http://127.0.0.1:58575",
+  "examples": [
+    {
+      "where": "05-screening.md:17",
+      "request": "GET /api/screening?status=Pending&sort=id-asc&page=1&pageSize=20",
+      "expected": 200,
+      "status": 200,
+      "ok": true,
+      "problems": [],
+      "notes": [
+        "$.applications: 4 item(s) in the example, 3 in the answer",
+        "$.stats.applications: example 4, answer 3",
+        "$.stats.pending: example 4, answer 3",
+        "$.total: example 4, answer 3"
+      ]
+    },
+    {
+      "where": "05-screening.md:37",
+      "request": "PATCH /api/screening/A01",
+      "expected": 200,
+      "status": 200,
+      "ok": true,
+      "problems": [],
+      "notes": []
+    },
+    {
+      "where": "05-screening.md:60",
+      "request": "PATCH /api/screening/A02",
+      "expected": 200,
+      "status": 200,
+      "ok": true,
+      "problems": [],
+      "notes": []
+    },
+    {
+      "where": "05-screening.md:83",
+      "request": "PATCH /api/screening/A03",
+      "expected": 200,
+      "status": 200,
+      "ok": true,
+      "problems": [],
+      "notes": []
+    },
+    {
+      "where": "05-screening.md:106",
+      "request": "PATCH /api/screening/A04",
+      "expected": 200,
+      "status": 404,
+      "ok": false,
+      "problems": [
+        "status: the example shows 200, the answer is 404",
+        "$.application: in the example, missing from the answer",
+        "$.error: in the answer, not in the example"
+      ],
+      "notes": []
+    },
+    {
+      "where": "05-screening.md:129",
+      "request": "GET /api/screening/export?sort=id-asc",
+      "expected": 200,
+      "status": 200,
+      "ok": true,
+      "problems": [],
+      "notes": [
+        "the example shows no body, the answer has \"Application ID\",\"Applicant\",\"Position\",\"Submitted At\",\"Scre"
+      ]
+    }
+  ],
+  "endpoints": [
+    "POST /api/auth/login",
+    "GET /api/auth/me",
+    "GET /api/campaign/public",
+    "GET /api/campaign",
+    "PUT /api/campaign/draft",
+    "POST /api/campaign/publish",
+    "POST /api/demo/advance",
+    "GET /api/interview-setup",
+    "PUT /api/interview-setup",
+    "GET /api/application-options",
+    "POST /api/applications",
+    "GET /api/applications/mine",
+    "GET /api/applications/:id",
+    "GET /api/applications/:id/cv",
+    "GET /api/screening",
+    "PATCH /api/screening/:id",
+    "GET /api/screening/export",
+    "GET /api/schedule",
+    "POST /api/schedule/generate",
+    "PUT /api/schedule/assignments/:id",
+    "POST /api/schedule/save",
+    "POST /api/schedule/confirm",
+    "GET /api/schedule/export",
+    "GET /api/interviews/mine",
+    "GET /api/interviews/:id",
+    "POST /api/interviews/:id/assessment",
+    "GET /api/results",
+    "PUT /api/results/:id",
+    "POST /api/applications/:id/result/publish",
+    "GET /api/notifications"
+  ],
+  "covered": [
+    "GET /api/screening",
+    "PATCH /api/screening/:id",
+    "GET /api/screening/export"
+  ],
+  "fails": 1
+}

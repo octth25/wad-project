@@ -1,6 +1,6 @@
 # ClubFlow PA4 backend handoff
 
-The local Phúc slice serves auth, campaign and demo advance through Express and PostgreSQL. [Observed checks and remaining integration work](checks/pa4/phuc/review.md).
+The PA4 Express service serves auth, campaigns, applications, authorized CV downloads, screening, interview setup, scheduling, assessments, result publication and notifications. [December 4 verification](checks/pa4/phuc/2026-12-04/review.md)
 
 ## Team
 
@@ -10,33 +10,44 @@ The local Phúc slice serves auth, campaign and demo advance through Express and
 | Hoàng Quang Trung | 24127576 | Applications, CV, screening and results |
 | Nguyễn Hải Trọng | 24127311 | Interview setup, scheduling, assessments and release |
 
-## How to run, configuration and database version
+## How to run it
 
-Use Node.js 22.12+ and PostgreSQL 17. Create a dedicated empty PostgreSQL run database and a different empty test database. Run from the repository root in PowerShell.
+Use Node.js 22.12+ and PostgreSQL 17. Create an empty PostgreSQL database for the application and a separate database for tests. From the repository root, run these commands to configure Express.
 
-```powershell
-Copy-Item server/.env.example server/.env
+```sh
+cd server
+npm ci --ignore-scripts
+cp .env.example .env
 ```
 
-Set `DATABASE_URL` in `server/.env` to the run database URL and `JWT_SECRET` to a fresh random secret of at least 32 bytes. Then install, initialize and start the API. The API listens on all interfaces on the configured port. Run `seed` explicitly before first startup. `seed` runs pending migrations, and startup preserves the database state.
+Edit `.env` in `server/`. Set `DATABASE_URL` to the run database URL, `JWT_SECRET` to a fresh random signing secret, and `PORT` if the default port is in use. The grading runtime accepts any supplied nonblank `JWT_SECRET`. Use a dedicated `UPLOAD_DIR` for each database. Express listens on all interfaces on the configured port. Stop Express before explicitly seeding. On Windows PowerShell, use `npm.cmd` if `npm` is blocked by the execution policy. `Copy-Item .env.example .env` also copies the template.
 
-```powershell
-npm.cmd --prefix server ci --ignore-scripts
-npm.cmd --prefix server run seed
-npm.cmd --prefix server start
+```sh
+npm run seed
+npm start
+```
+
+In a second terminal, enter `server/`, set `TEST_DATABASE_URL` to the dedicated test database, then run:
+
+```sh
+npm test
 ```
 
 | Variable | Meaning and default |
 |---|---|
 | `PORT` | HTTP listener port, `3001`. |
 | `DATABASE_URL` | Required PostgreSQL URL. Use a database dedicated to ClubFlow. |
-| `JWT_SECRET` | Required HS256 signing secret. At least 32 bytes after trimming for the length check. Rotating it requires users to sign in again. |
+| `JWT_SECRET` | Required nonblank HS256 signing secret. The value supplied by the environment or `.env` is used as-is. Rotating it requires users to sign in again. |
 | `UPLOAD_DIR` | Private storage path for the CV integration. Defaults to `server/.local/uploads`. Relative paths are resolved from `server/`. |
-| `APP_TODAY` | Local calendar day for the initial demo clock, `2026-10-16`. Seed sets 10:00 UTC+07:00 on this day. |
+| `APP_TODAY` | Local calendar day for an explicit demo reset, `2026-10-16`. Seed sets 10:00 UTC+07:00 on this day. |
 | `DEMO_ADVANCE_ENABLED` | `true` by default for marking. Set `false` to disable the existing advance action. The persisted clock remains the same. |
-| `TEST_DATABASE_URL` | Optional URL used only by the HTTP tests. The tests fall back to `DATABASE_URL` and create isolated schemas and upload directories. The DB role must be able to create schemas. |
+| `TEST_DATABASE_URL` | Optional URL used only by the HTTP tests. Set it to a separate dedicated database. The tests fall back to `DATABASE_URL` and create isolated schemas and upload directories. The DB role must be able to create schemas. |
 
-Environment variables take precedence over `server/.env` when running npm scripts. `npm.cmd --prefix server run migrate` applies ordered SQL without seeding. Run `npm.cmd --prefix server run seed` twice to reuse the same profile. Use `npm.cmd --prefix server run seed -- --first-run` **on a separate empty database** for C1–C3 first publication. The public read returns `404 CAMPAIGN_NOT_PUBLISHED` until that profile publishes a draft. The standard seed is the entry point for the course checker.
+`server/src/config.mjs` reads `server/.env` from the server directory regardless of where Node is invoked. Exported environment values take precedence. From `server/`, `npm run migrate` applies pending migrations. `npm run seed` applies migrations and **resets the demo data selected by `DATABASE_URL`**. The standard profile restores the published campaign, the default clock, five accounts and qualifications, pending A01–A03 and the next ID A04. It clears drafts, user-created applications, screening changes, schedules, assessments and results. The reset retires registered CV files after the database transaction commits. Use the same upload directory across seed and start. The transaction preserves the old data if fixture insertion fails. The migration ledger, unrelated tables and unrelated files survive the reset. Password salts and CV storage keys can differ between runs.
+
+`npm run seed -- --first-run` resets to the first-publication profile. The public read returns `404 CAMPAIGN_NOT_PUBLISHED` and the next submission ID is A01. Use the standard profile for the original course checker. If PostgreSQL reports `28P01`, check the database account and password. The error `3D000` means the configured database needs to be created first.
+
+To check **restart persistence**, stop and restart Express with `npm start` and the same database, upload directory and JWT secret. Start preserves the stored data and clock. Use a separate `npm run seed` when you want to restore the marking fixtures.
 
 In another terminal run the React build and preview. Open the printed preview URL. Vite serves the UI and proxies relative `/api` URLs. To use an API port other than 3001, set `CLUBFLOW_API_TARGET` in the Vite process, for example `http://127.0.0.1:33041`.
 
@@ -46,7 +57,7 @@ npm.cmd --prefix client run build
 npm.cmd --prefix client run preview
 ```
 
-For a fresh test pass, set `TEST_DATABASE_URL` to the separate test database in your shell and run `npm.cmd --prefix server test`. The tests build their fixtures on demand. The [verification script](checks/pa4/phuc/verify.mjs) can run real-process seed, restart, per-file replay and Chromium checks on the same machine.
+The [verification script](checks/pa4/phuc/verify.mjs) can run real-process seed, restart, per-file replay and Chromium checks on the same machine.
 
 ## Demo accounts
 
@@ -60,54 +71,488 @@ These are fictional credentials for the local course fixture. PostgreSQL stores 
 | int-content | Interviewer | interviewer-content@example.test | wad-hcmus2026 |
 | int-comms | Interviewer | interviewer-comms@example.test | wad-hcmus2026 |
 
-The standard manifest uses `sab-2026`, dates October 15–30, 2026 and November 5, 2026 for interviews, positions `content`, `communications`, `events`, windows `morning` and `afternoon`, rooms `R201` and `R202`, and interviewers `U-CONTENT` and `U-COMMS`. A01 is Student A Content at `2026-10-15T09:00:00+07:00`, A02 Student A Communications at `2026-10-15T09:20:00+07:00`, and A03 Student B Content at `2026-10-15T09:40:00+07:00`. They start Pending. A01's internal note is `Executive only: review Student A's writing sample.` The first new Student A Events submission is reserved as A04. The first-run manifest starts numbering at A01. Trung's domain seed will materialize the application rows and CV metadata from `server/db/demo-data.mjs`.
+The standard manifest uses `sab-2026`, dates October 15–30, 2026 and November 5, 2026 for interviews, positions `content`, `communications`, `events`, windows `morning` and `afternoon`, rooms `R201` and `R202`, and interviewers `U-CONTENT` and `U-COMMS`. A01 is Student A Content at `2026-10-15T09:00:00+07:00`, A02 Student A Communications at `2026-10-15T09:20:00+07:00`, and A03 Student B Content at `2026-10-15T09:40:00+07:00`. They start Pending. A01's internal note is `Executive only: review Student A's writing sample.` The first new Student A Events submission uses A04. The first-run manifest begins at A01. The seed manifest is `server/db/demo-data.mjs`; the registered domain components write its application rows, qualification data and CV metadata.
 
 ## Data model
 
 | PostgreSQL object | Data and constraints |
 |---|---|
 | `schema_migrations` | Applied migration names, updated in the migration transaction. |
-| `seed_profiles` | Profile and completed seed components. Existing data persists across seed reruns of the same profile. |
+| `seed_profiles` | Selected profile and completed components for the current seeded state. Explicit CLI reset rebuilds this ledger; programmatic fixture calls can add missing components without resetting a test setup. |
 | `users` | Stable ID, canonical unique email, role enum check, display name and password hash. |
 | `campaign_state` | One `sab-2026` row with separate JSONB working and published snapshots, demo time, interview date and confirmation marker. |
 | `campaign_positions` | Published, stable `(campaign_id, id)` keys and department IDs. Republish updates retained keys. Application rows can reference the composite key. |
+| `applications`, `application_counters`, `application_cvs` | Unique applicant/campaign/position submissions, per-campaign next number and one private PDF record per application. |
+| `interview_windows`, `interview_rooms`, `interview_room_windows` | Ordered club windows and normalized room availability. |
+| `interview_setups` and `interview_setup_*` | Campaign interview window, allowed duration, selected rooms, interviewer qualifications and availability. |
+| `interview_schedules`, `schedule_assignments` | Saved or confirmed schedule and slot choices with nullable-together assignment columns. |
+| `confirmed_interviews`, `interview_assessments` | Immutable confirmed snapshot per application and one score/feedback submission for the assigned Interviewer, enforced by a composite foreign key. |
+| `application_results` ([migration 033](server/db/migrations/033-results.sql)) | One row per assessed application. `application_id` is the primary key and references `interview_assessments`. `decision` is `Pass` or `Fail`. A null `published_at` is a draft. Published rows supply owner notifications with stable IDs such as `N-A01`. |
 
 Every campaign-dependent write acquires the campaign row lock before touching domain rows. The publication transaction checks application references, saves the snapshot and catalog, runs the publication hook and clears the draft. All changes roll back together if a check or hook fails. The demo phase advances from Upcoming to opening, Open to the day after close, and Closed to the day after interviews after confirmation. [Transaction and hook signatures](docs/superpowers/plans/2026-12-01-pa4-phuc-interfaces.md).
 
 ## Rules and checks
 
-Each focused HTTP test starts from its own migrated schema. The commands below run at the repository root with `TEST_DATABASE_URL` or `DATABASE_URL` set to a dedicated test database. Rule coverage is local to this branch.
+Each rule replay starts from its own standard seed on PostgreSQL. Stop the demo server, run `npm run seed` in `server/`, and start Express before replaying a rule by hand. Sign in using the alias in the Demo accounts table and replace `{{token:<alias>}}` with the returned bearer token. The HTTP blocks are captured exchanges from local Express. The host shows the default port and the issued JWT value is redacted. The full capture contains the actual HTTP setup calls for each rule.
 
-| ID | Enforcement and check | Local status |
-|---|---|---|
-| R1 | `server/src/routes/campaigns.mjs` and `server/src/services/campaign-draft.mjs`. Run `node --test --test-name-pattern='^R1' server/test/campaigns.test.mjs`. Verifies first publication, field and interview date rejection, private/public snapshots, referenced positions, rollback and locking. | PASS with isolated submission/confirmation fixtures |
-| R2 | Trung's submission validation, PDF and application window. Replay the new-submission and validation prerequisites in resource 04 after integration. | NOT RUN |
-| R3 | Trung's application API/C5. On a standard seed, Student A repeats Content with `{"positionId":"content"}` before and after close and receives `409 APPLICATION_ALREADY_EXISTS`, `existingApplicationId: "A01"`, and empty `fields`. A valid Events submission while open creates A04 with 201. | NOT RUN |
-| R4 | Trung's screening API. Verify per-application changes and list, export, filters and note projections after resource 05 integration. | NOT RUN |
-| R5 | Trọng's schedule generation. Shortlist controlled applications, configure windows and rooms and check deterministic proposals and Unassigned reasons after resources 03 and 06 integrate. | NOT RUN |
-| R6 | Trọng's assignment updates. Probe duplicate applicant, room and interviewer overlaps and half-open adjacency in resource 06. | NOT RUN |
-| R7 | Trọng's confirmation and peer writers. The local campaign-side lock probe waits for a fixture confirmation transaction and then returns `409 SCHEDULE_LOCKED`; eligibility, submit/close and cross-resource races require the integrated owners. | PASS for the campaign fixture probe. Full R7 NOT RUN |
-| R8 | Trọng's assessments and Trung's final outcomes. Verify confirmed ownership, timing, one assessment and separate idempotent result publication with notifications using resources 07 and 08. | NOT RUN |
-| S1 | `server/src/routes/auth.mjs` parameterizes account lookup and validates scalar input. Run `node --test --test-name-pattern='^S1' server/test/auth.test.mjs`. The normal account still works after the probes. Search/filter/sort are Trung's checks. | PASS for login. Domain SQL NOT RUN |
-| S2 | `server/src/config.mjs` requires a JWT secret. Run `node --test --test-name-pattern='^S2' server/test/auth.test.mjs`. A child with missing secret exits 1 before listening. Positive startup/restart and a scoped Git history scan are recorded in the review packet. | PASS |
-| S3 | `server/src/app.mjs` sends no CORS permission headers. Run `node --test --test-name-pattern='^S3' server/test/auth.test.mjs`. The login control returns 200 without an attacker origin grant. | PASS |
-| S4 | `server/src/middleware/auth.mjs` checks signature, allowed algorithm, expiry and current role. Run `node --test --test-name-pattern='^S4' server/test/auth.test.mjs server/test/campaigns.test.mjs`. Ownership, CV, assigned interviewer and note projections need the owner routes. | PASS for auth and campaign roles. Domain projections NOT RUN |
-| S5 | Trung's PDF byte/size checks, generated storage filename and cleanup. Probe both 5 MiB boundaries and authorized download after integration. | NOT RUN |
+Run the 12 HTTP replays from the repository root. The runner seeds independent temporary schemas and uses a private temporary upload directory. The environment paths below are examples.
 
-For independent verification of the owned contract files, use `node checks/pa4/phuc/verify.mjs runtime` with `DATABASE_URL` set to the dedicated review database. This launches a fresh Express process per file and calls the original checker with `--only`. The default aggregate checker should be run separately after all owners register their domains.
+```sh
+export TEST_DATABASE_URL='postgresql://USER:PASSWORD@localhost:5432/clubflow_test'
+export PA4_EVIDENCE_DIR='checks/pa4/phuc/local-replay'
+node --test checks/pa4/phuc/replay-backend.mjs
+```
+
+Use `node --test --test-name-pattern='^R7 ' checks/pa4/phuc/replay-backend.mjs` to rerun a single rule, substituting the rule ID. [Full HTTP capture](checks/pa4/phuc/2026-12-04/backend-http.json)
+
+### R1 — Campaign draft and publication
+
+Enforced in `server/src/routes/campaigns.mjs`, `server/src/services/campaign-draft.mjs`.
+
+- Test `R1 invalid required fields, dates and quotas preserve a draft and public snapshot` in `server/test/campaigns.test.mjs`.
+
+As `exec`, fetch `/api/campaign/public`. Copy the published fields to `PUT /api/campaign/draft`, set a new title, and set `closesOn` to the interview date (`2026-11-05`). Publish the saved draft. The Executive still sees the saved draft and the public response stays identical. Saving the same draft with `closesOn: 2026-10-30` allows publication.
+
+Request
+
+```http
+POST /api/campaign/publish HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:exec}}
+```
+
+Response
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; charset=utf-8
+
+{"error":{"code":"VALIDATION_ERROR","message":"Check the submitted fields.","fields":{"closesOn":"Close applications before the interview date."}}}
+```
+
+
+### R2 — Invalid submission leaves the database and upload directory intact
+
+Enforced in `server/src/routes/applications.mjs`, `server/src/services/application-submission.mjs`.
+
+- Test `R2 invalid PDF header is refused without writes` in `server/test/applications.test.mjs`.
+- Test `R2 exactly 5242880 PDF bytes and 300 words creates A04 with one CV` in `server/test/applications.test.mjs`.
+- Test `R2 5242881 decoded PDF bytes is refused without writes` in `server/test/applications.test.mjs`.
+
+Sign in as `studentA` while the standard campaign is Open. Submit Events with base64 for `Not a PDF`. The replay checks the rows, next application number and files before and after the refusal. Replacing the base64 with the fictional PDF creates A04. The named boundary tests also cover the exact byte cap.
+
+Request
+
+```http
+POST /api/applications HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Authorization: Bearer {{token:studentA}}
+Content-Length: 294
+
+{"positionId":"events","student":{"name":"Nguyen Minh Student A","studentId":"DEMO-001","email":"student-a@example.test"},"motivation":"I would like to help organize campus events.","availabilityIds":["morning"],"cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","base64":"Tm90IGEgUERG"}}
+```
+
+Response
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; charset=utf-8
+
+{"error":{"code":"VALIDATION_ERROR","message":"Check the submitted fields.","fields":{"cv.base64":"Upload valid base64 PDF data up to 5 MiB."}}}
+```
+
+
+### R3 — Duplicate lookup returns the caller's existing application
+
+Enforced in `server/src/routes/applications.mjs`.
+
+- Test `R3 duplicate Content is 409 with A01 and no writes in Open and Closed` in `server/test/applications.test.mjs`.
+- Test `R3 Open Events creates A04 and exactly one stored CV` in `server/test/applications.test.mjs`.
+
+As `studentA`, send the Content request while Open. Then as `exec`, advance once with `POST /api/demo/advance` to Closed. Repeat the Content request as `studentA`. Both responses match the capture below and leave applications, CVs and the counter unchanged.
+
+Request
+
+```http
+POST /api/applications HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Authorization: Bearer {{token:studentA}}
+Content-Length: 24
+
+{"positionId":"content"}
+```
+
+Response
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json; charset=utf-8
+
+{"error":{"existingApplicationId":"A01","code":"APPLICATION_ALREADY_EXISTS","message":"An application already exists for this position.","fields":{}}}
+```
+
+
+### R4 — Screening changes only the selected application
+
+Enforced in `server/src/routes/screening.mjs`, `server/src/services/screening-query.mjs`.
+
+- Test `R4 updating A01 leaves A02 and its note unchanged` in `server/test/screening.test.mjs`.
+
+As `exec`, read A02 using `GET /api/applications/A02`. Apply the captured request to A01. A second read of A02 is identical, including its original note and screening status.
+
+Request
+
+```http
+PATCH /api/screening/A01 HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Authorization: Bearer {{token:exec}}
+Content-Length: 61
+
+{"decision":"Shortlisted","internalNote":"Review portfolio."}
+```
+
+Response
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"application":{"id":"A01","positionId":"content","positionTitle":"Content","student":{"name":"Nguyen Minh Student A","studentId":"DEMO-001","email":"student-a@example.test"},"submittedAt":"2026-10-15T09:00:00+07:00","motivation":"I want to write stories about student activities.","availabilityIds":["morning"],"screeningStatus":"Shortlisted","cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600},"interview":null,"result":null,"internalNote":"Review portfolio."}}
+```
+
+
+### R5 — Generate a qualified and available interview proposal
+
+Enforced in `server/src/services/interview-setup.mjs`, `server/src/services/scheduling.mjs`, `server/src/routes/scheduling.mjs`.
+
+- Test `R5 schedule uses only eligible feasible assignments and reports distinct Unassigned reasons` in `server/test/scheduling.test.mjs`.
+
+Use the standard seeded qualifications and availability. As `exec`, shortlist A01 using `PATCH /api/screening/A01` with `{"decision":"Shortlisted"}`. Generate the schedule. A01 gets the first feasible 20-minute slot. Pending A02 and A03 are outside the proposal list.
+
+Request
+
+```http
+POST /api/schedule/generate HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Authorization: Bearer {{token:exec}}
+Content-Length: 71
+
+{"date":"2026-11-05","startsAt":"09:00","endsAt":"11:00","duration":20}
+```
+
+Response
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"schedule":{"date":"2026-11-05","startsAt":"09:00","endsAt":"11:00","duration":20,"status":"Draft","saved":false,"rows":[{"applicationId":"A01","applicantName":"Nguyen Minh Student A","positionId":"content","positionTitle":"Content","interviewerId":"U-CONTENT","interviewerName":"Trần Bảo Ngọc","roomId":"R201","roomName":"Room 201","startsAt":"09:00","endsAt":"09:20","status":"Proposed","reason":null,"conflictWith":[]}],"counts":{"proposed":1,"conflict":0,"unassigned":0,"total":1}}}
+```
+
+
+### R6 — Mark both overlapping applications and clear adjacent slots
+
+Enforced in `server/src/services/scheduling.mjs`, `server/src/routes/scheduling.mjs`.
+
+- Test `R6 edits mark both overlapping applications Conflict and half-open adjacency clears conflict` in `server/test/scheduling.test.mjs`.
+
+As `exec`, shortlist A01 and A02 using the screening PATCH for each and generate for `2026-11-05`, `09:00–11:00`, with `duration: 20`. Assign A02 to the time shown below. The response identifies both applications because Student A owns both. The same PUT with `startsAt: 09:20` clears the conflict.
+
+Request
+
+```http
+PUT /api/schedule/assignments/A02 HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Authorization: Bearer {{token:exec}}
+Content-Length: 62
+
+{"interviewerId":"U-COMMS","roomId":"R202","startsAt":"09:00"}
+```
+
+Response
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"schedule":{"date":"2026-11-05","startsAt":"09:00","endsAt":"11:00","duration":20,"status":"Draft","saved":false,"rows":[{"applicationId":"A01","applicantName":"Nguyen Minh Student A","positionId":"content","positionTitle":"Content","interviewerId":"U-CONTENT","interviewerName":"Trần Bảo Ngọc","roomId":"R201","roomName":"Room 201","startsAt":"09:00","endsAt":"09:20","status":"Conflict","reason":"Overlapping applicant.","conflictWith":["A02"]},{"applicationId":"A02","applicantName":"Nguyen Minh Student A","positionId":"communications","positionTitle":"Communications","interviewerId":"U-COMMS","interviewerName":"Phạm Đức Tùng","roomId":"R202","roomName":"Room 202","startsAt":"09:00","endsAt":"09:20","status":"Conflict","reason":"Overlapping applicant.","conflictWith":["A01"]}],"counts":{"proposed":0,"conflict":2,"unassigned":0,"total":2}}}
+```
+
+
+### R7 — Block invalid confirmation and lock confirmed records
+
+Enforced in `server/src/services/scheduling.mjs`, `server/src/services/campaign-state.mjs`, `server/src/routes/scheduling.mjs`.
+
+- Test `R7 confirm blocks invalid state and locks mutations across all domains` in `server/test/scheduling.test.mjs`.
+- Test `R7 concurrent screening or schedule edit racing confirm never commits an invalid confirmed schedule` in `server/test/scheduling.test.mjs`.
+
+As `exec`, shortlist A01 and reject A02 via their screening PATCH requests. Leave A03 Pending. Generate for `2026-11-05`, `09:00–11:00`, with `duration: 20`. Save using `POST /api/schedule/save` and advance once to Closed using `POST /api/demo/advance`. Confirmation reports A03. Reject A03, regenerate, save and confirm. An attempted screening change now returns `409 SCHEDULE_LOCKED`.
+
+Request
+
+```http
+POST /api/schedule/confirm HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:exec}}
+```
+
+Response
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json; charset=utf-8
+
+{"error":{"applicationIds":["A03"],"code":"CONFIRMATION_BLOCKED","message":"Review every application before confirmation.","fields":{}}}
+```
+
+
+Request
+
+```http
+PATCH /api/screening/A01 HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Authorization: Bearer {{token:exec}}
+Content-Length: 23
+
+{"decision":"Rejected"}
+```
+
+Response
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json; charset=utf-8
+
+{"error":{"code":"SCHEDULE_LOCKED","message":"The confirmed interview schedule is read-only.","fields":{}}}
+```
+
+
+### R8 — Submit one assessment and publish one application result
+
+Enforced in `server/src/services/assessments.mjs`, `server/src/routes/results.mjs`, `server/src/services/results.mjs`, `server/src/repositories/results.mjs`.
+
+- Test `R8 assigned interviewer assesses a confirmed completed interview once and rejects wrong, early, or duplicate submissions` in `server/test/assessments.test.mjs`.
+- Test `R8 C11 independent drafts and publication preserve A02 and isolate Student B` in `server/test/results.test.mjs`.
+- Test `R8 C11 simultaneous first publication and serial retries keep one stable N-A01 notification` in `server/test/results.test.mjs`.
+
+As `exec`, shortlist A01/A02, reject A03 and generate the standard 20-minute schedule. Move A02 to R202 with `U-COMMS` at `09:20`, save, advance to Closed and confirm. `int-content` is assigned A01. As `exec`, advance to PostInterview. Submit the assessment below as `int-content`, then record `{"decision":"Pass"}` using `PUT /api/results/A01` as `exec`. At this point Student A has no notification. Publish A01 using the second request. A repeat returns the same result. `GET /api/notifications` returns one `N-A01` to Student A and an empty list to Student B.
+
+Request
+
+```http
+POST /api/interviews/A01/assessment HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Authorization: Bearer {{token:int-content}}
+Content-Length: 44
+
+{"score":5,"feedback":"Strong preparation."}
+```
+
+Response
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+
+{"interview":{"id":"A01","applicationId":"A01","positionId":"content","positionTitle":"Content","applicantName":"Nguyen Minh Student A","date":"2026-11-05","startsAt":"09:00","endsAt":"09:20","roomId":"R201","roomName":"Room 201","cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600},"assessment":{"score":5,"feedback":"Strong preparation.","submittedAt":"2026-11-06T00:00:00+07:00"}}}
+```
+
+
+Request
+
+```http
+POST /api/applications/A01/result/publish HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:exec}}
+```
+
+Response
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"result":{"applicationId":"A01","positionTitle":"Content","applicantName":"Nguyen Minh Student A","assessment":{"score":5,"feedback":"Strong preparation.","submittedAt":"2026-11-06T00:00:00+07:00"},"decision":"Pass","publishedAt":"2026-11-06T00:00:00+07:00"}}
+```
+
+
+### S1 — Parameterized login and query inputs
+
+Enforced in `server/src/routes/auth.mjs`, `server/src/services/screening-query.mjs`, `server/src/repositories/assessments.mjs`.
+
+- Test `S1 login injection cannot sign in or alter accounts` in `server/test/auth.test.mjs`.
+- Test `C7 screening list reads defaults, filters, pagination, campaign stats and invalid queries` in `server/test/screening.test.mjs`.
+
+On the fresh standard seed, try the quote-bearing email below. The user ID list stays identical. A subsequent valid Executive sign-in and `GET /api/auth/me` both succeed.
+
+Request
+
+```http
+POST /api/auth/login HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Content-Length: 59
+
+{"email":"probe'o@example.test","password":"wad-hcmus2026"}
+```
+
+Response
+
+```http
+HTTP/1.1 401 Unauthorized
+Content-Type: application/json; charset=utf-8
+
+{"error":{"code":"INVALID_CREDENTIALS","message":"Check the email and password.","fields":{}}}
+```
+
+
+### S2 — Reject an unconfigured signing secret
+
+Enforced in `server/src/config.mjs` and `server/src/index.mjs`.
+
+Test `S2 missing JWT secret prevents startup` in `server/test/auth.test.mjs`. The additional checks in `server/test/config.test.mjs` verify that a short supplied key works and that Express loads `server/.env` from outside `server/`.
+
+Scan Git history from the repository root. The output lists paths, and the search avoids printing credential values.
+
+```sh
+git log --all --full-history --format= --name-only -- .env .env.local .env.production ':(glob)**/.env' ':(glob)**/.env.local' ':(glob)**/.env.production'
+git log --all --no-textconv --format= --name-only -G '(JWT_SECRET|DATABASE_URL|BEGIN [A-Z ]*PRIVATE KEY)'
+```
+
+In a clean checkout before creating `server/.env`, run the actual startup entry point with `JWT_SECRET` unset. This check fails during configuration, before connecting to PostgreSQL.
+
+```sh
+cd server
+env -u JWT_SECRET node src/index.mjs
+```
+
+PowerShell equivalent in `server/`.
+
+```powershell
+Remove-Item Env:JWT_SECRET -ErrorAction SilentlyContinue
+node src/index.mjs
+```
+
+Captured stderr and outcome.
+
+```text
+JWT_SECRET is required.
+```
+
+Exit code was `1`, with no listening message. With the grader's three overrides in `server/.env` and an 18-character signing secret, starting `node server/src/index.mjs` from the repo root served the public campaign, login and authenticated profile with `200`.
+
+
+### S3 — The attacker origin receives no CORS grant
+
+Enforced in `server/src/app.mjs`, `server/src/routes/auth.mjs`.
+
+- Test `S3 attacker origin receives no CORS permission on a known route` in `server/test/auth.test.mjs`.
+
+Submit the valid Executive login with the Origin shown below. The response is `200` and has neither CORS permission header. The captured `OPTIONS /api/auth/me` preflight also omits `Access-Control-Allow-Origin`.
+
+Request
+
+```http
+POST /api/auth/login HTTP/1.1
+Host: localhost:3001
+Origin: https://outside.example.test
+Content-Type: application/json
+Content-Length: 61
+
+{"email":"executive@example.test","password":"wad-hcmus2026"}
+```
+
+Response
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"token":"{{redacted:issued-jwt}}","user":{"id":"U-EXEC","name":"Nguyễn Minh Anh","email":"executive@example.test","role":"Executive"}}
+```
+
+
+### S4 — Enforce ownership, assignments and note visibility
+
+Enforced in `server/src/middleware/auth.mjs`, `server/src/routes/applications.mjs`, `server/src/services/application-records.mjs`, `server/src/services/assessments.mjs`.
+
+- Test `S4 protected auth rejects invalid JWTs and profiles expose only user fields` in `server/test/auth.test.mjs`.
+- Test `S4 CV downloads enforce ownership and confirmed interviewer assignment with exact fictional PDF bytes` in `server/test/uploads.test.mjs`.
+- Test `S4 interviewer endpoints enforce assignment scope and never leak A01 internal note` in `server/test/assessments.test.mjs`.
+
+On this fresh seed, as `exec`, shortlist A01/A02, reject A03, generate the standard 20-minute schedule, assign A02 to `U-COMMS` in R202 at `09:20`, save, advance to Closed and confirm. Student A sees the A01 confirmed interview and the assigned Content Interviewer can read and download A01. Neither projection exposes the private screening note. Student B's attempt to download A01 returns the following response.
+
+Request
+
+```http
+GET /api/applications/A01/cv HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:studentB}}
+```
+
+Response
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/json; charset=utf-8
+
+{"error":{"code":"FORBIDDEN","message":"You do not have permission to download this CV.","fields":{}}}
+```
+
+
+### S5 — Validate PDF bytes and keep storage keys private
+
+Enforced in `server/src/routes/applications.mjs`, `server/src/services/application-submission.mjs`, `server/src/services/cv-storage.mjs`.
+
+- Test `S5 public CV basenames remain independent of generated private storage` in `server/test/applications.test.mjs`.
+- Test `S4 CV downloads enforce ownership and confirmed interviewer assignment with exact fictional PDF bytes` in `server/test/uploads.test.mjs`.
+
+As `studentA` in the fresh Open campaign, a valid PDF named `../../index.js` is refused with `400` on `cv.name` and leaves the stored rows and files unchanged. The accepted request below supplies the same PDF with a `.pdf` basename. The API records the basename `demo-cv.pdf` and writes an independently generated private key. `GET /api/applications/A04/cv` returns `200 application/pdf` and `Content-Disposition: attachment; filename="demo-cv.pdf"`. The replay compares all 600 downloaded bytes to the fixture.
+
+Request
+
+```http
+POST /api/applications HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Authorization: Bearer {{token:studentA}}
+Content-Length: 1092
+
+{"positionId":"events","student":{"name":"Nguyen Minh Student A","studentId":"DEMO-001","email":"student-a@example.test"},"motivation":"I would like to help organize campus events.","availabilityIds":["morning"],"cv":{"name":"portfolio/demo-cv.pdf","mediaType":"application/pdf","base64":"JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCAzMDAgMTAwXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA1IDAgUiA+PiA+PiAvQ29udGVudHMgNCAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCA1NiA+PgpzdHJlYW0KQlQgL0YxIDEyIFRmIDI0IDYwIFRkIChDbHViRmxvdyBmaWN0aW9uYWwgZGVtbyBDVikgVGogRVQKZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8IC9UeXBlIC9Gb250IC9TdWJ0eXBlIC9UeXBlMSAvQmFzZUZvbnQgL0hlbHZldGljYSA+PgplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDAzNDcgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo0MTcKJSVFT0YK"}}
+```
+
+Response
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+
+{"application":{"id":"A04","positionId":"events","positionTitle":"Chuyên viên Điều phối Truyền thông và Hoạt động Sinh viên","student":{"name":"Nguyen Minh Student A","studentId":"DEMO-001","email":"student-a@example.test"},"submittedAt":"2026-10-16T10:00:00+07:00","motivation":"I would like to help organize campus events.","availabilityIds":["morning"],"screeningStatus":"Pending","cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600},"interview":null,"result":null},"existing":false}
+```
 
 ## Uploads
 
-The shared Express JSON parser is bounded to 8 MiB to accommodate the existing encoded request. The 5 MiB decoded PDF limit, byte validation, storage, ownership and cleanup belong to resource 04. The local handoff reuses the fictional PDF at `mock/data/demo-cv.pdf`. The runtime probe reads the source prefix `%PDF-`. No real CVs or runtime uploads are part of the handoff.
+The shared Express JSON parser allows up to 8 MiB. The application handler accepts canonical base64 with a `%PDF-` signature and a decoded limit of 5 MiB (5,242,880 bytes). For uploads, `cv.name` must have a PDF basename. The server strips directory components and stores the bytes under a generated private key in `UPLOAD_DIR`. The seed reads the fictional source PDF from `mock/data/demo-cv.pdf`.
+
+`GET /api/applications/:id/cv` streams the original `application/pdf` bytes with an attachment filename. Executives, the owning Applicant and the assigned Interviewer after confirmation can download. Other actors receive a role or ownership error. The response omits the private storage path and key. Keep stored PDFs and local env files outside the review ZIP.
 
 ## Sign-in and token storage rationale
 
-Express issues HS256 JWTs for 24 hours using real elapsed time. Passwords are hashed with independent salts and compared using scrypt and `timingSafeEqual`. The server verifies each protected request and compares the token role against the database user. The React client keeps the opaque token in tab-scoped `sessionStorage` and memory to support reload on the same origin. A 401 for the current protected session clears it. An expired login presents a status message and the existing route guard remembers the safe same-app path. Older in-flight requests carry their original session identity. Wrong credentials, 500 responses and network failures preserve the appropriate login or retry flow. JavaScript can access the token, so the app relies on same-origin requests and careful handling of content. Demo sign-out clears the client session. [Chromium evidence](checks/pa4/phuc/browser.json).
+Express issues HS256 JWTs for 24 hours using real elapsed time. Passwords are hashed with independent salts and compared using scrypt and `timingSafeEqual`. The server verifies each protected request and compares the token role against the database user. The React client keeps the opaque token in tab-scoped `sessionStorage` and memory to support reload on the same origin. A 401 for the current protected session clears it. An expired login presents a status message and the existing route guard remembers the safe same-app path. Older in-flight requests carry their original session identity. Wrong credentials, 500 responses and network failures preserve the appropriate login or retry flow. Demo sign-out clears the client session. [Chromium evidence](checks/pa4/phuc/2026-12-04/browser.json)
 
 ## Product owner decisions
 
-The product brief supplies one club, pre-created accounts, application boundaries and the C1–C3 workflow. The PA4 team plan supplies the stack proposal and rubric summary. Phúc's December 1 prompt authorized local stack, interface and profile decisions and fixed R3 and the A01–A04 mapping. Group confirmation of schema, hooks, fixture consumption, clock defaults and replay prerequisites remains pending. No additional product-owner or course ruling is cited. [Decision sources and effects on Trung and Trọng](docs/superpowers/plans/2026-12-01-pa4-phuc-interfaces.md).
+The product brief supplies one club, pre-created accounts, application boundaries and the C1–C3 workflow. The PA4 team plan supplies the stack proposal and rubric summary. Phúc's December 1 prompt authorized local stack, interface and profile decisions and fixed R3 and the A01–A04 mapping. Team feedback supplied by Phúc on December 2 requested that explicit CLI seed reset the demo to its marking state and that restart persistence be tested separately. The current registry consumes the schema, publication hooks, fixtures and clock. [Decision sources and effects on Trung and Trọng](docs/superpowers/plans/2026-12-01-pa4-phuc-interfaces.md).
 
 ## Not done
 
-Trung and Trọng's Express domains and their complete contract checker replay, C4–C11 browser workflow, R2–R8 cross-resource acceptance, CV storage and privacy checks, full rendered Nu validation and extracted submission ZIP rehearsal await integration. The PA4 rubric PDF was unavailable locally. Verification used the team plan's rubric summary and the two local product briefs. Windows Node 22 and PostgreSQL 17 were tested. The constrained Linux/Node 22-slim marking image was unavailable for this run. [Peer review packet](checks/pa4/phuc/review.md).
+The original aggregate checker passed 50/50 examples and covered 30/30 documented operations. When each contract file starts from a separate standard seed, resources 05–08 still need their state-building API prerequisites. The application A04, shortlist decisions, confirmed interviews and submitted assessments are prepared via HTTP in the independent rule checks above. The exact standalone failures are in the [December 4 checker report](checks/pa4/phuc/2026-12-04/contracts.json).
+
+Full C4–C11 Chromium acceptance, rendered Nu, the constrained Linux grading image and the team's final rubric-named archive remain release checks. The PA4 team plan and the supplied rubric excerpt were available for this update. [Verification scope](checks/pa4/phuc/2026-12-04/review.md)

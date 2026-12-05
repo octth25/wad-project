@@ -3,19 +3,58 @@ import { mkdir, open, unlink } from "node:fs/promises";
 import { join } from "node:path";
 import { Router } from "express";
 import { createAuth } from "../middleware/auth.mjs";
-import { HttpError } from "../middleware/errors.mjs";
-import { applicantApplications } from "../services/application-records.mjs";
+import { HttpError, invalid } from "../middleware/errors.mjs";
+import { listClubWindows } from "../repositories/interview-setup.mjs";
+import { isAssignedConfirmedInterviewer } from "../repositories/assessments.mjs";
+import { applicantApplications, applicationDetail } from "../services/application-records.mjs";
 import { validateSubmission } from "../services/application-submission.mjs";
 import { withCampaignTransaction } from "../services/campaign-state.mjs";
+import { publicCvFilename, readPrivateCv } from "../services/cv-storage.mjs";
 
 export function createApplicationRouter({ pool, config, clock }) {
   const router = Router({ caseSensitive: true });
   const applicant = createAuth({ pool, config }).requireRole("Applicant");
 
+  router.get("/application-options", applicant, async (_req, res) => {
+    const options = await withCampaignTransaction(pool, async (db, state) => {
+      if (!state.published) throw new HttpError(404, "CAMPAIGN_NOT_PUBLISHED", "There is no published campaign.");
+      return { campaignId: state.id, date: state.interviewDate, windows: await listClubWindows(db) };
+    });
+    res.json(options);
+  });
+
   router.get("/applications/mine", applicant, async (req, res) => {
     const applications = await withCampaignTransaction(pool, (db, state) =>
       applicantApplications(db, state, req.user.id));
     res.json({ applications });
+  });
+
+  router.get("/applications/:id", createAuth({ pool, config }).requireRole("Executive", "Applicant"), async (req, res) => {
+    const application = await withCampaignTransaction(pool, (db, state) =>
+      applicationDetail(db, state, req.params.id, req.user));
+    res.json({ application });
+  });
+
+  router.get("/applications/:id/cv", createAuth({ pool, config }).authenticate, async (req, res) => {
+    const cv = await withCampaignTransaction(pool, async (db, state) => {
+      const { rows: [record] } = await db.query(`
+        SELECT a.applicant_id, c.name, c.storage_key
+        FROM applications a JOIN application_cvs c ON c.application_id = a.id
+        WHERE a.campaign_id = $1 AND a.id = $2`, [state.id, req.params.id]);
+      if (!record) throw new HttpError(404, "APPLICATION_NOT_FOUND", "This application does not exist.");
+      const permitted = req.user.role === "Executive" ||
+        (req.user.role === "Applicant" && record.applicant_id === req.user.id) ||
+        (req.user.role === "Interviewer" && state.locked &&
+          await isAssignedConfirmedInterviewer(db, req.params.id, req.user.id));
+      if (!permitted) throw new HttpError(403, "FORBIDDEN", "You do not have permission to download this CV.");
+      const bytes = await readPrivateCv(config.uploadDir, record.storage_key);
+      return { bytes, filename: publicCvFilename(record.name) };
+    });
+    res.attachment(cv.filename).type("application/pdf");
+    // Preserve Express's Unicode encoding and the mock's quoted filename form.
+    res.set("Content-Disposition", res.get("Content-Disposition")
+      .replace(/(;\s*filename=)([^";\s]+)(?=;|$)/, '$1"$2"'));
+    res.send(cv.bytes);
   });
 
   router.post("/applications", applicant, async (req, res) => {
@@ -26,6 +65,9 @@ export function createApplicationRouter({ pool, config, clock }) {
       application = await withCampaignTransaction(pool, async (db, state) => {
         if (!state.published) throw new HttpError(404, "CAMPAIGN_NOT_PUBLISHED", "There is no published campaign.");
         const body = req.body ?? {};
+        if (typeof body.positionId !== "string" || !body.positionId.trim()) {
+          invalid({ positionId: "Choose a campaign position." });
+        }
         const positions = state.published.departments.flatMap(({ positions }) => positions);
         if (!positions.some(({ id }) => id === body.positionId)) {
           throw new HttpError(404, "POSITION_NOT_FOUND", "This position does not exist.");
@@ -40,7 +82,8 @@ export function createApplicationRouter({ pool, config, clock }) {
         if (clock.fromState(state).phase !== "Open") {
           throw new HttpError(409, "APPLICATIONS_NOT_OPEN", "This campaign is not accepting new applications.");
         }
-        const submission = validateSubmission(body, req.user);
+        const windows = await listClubWindows(db);
+        const submission = validateSubmission(body, req.user, windows);
         const { rows: [counter] } = await db.query(`
           UPDATE application_counters SET next_number = next_number + 1
           WHERE campaign_id = $1 RETURNING next_number - 1 AS number`, [state.id]);

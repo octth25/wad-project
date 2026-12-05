@@ -1,12 +1,19 @@
 {
   "name": "clubflow",
   "private": true,
-  "workspaces": ["apps/web", "apps/api"],
+  "workspaces": [
+    "apps/web",
+    "apps/api"
+  ],
   "scripts": {
     "dev": "concurrently -k -n api,web -c blue,green \"npm:dev --workspace @clubflow/api\" \"npm:dev --workspace @clubflow/web\"",
     "build": "npm run build --workspace @clubflow/api && npm run build --workspace @clubflow/web",
+    "format:check": "prettier --check .prettierrc.json package.json client server mock .github/workflows BACKEND.md FRONTEND.md",
     "db:generate": "npm run db:generate --workspace @clubflow/api",
     "db:migrate": "npm run db:migrate --workspace @clubflow/api"
   },
-  "devDependencies": {"concurrently": "^9.1.2"}
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "prettier": "3.10.2"
+  }
 }

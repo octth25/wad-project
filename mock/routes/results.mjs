@@ -22,10 +22,18 @@ function resultView(state, app) {
 function eligibleApplication(state, id) {
   const app = applicationById(state, id);
   if (app.screeningStatus !== "Shortlisted") {
-    fail(409, "APPLICATION_NOT_SHORTLISTED", "Only shortlisted applications can receive a final result.");
+    fail(
+      409,
+      "APPLICATION_NOT_SHORTLISTED",
+      "Only shortlisted applications can receive a final result.",
+    );
   }
   if (!confirmedRows(state).some(({ applicationId }) => applicationId === id)) {
-    fail(409, "SCHEDULE_NOT_CONFIRMED", "Confirm the interview for this application before entering results.");
+    fail(
+      409,
+      "SCHEDULE_NOT_CONFIRMED",
+      "Confirm the interview for this application before entering results.",
+    );
   }
   if (!state.assessments.has(id)) {
     fail(409, "ASSESSMENT_REQUIRED", "Wait for the interviewer's assessment.");
@@ -43,7 +51,8 @@ function list({ state }) {
 
 function record({ state, params, body }) {
   const app = eligibleApplication(state, params.id);
-  if (state.results.get(app.id)?.publishedAt) fail(409, "RESULT_PUBLISHED", "This result has already been published.");
+  if (state.results.get(app.id)?.publishedAt)
+    fail(409, "RESULT_PUBLISHED", "This result has already been published.");
   if (!["Pass", "Fail"].includes(body.decision)) invalid({ decision: "Choose Pass or Fail." });
   state.results.set(app.id, { decision: body.decision, publishedAt: null });
   return ok({ result: resultView(state, app) });
@@ -52,7 +61,12 @@ function record({ state, params, body }) {
 function publish({ state, params }) {
   const app = eligibleApplication(state, params.id);
   const outcome = state.results.get(app.id);
-  if (!outcome) fail(409, "RESULT_NOT_RECORDED", "Record a decision for this application before publishing it.");
+  if (!outcome)
+    fail(
+      409,
+      "RESULT_NOT_RECORDED",
+      "Record a decision for this application before publishing it.",
+    );
   // Notifications use this same timestamp, so one synchronous write exposes both views.
   outcome.publishedAt ??= state.clock;
   return ok({ result: resultView(state, app) });
@@ -64,8 +78,11 @@ function notifications({ state, user }) {
     const outcome = state.results.get(app.id);
     if (app.applicantId === user.id && outcome?.publishedAt) {
       notifications.push({
-        id: `N-${app.id}`, applicationId: app.id, positionTitle: positionTitle(state, app),
-        result: outcome.decision, publishedAt: outcome.publishedAt,
+        id: `N-${app.id}`,
+        applicationId: app.id,
+        positionTitle: positionTitle(state, app),
+        result: outcome.decision,
+        publishedAt: outcome.publishedAt,
       });
     }
   }

@@ -7,7 +7,11 @@ import { resetDemoRows } from "./reset-demo.mjs";
 import { createSeedFiles } from "./seed-files.mjs";
 import { domainSeedComponents } from "../src/domains.mjs";
 
-export async function seed(pool, config, { profile = "standard", components = [], reset = false } = {}) {
+export async function seed(
+  pool,
+  config,
+  { profile = "standard", components = [], reset = false } = {},
+) {
   if (!["standard", "first-run"].includes(profile)) throw new Error("Unknown seed profile.");
   await migrate(pool);
   const seedFiles = reset ? createSeedFiles(config.uploadDir) : null;
@@ -17,12 +21,23 @@ export async function seed(pool, config, { profile = "standard", components = []
       await db.query("SELECT pg_advisory_xact_lock(hashtext(current_schema()), 4105)");
       if (reset) retired = await resetDemoRows(db);
       // The composable fixture helper preserves state. Only an explicit CLI seed resets it.
-      for (const { id, apply } of [{ id: "profile" }, demoAccountsSeed, demoCampaignSeed, ...components]) {
-        const { rows: [existing] } = await db.query("SELECT profile FROM seed_profiles WHERE component = $1", [id]);
-        if (existing && existing.profile !== profile) throw new Error("Use an empty database to change seed profile.");
+      for (const { id, apply } of [
+        { id: "profile" },
+        demoAccountsSeed,
+        demoCampaignSeed,
+        ...components,
+      ]) {
+        const {
+          rows: [existing],
+        } = await db.query("SELECT profile FROM seed_profiles WHERE component = $1", [id]);
+        if (existing && existing.profile !== profile)
+          throw new Error("Use an empty database to change seed profile.");
         if (existing) continue;
         await apply?.({ db, config, profile, seedFiles });
-        await db.query("INSERT INTO seed_profiles (component, profile) VALUES ($1, $2)", [id, profile]);
+        await db.query("INSERT INTO seed_profiles (component, profile) VALUES ($1, $2)", [
+          id,
+          profile,
+        ]);
       }
     });
   } catch (error) {
@@ -39,7 +54,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       throw new Error("Use npm run seed or npm run seed -- --first-run.");
     }
     const profile = args.length ? "first-run" : "standard";
-    await runDbCommand((pool, config) => seed(pool, config, { profile, components: domainSeedComponents, reset: true }));
+    await runDbCommand((pool, config) =>
+      seed(pool, config, { profile, components: domainSeedComponents, reset: true }),
+    );
     console.log(`Seed complete (${profile}).`);
   } catch (error) {
     console.error(`Seed failed (${error.code ?? error.message}).`);

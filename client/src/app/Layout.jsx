@@ -16,17 +16,31 @@ export default function Layout({ featureRoutes }) {
 
   return (
     <div className="app">
-      <a className="skip-link" href="#main">Đến nội dung chính</a>
+      <a className="skip-link" href="#main">
+        Đến nội dung chính
+      </a>
       <header className="app-header">
         <div className="page-width app-header__inner">
-          <Link className="brand" to="/">ClubFlow</Link>
+          <Link className="brand" to="/">
+            ClubFlow
+          </Link>
           <nav aria-label="Điều hướng chính">
             {user ? (
               <>
-                <Link className="button button--quiet" to={roleHome[user.role] ?? "/"}>Trang của tôi</Link>
-                <button className="button button--quiet" type="button" onClick={signOut}>Đăng xuất</button>
+                <Link className="button button--quiet" to={roleHome[user.role] ?? "/"}>
+                  Trang của tôi
+                </Link>
+                <button className="button button--quiet" type="button" onClick={signOut}>
+                  Đăng xuất
+                </button>
               </>
-            ) : status !== "loading" && <Link className="button" to="/login">Đăng nhập</Link>}
+            ) : (
+              status !== "loading" && (
+                <Link className="button" to="/login">
+                  Đăng nhập
+                </Link>
+              )
+            )}
           </nav>
         </div>
       </header>

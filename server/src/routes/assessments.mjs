@@ -25,7 +25,8 @@ export function createAssessmentsRouter({ pool, config }) {
 
   router.post("/interviews/:id/assessment", interviewer, async (req, res) => {
     const interview = await withCampaignTransaction(pool, (db, state) =>
-      submitAssessment(db, state, req.user, req.params.id, req.body ?? {}));
+      submitAssessment(db, state, req.user, req.params.id, req.body ?? {}),
+    );
     res.status(201).json({ interview });
   });
 

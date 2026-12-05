@@ -24,7 +24,9 @@ export default function ReviewDetail({ id, read, canRetry, onRetry, canEdit, mut
   useEffect(() => {
     active.current = true;
     heading.current?.focus();
-    return () => { active.current = false; };
+    return () => {
+      active.current = false;
+    };
   }, []);
   useEffect(() => {
     if (failure) errorSummary.current?.focus();
@@ -38,7 +40,10 @@ export default function ReviewDetail({ id, read, canRetry, onRetry, canEdit, mut
     setFailure(null);
     setSaved(null);
     if (dirty && note.length > noteLimit) {
-      setFailure({ message: "Kiểm tra ghi chú nội bộ.", fields: { internalNote: "Dùng tối đa 2000 ký tự." } });
+      setFailure({
+        message: "Kiểm tra ghi chú nội bộ.",
+        fields: { internalNote: "Dùng tối đa 2000 ký tự." },
+      });
       return;
     }
     const changes = {};
@@ -46,10 +51,15 @@ export default function ReviewDetail({ id, read, canRetry, onRetry, canEdit, mut
     if (dirty) changes.internalNote = note;
 
     try {
-      if (await mutation.update(id, changes) && active.current) {
+      if ((await mutation.update(id, changes)) && active.current) {
         setDraft(null);
-        setSaved(decision && dirty ? "Đã lưu quyết định và ghi chú." :
-          decision ? "Đã lưu quyết định." : "Đã lưu ghi chú.");
+        setSaved(
+          decision && dirty
+            ? "Đã lưu quyết định và ghi chú."
+            : decision
+              ? "Đã lưu quyết định."
+              : "Đã lưu ghi chú.",
+        );
       }
     } catch (error) {
       if (active.current) setFailure(error);
@@ -71,14 +81,20 @@ export default function ReviewDetail({ id, read, canRetry, onRetry, canEdit, mut
   return (
     <section className="panel review-panel" aria-labelledby="review-detail-title">
       <div className="review-actions">
-        <h2 id="review-detail-title" ref={heading} tabIndex={-1}>Hồ sơ {id}</h2>
-        <Link className="button button--quiet" to={{ pathname: reviewPath, search }}>Đóng hồ sơ</Link>
+        <h2 id="review-detail-title" ref={heading} tabIndex={-1}>
+          Hồ sơ {id}
+        </h2>
+        <Link className="button button--quiet" to={{ pathname: reviewPath, search }}>
+          Đóng hồ sơ
+        </Link>
       </div>
       {read.status === "loading" && <LoadingState message="Đang tải chi tiết hồ sơ…" />}
-      {read.status === "error" && (
-        read.error.status === 404 ? <EmptyState message="Không tìm thấy hồ sơ ứng tuyển này." /> :
+      {read.status === "error" &&
+        (read.error.status === 404 ? (
+          <EmptyState message="Không tìm thấy hồ sơ ứng tuyển này." />
+        ) : (
           <ErrorState message={read.error.message} onRetry={canRetry ? onRetry : undefined} />
-      )}
+        ))}
       {failure && (
         <p role="alert" tabIndex={-1} ref={errorSummary}>
           {failure.message}
@@ -89,37 +105,82 @@ export default function ReviewDetail({ id, read, canRetry, onRetry, canEdit, mut
       {application && (
         <>
           <h3>{application.positionTitle}</h3>
-          <p>{application.student.name} · {screeningStatuses[application.screeningStatus]}</p>
+          <p>
+            {application.student.name} · {screeningStatuses[application.screeningStatus]}
+          </p>
           <h3>Lý do ứng tuyển</h3>
           <p className="review-motivation">{application.motivation}</p>
           <h3>CV đính kèm</h3>
           {application.cv ? (
             <>
-              <p>{application.cv.name} · {application.cv.mediaType} · {sizeFormatter.format(application.cv.size)} byte</p>
-              <ReviewDownload prepare={preparePdf} filename={application.cv.name} label="Tải CV PDF"
-                saveLabel="Lưu bản PDF" onRetry={onRetry} />
+              <p>
+                {application.cv.name} · {application.cv.mediaType} ·{" "}
+                {sizeFormatter.format(application.cv.size)} byte
+              </p>
+              <ReviewDownload
+                prepare={preparePdf}
+                filename={application.cv.name}
+                label="Tải CV PDF"
+                saveLabel="Lưu bản PDF"
+                onRetry={onRetry}
+              />
             </>
-          ) : <EmptyState message="Hồ sơ chưa có tệp CV." />}
+          ) : (
+            <EmptyState message="Hồ sơ chưa có tệp CV." />
+          )}
           <form className="review-note" onSubmit={save} aria-busy={mutation.pendingId === id}>
             <div className="form-field">
               <label htmlFor="review-note">Ghi chú nội bộ</label>
-              <textarea id="review-note" rows={4} value={note} maxLength={noteLimit} readOnly={!editable}
-                onChange={(event) => { setDraft(event.target.value); setSaved(null); }}
+              <textarea
+                id="review-note"
+                rows={4}
+                value={note}
+                maxLength={noteLimit}
+                readOnly={!editable}
+                onChange={(event) => {
+                  setDraft(event.target.value);
+                  setSaved(null);
+                }}
                 aria-invalid={noteError ? true : undefined}
-                aria-describedby={noteError ? "review-note-error" : undefined} />
-              {noteError && <p className="field-error" id="review-note-error">{noteError}</p>}
+                aria-describedby={noteError ? "review-note-error" : undefined}
+              />
+              {noteError && (
+                <p className="field-error" id="review-note-error">
+                  {noteError}
+                </p>
+              )}
             </div>
-            <button className="button button--quiet" type="submit" disabled={!editable || !dirty}>Lưu ghi chú</button>
-            <fieldset className="review-decisions"
-              aria-describedby={decisionError ? "review-decision-error" : undefined}>
+            <button className="button button--quiet" type="submit" disabled={!editable || !dirty}>
+              Lưu ghi chú
+            </button>
+            <fieldset
+              className="review-decisions"
+              aria-describedby={decisionError ? "review-decision-error" : undefined}
+            >
               <legend>Quyết định sàng lọc</legend>
               {dirty && editable && <p>Quyết định sẽ lưu cùng ghi chú đang chỉnh sửa.</p>}
-              {decisionError && <p className="field-error" id="review-decision-error">{decisionError}</p>}
+              {decisionError && (
+                <p className="field-error" id="review-decision-error">
+                  {decisionError}
+                </p>
+              )}
               <div className="review-actions">
-                <button className="button" type="submit" value="Shortlisted"
-                  disabled={!editable || application.screeningStatus === "Shortlisted"}>Qua vòng sàng lọc</button>
-                <button className="button button--quiet" type="submit" value="Rejected"
-                  disabled={!editable || application.screeningStatus === "Rejected"}>Loại hồ sơ</button>
+                <button
+                  className="button"
+                  type="submit"
+                  value="Shortlisted"
+                  disabled={!editable || application.screeningStatus === "Shortlisted"}
+                >
+                  Qua vòng sàng lọc
+                </button>
+                <button
+                  className="button button--quiet"
+                  type="submit"
+                  value="Rejected"
+                  disabled={!editable || application.screeningStatus === "Rejected"}
+                >
+                  Loại hồ sơ
+                </button>
               </div>
             </fieldset>
             {mutation.pendingId === id && <LoadingState message="Đang lưu hồ sơ…" />}

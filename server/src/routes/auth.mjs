@@ -15,11 +15,13 @@ export function createAuthRouter({ pool, config }) {
       fields.password = "Enter a password with 1–128 characters.";
     }
     invalid(fields);
-    const { rows: [account] } = await pool.query(
+    const {
+      rows: [account],
+    } = await pool.query(
       "SELECT id, name, email, role, password_hash FROM users WHERE email = $1",
       [email.trim().toLowerCase()],
     );
-    if (!await verifyPassword(password, account?.password_hash) || !account) {
+    if (!(await verifyPassword(password, account?.password_hash)) || !account) {
       throw new HttpError(401, "INVALID_CREDENTIALS", "Check the email and password.");
     }
     const { id, name, role } = account;

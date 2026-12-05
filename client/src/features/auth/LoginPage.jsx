@@ -17,7 +17,8 @@ export default function LoginPage() {
 
   useEffect(() => () => submission.current?.abort(), []);
 
-  if (status === "signed-in") return <Navigate replace to={returnPath ?? roleHome[user.role] ?? "/"} />;
+  if (status === "signed-in")
+    return <Navigate replace to={returnPath ?? roleHome[user.role] ?? "/"} />;
 
   async function submit(event) {
     event.preventDefault();
@@ -58,11 +59,29 @@ export default function LoginPage() {
         <form onSubmit={submit} aria-busy={pending} noValidate>
           {expired && <p role="status">Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.</p>}
           {failure && <ErrorState message={failure.message} />}
-          <FormField label="Email" id="login-email" name="email" type="email" autoComplete="username"
-            required maxLength={254} error={fieldErrors.email} />
-          <FormField label="Mật khẩu" id="login-password" name="password" type="password" autoComplete="current-password"
-            required maxLength={128} error={fieldErrors.password} />
-          <button className="button" type="submit" disabled={pending}>{pending ? "Đang đăng nhập…" : "Đăng nhập"}</button>
+          <FormField
+            label="Email"
+            id="login-email"
+            name="email"
+            type="email"
+            autoComplete="username"
+            required
+            maxLength={254}
+            error={fieldErrors.email}
+          />
+          <FormField
+            label="Mật khẩu"
+            id="login-password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            maxLength={128}
+            error={fieldErrors.password}
+          />
+          <button className="button" type="submit" disabled={pending}>
+            {pending ? "Đang đăng nhập…" : "Đăng nhập"}
+          </button>
         </form>
       )}
     </section>

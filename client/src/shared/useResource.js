@@ -6,11 +6,13 @@ export function useResource(load) {
 
   useEffect(() => {
     const controller = new AbortController();
-    load(controller.signal).then((data) => {
-      if (!controller.signal.aborted) setResult({ status: "ready", data });
-    }).catch((error) => {
-      if (!controller.signal.aborted) setResult({ status: "error", error });
-    });
+    load(controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted) setResult({ status: "ready", data });
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setResult({ status: "error", error });
+      });
     return () => controller.abort();
   }, [load, attempt]);
 

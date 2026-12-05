@@ -25,26 +25,35 @@ function windowErrors(settings, setup) {
   const fields = {};
   const { date, startsAt, endsAt, duration } = settings;
   if (date !== setup.date) fields.date = "Use the configured interview date.";
-  if (duration !== setup.duration) fields.duration = "Use the campaign's common interview duration.";
+  if (duration !== setup.duration)
+    fields.duration = "Use the campaign's common interview duration.";
   if (!isTime(startsAt) || startsAt < setup.startsAt || startsAt >= setup.endsAt) {
     fields.startsAt = "Start within the configured window.";
   }
-  if (!isTime(endsAt) || endsAt > setup.endsAt || endsAt <= setup.startsAt ||
-      (isTime(startsAt) && minutes(endsAt) - minutes(startsAt) < setup.duration)) {
+  if (
+    !isTime(endsAt) ||
+    endsAt > setup.endsAt ||
+    endsAt <= setup.startsAt ||
+    (isTime(startsAt) && minutes(endsAt) - minutes(startsAt) < setup.duration)
+  ) {
     fields.endsAt = "Leave a full slot inside the configured window.";
   }
   return fields;
 }
 
 function availableFor(windows, availabilityIds, startsAt, endsAt) {
-  return windows.some((window) =>
-    availabilityIds.includes(window.id) && startsAt >= window.startsAt && endsAt <= window.endsAt);
+  return windows.some(
+    (window) =>
+      availabilityIds.includes(window.id) && startsAt >= window.startsAt && endsAt <= window.endsAt,
+  );
 }
 
 function assignmentErrors(setup, catalog, app, draft, assignment) {
   const fields = windowErrors(draft, setup);
   const { startsAt, interviewerId, roomId } = assignment;
-  const validStart = isTime(startsAt) && startsAt >= draft.startsAt &&
+  const validStart =
+    isTime(startsAt) &&
+    startsAt >= draft.startsAt &&
     minutes(startsAt) + draft.duration <= minutes(draft.endsAt);
   if (!validStart) {
     fields.startsAt = "Choose a full slot within the draft window.";
@@ -53,13 +62,19 @@ function assignmentErrors(setup, catalog, app, draft, assignment) {
   const interviewer = setup.interviewers.find(({ id }) => id === interviewerId);
   if (!interviewer?.positionIds.includes(app.positionId)) {
     fields.interviewerId = "Choose an interviewer qualified for this position.";
-  } else if (validStart && (!availableFor(catalog.windows, app.availabilityIds, startsAt, endsAt) ||
-      !availableFor(catalog.windows, interviewer.availabilityIds, startsAt, endsAt))) {
+  } else if (
+    validStart &&
+    (!availableFor(catalog.windows, app.availabilityIds, startsAt, endsAt) ||
+      !availableFor(catalog.windows, interviewer.availabilityIds, startsAt, endsAt))
+  ) {
     fields.startsAt = "Choose a time shared by the applicant and interviewer.";
   }
   const room = catalog.rooms.find(({ id }) => id === roomId);
-  if (!setup.roomIds.includes(roomId) || !room ||
-      (validStart && !availableFor(catalog.windows, room.availabilityIds, startsAt, endsAt))) {
+  if (
+    !setup.roomIds.includes(roomId) ||
+    !room ||
+    (validStart && !availableFor(catalog.windows, room.availabilityIds, startsAt, endsAt))
+  ) {
     fields.roomId = "Choose a selected room available at this time.";
   }
   return fields;
@@ -86,7 +101,11 @@ function firstAvailable(setup, catalog, app, draft, assigned) {
   const roomById = new Map(catalog.rooms.map((room) => [room.id, room]));
   const endLimit = minutes(draft.endsAt);
 
-  for (let time = minutes(draft.startsAt); time + draft.duration <= endLimit; time += draft.duration) {
+  for (
+    let time = minutes(draft.startsAt);
+    time + draft.duration <= endLimit;
+    time += draft.duration
+  ) {
     const startsAt = timeOf(time);
     const endsAt = timeOf(time + draft.duration);
     if (!availableFor(catalog.windows, app.availabilityIds, startsAt, endsAt)) continue;
@@ -95,9 +114,16 @@ function firstAvailable(setup, catalog, app, draft, assigned) {
       shared = true;
       for (const roomId of roomIds) {
         const room = roomById.get(roomId);
-        if (!room || !availableFor(catalog.windows, room.availabilityIds, startsAt, endsAt)) continue;
+        if (!room || !availableFor(catalog.windows, room.availabilityIds, startsAt, endsAt))
+          continue;
         roomFound = true;
-        const candidate = { interviewerId: interviewer.id, roomId, startsAt, endsAt, applicantId: app.applicantId };
+        const candidate = {
+          interviewerId: interviewer.id,
+          roomId,
+          startsAt,
+          endsAt,
+          applicantId: app.applicantId,
+        };
         if (!assigned.some((row) => collision(row, candidate).length)) return { candidate };
       }
     }
@@ -110,7 +136,9 @@ function firstAvailable(setup, catalog, app, draft, assigned) {
 
 function positionTitlesMap(published) {
   return new Map(
-    published?.departments.flatMap(({ positions }) => positions.map(({ id, title }) => [id, title])) ?? [],
+    published?.departments.flatMap(({ positions }) =>
+      positions.map(({ id, title }) => [id, title]),
+    ) ?? [],
   );
 }
 
@@ -138,7 +166,10 @@ function buildDraftRows(setup, catalog, published, apps, draft, assignmentMap) {
     };
     if (!assignment?.startsAt) return base;
     if (Object.keys(assignmentErrors(setup, catalog, app, draft, assignment)).length) {
-      return { ...base, reason: "The assignment no longer fits the interview setup or availability." };
+      return {
+        ...base,
+        reason: "The assignment no longer fits the interview setup or availability.",
+      };
     }
     const { interviewerId, roomId, startsAt } = assignment;
     return {
@@ -351,11 +382,16 @@ export async function confirmSchedule(db, state, clock) {
 
   const draft = await readScheduleRow(db, state.id);
   if (!draft) {
-    confirmationBlocked("Generate an interview draft.", eligible.map(({ id }) => id));
+    confirmationBlocked(
+      "Generate an interview draft.",
+      eligible.map(({ id }) => id),
+    );
   }
 
   const view = await getSchedule(db, state);
-  const blocked = view.rows.filter(({ status }) => status !== "Proposed").map(({ applicationId }) => applicationId);
+  const blocked = view.rows
+    .filter(({ status }) => status !== "Proposed")
+    .map(({ applicationId }) => applicationId);
   if (blocked.length) {
     confirmationBlocked("Resolve the unassigned or conflicting interviews.", blocked);
   }
@@ -383,7 +419,17 @@ function csvCell(value) {
 
 export async function exportScheduleCsv(db, state) {
   const schedule = await getSchedule(db, state);
-  const headers = ["Application ID", "Applicant", "Position", "Interviewer", "Room", "Start", "End", "Status", "Reason"];
+  const headers = [
+    "Application ID",
+    "Applicant",
+    "Position",
+    "Interviewer",
+    "Room",
+    "Start",
+    "End",
+    "Status",
+    "Reason",
+  ];
   const rows = schedule.rows.map((row) => [
     row.applicationId,
     row.applicantName,

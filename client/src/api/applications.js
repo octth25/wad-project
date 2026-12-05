@@ -20,7 +20,11 @@ export async function applyForPosition(body, signal) {
   try {
     return await request("/api/applications", { method: "POST", body, signal });
   } catch (error) {
-    if (error instanceof ApiError && error.status === 409 && error.code === "APPLICATION_ALREADY_EXISTS") {
+    if (
+      error instanceof ApiError &&
+      error.status === 409 &&
+      error.code === "APPLICATION_ALREADY_EXISTS"
+    ) {
       const id = error.existingApplicationId;
       if (typeof id === "string" && /^[A-Za-z0-9_-]+$/u.test(id)) {
         return { application: { id }, existing: true };
@@ -31,5 +35,8 @@ export async function applyForPosition(body, signal) {
 }
 
 export function downloadApplicationCv(id, signal) {
-  return request("/api/applications/" + encodeURIComponent(id) + "/cv", { responseType: "blob", signal });
+  return request("/api/applications/" + encodeURIComponent(id) + "/cv", {
+    responseType: "blob",
+    signal,
+  });
 }

@@ -33,7 +33,11 @@ export async function getInterviewSetup(db, state) {
 export async function updateInterviewSetup(db, state, body) {
   requireUnlocked(state);
   if (!state.published) {
-    throw new HttpError(409, "CAMPAIGN_NOT_PUBLISHED", "Publish a campaign before configuring interviews.");
+    throw new HttpError(
+      409,
+      "CAMPAIGN_NOT_PUBLISHED",
+      "Publish a campaign before configuring interviews.",
+    );
   }
 
   const { catalog } = await readSetupAndCatalog(db, state.id);
@@ -41,7 +45,8 @@ export async function updateInterviewSetup(db, state, body) {
   const { date, startsAt, endsAt, duration, interviewers, roomIds } = body;
 
   if (!isDate(date) || date <= state.published.closesOn || date < state.now.slice(0, 10)) {
-    fields.date = "Use an interview date after applications close and on or after the current date.";
+    fields.date =
+      "Use an interview date after applications close and on or after the current date.";
   }
   if (typeof duration !== "number" || ![15, 20, 30].includes(duration)) {
     fields.duration = "Choose 15, 20 or 30 minutes.";
@@ -49,7 +54,10 @@ export async function updateInterviewSetup(db, state, body) {
   if (!isTime(startsAt)) {
     fields.startsAt = "Use a valid HH:mm start time.";
   }
-  if (!isTime(endsAt) || (isTime(startsAt) && minutes(endsAt) - minutes(startsAt) < (fields.duration ? 1 : duration))) {
+  if (
+    !isTime(endsAt) ||
+    (isTime(startsAt) && minutes(endsAt) - minutes(startsAt) < (fields.duration ? 1 : duration))
+  ) {
     fields.endsAt = "Leave time for at least one full interview.";
   }
 

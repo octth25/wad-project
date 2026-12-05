@@ -15,7 +15,12 @@ import "./interviewSchedule.css";
 const ALLOWED_DURATIONS = [15, 20, 30];
 
 function isCalendarDate(value) {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value < "0001-01-01" || value >= "9999-12-31") {
+  if (
+    typeof value !== "string" ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
+    value < "0001-01-01" ||
+    value >= "9999-12-31"
+  ) {
     return false;
   }
   const time = Date.parse(`${value}T00:00:00Z`);
@@ -42,7 +47,11 @@ export function validateScheduleParams(paramsForm) {
   if (!isCalendarDate(paramsForm.date)) {
     fields.date = "Vui lòng chọn ngày phỏng vấn hợp lệ (YYYY-MM-DD).";
   }
-  if (!paramsForm.duration || !Number.isInteger(durationNum) || !ALLOWED_DURATIONS.includes(durationNum)) {
+  if (
+    !paramsForm.duration ||
+    !Number.isInteger(durationNum) ||
+    !ALLOWED_DURATIONS.includes(durationNum)
+  ) {
     fields.duration = "Vui lòng chọn thời lượng 15, 20 hoặc 30 phút.";
   }
   if (!isClockTime(paramsForm.startsAt)) {
@@ -52,7 +61,8 @@ export function validateScheduleParams(paramsForm) {
     fields.endsAt = "Vui lòng nhập giờ kết thúc hợp lệ (HH:mm).";
   } else if (
     isClockTime(paramsForm.startsAt) &&
-    toMinutes(paramsForm.endsAt) - toMinutes(paramsForm.startsAt) < (fields.duration ? 1 : durationNum)
+    toMinutes(paramsForm.endsAt) - toMinutes(paramsForm.startsAt) <
+      (fields.duration ? 1 : durationNum)
   ) {
     fields.endsAt = "Khung giờ phải đủ cho ít nhất một ca phỏng vấn.";
   }
@@ -176,7 +186,11 @@ export default function InterviewSchedulePage() {
         setLoadStatus("ready");
       })
       .catch((error) => {
-        if (controller.signal.aborted || error?.name === "AbortError" || seq !== requestSeqRef.current) {
+        if (
+          controller.signal.aborted ||
+          error?.name === "AbortError" ||
+          seq !== requestSeqRef.current
+        ) {
           return;
         }
         setLoadError(error);
@@ -201,7 +215,6 @@ export default function InterviewSchedulePage() {
   const isConfirmed = status === "Confirmed";
   const isSaved = Boolean(schedule?.saved);
   const conflictRows = rows.filter((row) => row.status === "Conflict");
-  const unassignedRows = rows.filter((row) => row.status === "Unassigned");
   const unresolvedRows = rows.filter((row) => row.status !== "Proposed");
 
   const filteredRows = rows.filter((row) => {
@@ -226,10 +239,14 @@ export default function InterviewSchedulePage() {
       row.status,
       row.reason,
     ];
-    return fieldsToMatch.some((val) => typeof val === "string" && val.toLowerCase().includes(query));
+    return fieldsToMatch.some(
+      (val) => typeof val === "string" && val.toLowerCase().includes(query),
+    );
   });
 
-  const editingRow = editingAppId ? rows.find((row) => row.applicationId === editingAppId) ?? null : null;
+  const editingRow = editingAppId
+    ? (rows.find((row) => row.applicationId === editingAppId) ?? null)
+    : null;
 
   function updateParamField(name, value) {
     setParamsForm((current) => ({ ...current, [name]: value }));
@@ -268,7 +285,9 @@ export default function InterviewSchedulePage() {
       setActionMessage("Đã tạo bản nháp lịch phỏng vấn thành công.");
     } catch (error) {
       if (error?.status === 409 && error?.code === "SCHEDULE_LOCKED") {
-        setSchedule((current) => (current ? { ...current, status: "Confirmed", saved: true } : current));
+        setSchedule((current) =>
+          current ? { ...current, status: "Confirmed", saved: true } : current,
+        );
         setActionError(error.message || "Lịch phỏng vấn đã được xác nhận và khóa chỉnh sửa.");
       } else if (error?.status === 400 && error?.fields && Object.keys(error.fields).length > 0) {
         setParamErrors(error.fields);
@@ -356,12 +375,16 @@ export default function InterviewSchedulePage() {
       setEditingAppId(null);
     } catch (error) {
       if (error?.status === 409 && error?.code === "SCHEDULE_LOCKED") {
-        setSchedule((current) => (current ? { ...current, status: "Confirmed", saved: true } : current));
+        setSchedule((current) =>
+          current ? { ...current, status: "Confirmed", saved: true } : current,
+        );
         setEditingAppId(null);
         setActionError(error.message || "Lịch phỏng vấn đã được xác nhận và khóa chỉnh sửa.");
       } else if (error?.status === 400 && error?.fields && Object.keys(error.fields).length > 0) {
         setAssignErrors(error.fields);
-        setActionError(error.message || "Phân công ca không hợp lệ với điều kiện vị trí, phòng hoặc khung giờ.");
+        setActionError(
+          error.message || "Phân công ca không hợp lệ với điều kiện vị trí, phòng hoặc khung giờ.",
+        );
       } else {
         setActionError(error?.message || "Không cập nhật được phân công ca phỏng vấn.");
       }
@@ -387,7 +410,9 @@ export default function InterviewSchedulePage() {
       setEditingAppId(null);
     } catch (error) {
       if (error?.status === 409 && error?.code === "SCHEDULE_LOCKED") {
-        setSchedule((current) => (current ? { ...current, status: "Confirmed", saved: true } : current));
+        setSchedule((current) =>
+          current ? { ...current, status: "Confirmed", saved: true } : current,
+        );
         setEditingAppId(null);
       }
       setActionError(error?.message || "Không thể bỏ phân công ca phỏng vấn.");
@@ -410,7 +435,9 @@ export default function InterviewSchedulePage() {
       setActionMessage("Đã lưu bản nháp lịch phỏng vấn (Save Changes).");
     } catch (error) {
       if (error?.status === 409 && error?.code === "SCHEDULE_LOCKED") {
-        setSchedule((current) => (current ? { ...current, status: "Confirmed", saved: true } : current));
+        setSchedule((current) =>
+          current ? { ...current, status: "Confirmed", saved: true } : current,
+        );
       }
       setActionError(error?.message || "Không lưu được bản nháp lịch phỏng vấn.");
     } finally {
@@ -465,7 +492,9 @@ export default function InterviewSchedulePage() {
       setActionMessage("Đã phê duyệt và xác nhận lịch phỏng vấn chính thức (Confirmed).");
     } catch (error) {
       if (error?.status === 409 && error?.code === "SCHEDULE_LOCKED") {
-        setSchedule((current) => (current ? { ...current, status: "Confirmed", saved: true } : current));
+        setSchedule((current) =>
+          current ? { ...current, status: "Confirmed", saved: true } : current,
+        );
         setEditingAppId(null);
         setActionError(error.message || "Lịch phỏng vấn đã được xác nhận trước đó.");
       } else {
@@ -532,9 +561,9 @@ export default function InterviewSchedulePage() {
           </div>
         </div>
         <p className="schedule-page__lead">
-          Tạo lịch phỏng vấn nháp cho các hồ sơ đã qua vòng lọc CV (Shortlisted), kiểm tra xung
-          đột giữa ứng viên, người phỏng vấn và phòng, điều chỉnh từng ca, lưu bản nháp, xuất CSV
-          và phê duyệt xác nhận lịch phỏng vấn.
+          Tạo lịch phỏng vấn nháp cho các hồ sơ đã qua vòng lọc CV (Shortlisted), kiểm tra xung đột
+          giữa ứng viên, người phỏng vấn và phòng, điều chỉnh từng ca, lưu bản nháp, xuất CSV và phê
+          duyệt xác nhận lịch phỏng vấn.
         </p>
       </div>
 
@@ -630,7 +659,9 @@ export default function InterviewSchedulePage() {
                 <p className="schedule-page__stat-value" id="stat-conflict-count">
                   {counts.conflict}
                 </p>
-                <p className="schedule-page__stat-sub">Trùng ứng viên, người phỏng vấn hoặc phòng</p>
+                <p className="schedule-page__stat-sub">
+                  Trùng ứng viên, người phỏng vấn hoặc phòng
+                </p>
               </div>
               <div className="schedule-page__stat-card">
                 <p className="schedule-page__stat-label">Chưa xếp lịch (Unassigned)</p>
@@ -651,9 +682,12 @@ export default function InterviewSchedulePage() {
               <ul className="schedule-page__banner-list">
                 {conflictRows.map((row) => (
                   <li key={row.applicationId}>
-                    <strong>{row.applicationId}</strong> ({row.applicantName} — {row.positionTitle}
-                    ) lúc <strong>{row.startsAt} – {row.endsAt}</strong> với{" "}
-                    <strong>{row.interviewerName}</strong> tại <strong>{row.roomName}</strong>:{" "}
+                    <strong>{row.applicationId}</strong> ({row.applicantName} — {row.positionTitle})
+                    lúc{" "}
+                    <strong>
+                      {row.startsAt} – {row.endsAt}
+                    </strong>{" "}
+                    với <strong>{row.interviewerName}</strong> tại <strong>{row.roomName}</strong>:{" "}
                     {row.reason}{" "}
                     {Array.isArray(row.conflictWith) && row.conflictWith.length > 0
                       ? `(Trùng với: ${row.conflictWith.join(", ")})`
@@ -685,7 +719,11 @@ export default function InterviewSchedulePage() {
               chiến dịch để hệ thống tự động xếp lịch theo thứ tự ưu tiên.
             </p>
 
-            <form onSubmit={handleGenerateSubmit} noValidate aria-busy={pendingAction === "generate"}>
+            <form
+              onSubmit={handleGenerateSubmit}
+              noValidate
+              aria-busy={pendingAction === "generate"}
+            >
               <div className="schedule-page__params-grid">
                 <FormField
                   label="Ngày phỏng vấn"
@@ -709,7 +747,9 @@ export default function InterviewSchedulePage() {
                     required
                     disabled={Boolean(pendingAction) || isConfirmed}
                     aria-invalid={paramErrors.duration ? true : undefined}
-                    aria-describedby={paramErrors.duration ? "schedule-param-duration-error" : undefined}
+                    aria-describedby={
+                      paramErrors.duration ? "schedule-param-duration-error" : undefined
+                    }
                   >
                     <option value="">Chọn thời lượng</option>
                     {ALLOWED_DURATIONS.map((mins) => (
@@ -826,7 +866,10 @@ export default function InterviewSchedulePage() {
                 <button type="submit" className="button button--quiet">
                   Áp dụng bộ lọc
                 </button>
-                {(appliedSearch || appliedStatus !== "ALL" || searchInput || statusInput !== "ALL") && (
+                {(appliedSearch ||
+                  appliedStatus !== "ALL" ||
+                  searchInput ||
+                  statusInput !== "ALL") && (
                   <button
                     type="button"
                     className="button button--quiet"
@@ -839,7 +882,11 @@ export default function InterviewSchedulePage() {
             </form>
 
             {editingRow && !isConfirmed && (
-              <div className="schedule-page__editor" role="region" aria-labelledby="schedule-editor-heading">
+              <div
+                className="schedule-page__editor"
+                role="region"
+                aria-labelledby="schedule-editor-heading"
+              >
                 <h3 id="schedule-editor-heading" className="schedule-page__editor-title">
                   {editingRow.status === "Unassigned"
                     ? `Gán ca phỏng vấn cho hồ sơ ${editingRow.applicationId}`
@@ -942,11 +989,7 @@ export default function InterviewSchedulePage() {
                   </div>
 
                   <div className="schedule-page__toolbar-actions">
-                    <button
-                      type="submit"
-                      className="button"
-                      disabled={Boolean(pendingAction)}
-                    >
+                    <button type="submit" className="button" disabled={Boolean(pendingAction)}>
                       {pendingAction === `assign-${editingRow.applicationId}`
                         ? "Đang lưu phân công…"
                         : "Lưu phân công ca"}
@@ -1094,10 +1137,10 @@ export default function InterviewSchedulePage() {
               3. Tóm tắt trước xác nhận &amp; Phê duyệt lịch (Approve &amp; Confirm Schedule)
             </h2>
             <p className="schedule-page__hint">
-              Lịch phỏng vấn chỉ được xác nhận sau khi đợt nhận hồ sơ đã đóng, toàn bộ hồ sơ đã
-              được chấm vòng CV, bản nháp đã được lưu, và mọi hồ sơ Shortlisted đều có ca hợp lệ
-              (0 Conflict, 0 Unassigned). Sau khi xác nhận, cấu hình chiến dịch, kết quả lọc CV và
-              lịch phỏng vấn sẽ chuyển sang chế độ chỉ xem.
+              Lịch phỏng vấn chỉ được xác nhận sau khi đợt nhận hồ sơ đã đóng, toàn bộ hồ sơ đã được
+              chấm vòng CV, bản nháp đã được lưu, và mọi hồ sơ Shortlisted đều có ca hợp lệ (0
+              Conflict, 0 Unassigned). Sau khi xác nhận, cấu hình chiến dịch, kết quả lọc CV và lịch
+              phỏng vấn sẽ chuyển sang chế độ chỉ xem.
             </p>
 
             <div className="schedule-page__confirm-grid">
@@ -1128,7 +1171,9 @@ export default function InterviewSchedulePage() {
             {unresolvedRows.length > 0 && !isConfirmed && (
               <div className="schedule-page__banner schedule-page__banner--danger">
                 <p>
-                  <strong>Hồ sơ đang chặn xác nhận trong bảng lịch ({unresolvedRows.length}):</strong>
+                  <strong>
+                    Hồ sơ đang chặn xác nhận trong bảng lịch ({unresolvedRows.length}):
+                  </strong>
                 </p>
                 <ul className="schedule-page__banner-list">
                   {unresolvedRows.map((row) => (

@@ -670,3 +670,32 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 
 **Rejected** Weakening `409 SCHEDULE_LOCKED` to force the aggregate checker green over `07-assessments.md`'s standalone setup blocks, or claiming unexecuted checks (Linux Node 22-slim container, full Nu rerun, final extracted ZIP rehearsal) as complete.
 
+### 2026-12-05 — PA5 — Phúc — Local formatter, ESLint and test gates
+
+**Tool** Codex, Git, PowerShell, Node 22.23.5, npm 11.19.0 and PostgreSQL 17.12. [Actual prompt](brief.md#pa5--phúcs-local-gates-and-handoff).
+
+**Asked for** Focused local commits for the three PA5 gates and every-push CI, separate red/green evidence branches, and a verified HARNESS contribution for Trọng. Publication and final-tag decisions are reserved for the user.
+
+**Changed** Added pinned Prettier and ESLint with a separate format-only baseline commit. The combined test runner requires an explicit dedicated database and reports each suite’s exit. The Actions workflow uses the same three commands in independent jobs. A local GitHub workflow-parser check reproduced an invalid job-context expression from the initial CI revision. Commit `32af11e` moves the expression to step scope. The demonstration branches were replayed on that revision and verified again.
+
+**Kept** The format-only commit preserved the prior AI-LOG bytes. The lint commit preserved the control-character validation expressions, the existing test assertions and the endpoint behavior.
+
+**Validation** All three gates passed on `Phúc` after the evidence branches. The test gate ran 28 client, 3 mock and 75 PA4 HTTP/server tests with zero failures. Each deliberate probe exited 1 on its own gate and its correction exited 0. An earlier sandbox-only HTTP attempt hit a loopback permission error. The authorized local rerun against the dedicated PostgreSQL 17 instance passed. [Commands and captured output](checks/pa5/phuc/local-gates.txt).
+
+**Pending** New GitHub Actions runs, their screenshot and fresh final-tag verification. The [HARNESS handoff](checks/pa5/phuc/HARNESS-handoff.md) contains the run instructions and exact publication commands for review.
+
+### 2026-12-05 — Phúc — Backend review follow-up
+
+**Tool** Codex, Git, PowerShell, Node 22.23.5 and PostgreSQL 17.12. [Actual request](brief.md#phúcs-backend-review-follow-up).
+
+**Changed** Restored `server/test/auth.test.mjs` to the original Git blob from `dd31c85`. Added a file-specific Prettier exemption to preserve those bytes. Regression commit `cfe8999` reproduced configuration leaking into an isolated working directory, and `1b0729a` fixed it. Updated the S5 replay and backend handoff to match PR #42, redacted the S3 token with `…`, and recorded the HTTP prerequisites for the independent examples.
+
+**Validation** The restored S2 test failed before the fix and passed after it in a disposable checkout with a fictional `server/.env`. The original S5 replay failed at `POST /api/applications` with 201 against the stale expectation of 400. The updated runner passed 12/12 with independent standard seeds. An additional run replayed 56 exchanges directly from the eight updated HTTP sections. Formatter, lint and all 106 client, mock and server tests passed. [Commands and results](checks/pa4/phuc/2026-12-05-review/verification.md).
+
+### 2026-12-05 — Phúc — PA4 merge conflict resolution
+
+**Tool** Codex, Git, PowerShell, Node 22.23.5 and PostgreSQL 17.12. [Actual request](brief.md#phúcs-pa4-merge-conflict-resolution).
+
+**Changed** Merged the PA4 base of PR #49 into local `Phúc`. Preserved the appended log and prompt entries from both branches. Kept the PA4 fixes for normalized PDF media type and complete schedule assignment validation, along with their existing assertions. Kept Phúc’s earlier startup fix, the original auth test blob, and the standalone backend examples.
+
+**Validation** Formatter and lint passed. The isolated combined test gate passed 28 client, 3 mock and 77 server tests. The independent standard-seed backend replay passed 12/12. [Merge commands and results](checks/pa4/phuc/merge-pa4-review.md).

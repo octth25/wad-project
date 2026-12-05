@@ -24,7 +24,16 @@ if (!["seeded", "first-run"].includes(scenario)) {
 }
 
 const state = await loadState(scenario);
-const routes = [...auth, ...campaigns, ...interviewSetup, ...applications, ...screening, ...scheduling, ...assessments, ...results];
+const routes = [
+  ...auth,
+  ...campaigns,
+  ...interviewSetup,
+  ...applications,
+  ...screening,
+  ...scheduling,
+  ...assessments,
+  ...results,
+];
 const apiRoutes = routes.map((entry) => {
   const keys = [];
   const pattern = entry.path.replace(/:([a-zA-Z]+)/g, (_, key) => {
@@ -41,7 +50,9 @@ function matchRoute(method, pathname) {
     if (match) {
       let params;
       try {
-        params = Object.fromEntries(entry.keys.map((key, index) => [key, decodeURIComponent(match[index + 1])]));
+        params = Object.fromEntries(
+          entry.keys.map((key, index) => [key, decodeURIComponent(match[index + 1])]),
+        );
       } catch {
         fail(400, "INVALID_PATH", "Use a valid URL path.");
       }
@@ -63,7 +74,8 @@ const server = createServer({ requestTimeout: 30000 }, async (req, res) => {
     }
     const { entry, params } = matchRoute(req.method, pathname);
     const user = entry.roles ? authenticatedUser(state, req.headers.authorization) : null;
-    if (entry.roles && !entry.roles.includes(user.role)) fail(403, "FORBIDDEN", "Your role cannot use this endpoint.");
+    if (entry.roles && !entry.roles.includes(user.role))
+      fail(403, "FORBIDDEN", "Your role cannot use this endpoint.");
     const body = ["POST", "PUT", "PATCH"].includes(req.method) ? await readBody(req) : {};
     const result = entry.handler({ state, user, params, query: url.searchParams, body });
     status = result.status;
@@ -72,7 +84,15 @@ const server = createServer({ requestTimeout: 30000 }, async (req, res) => {
     req.resume();
     const known = error instanceof ApiError;
     status = known ? error.status : 500;
-    const body = known ? error.body : { error: { code: "INTERNAL_ERROR", message: "The mock could not handle the request.", fields: {} } };
+    const body = known
+      ? error.body
+      : {
+          error: {
+            code: "INTERNAL_ERROR",
+            message: "The mock could not handle the request.",
+            fields: {},
+          },
+        };
     if (!res.headersSent && !res.destroyed) respond(res, { status, body }, mode);
   } finally {
     console.log(`${req.method} ${pathname} ${status}`);

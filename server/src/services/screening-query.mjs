@@ -32,12 +32,19 @@ export async function screeningSelection(db, state, query, paged = true) {
   }
   if (!sorter) fields.sort = "Choose a supported sort.";
   if (!Number.isFinite(page)) fields.page = "Use a positive whole number.";
-  if (!Number.isFinite(pageSize) || pageSize > 100) fields.pageSize = "Use a whole number from 1 to 100.";
+  if (!Number.isFinite(pageSize) || pageSize > 100)
+    fields.pageSize = "Use a whole number from 1 to 100.";
   invalid(fields);
 
   const { applications, stats } = await screeningApplications(db, state);
-  const matching = applications.filter((app) => (!status || app.screeningStatus === status) &&
-    (!q || [app.id, app.student.name, app.positionTitle].some((text) => text.toLowerCase().includes(q))));
+  const matching = applications.filter(
+    (app) =>
+      (!status || app.screeningStatus === status) &&
+      (!q ||
+        [app.id, app.student.name, app.positionTitle].some((text) =>
+          text.toLowerCase().includes(q),
+        )),
+  );
   matching.sort(sorter);
   return { matching, stats, page, pageSize };
 }
@@ -51,7 +58,13 @@ function csvCell(value) {
 export function screeningCsv(applications) {
   const rows = [
     ["Application ID", "Applicant", "Position", "Submitted At", "Screening Status"],
-    ...applications.map((app) => [app.id, app.student.name, app.positionTitle, app.submittedAt, app.screeningStatus]),
+    ...applications.map((app) => [
+      app.id,
+      app.student.name,
+      app.positionTitle,
+      app.submittedAt,
+      app.screeningStatus,
+    ]),
   ];
   return rows.map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }

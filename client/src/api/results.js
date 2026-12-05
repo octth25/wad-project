@@ -6,13 +6,16 @@ export function getResults(signal) {
 
 export function recordResult(applicationId, decision, signal) {
   return request("/api/results/" + encodeURIComponent(applicationId), {
-    method: "PUT", body: { decision }, signal,
+    method: "PUT",
+    body: { decision },
+    signal,
   });
 }
 
 export function publishResult(applicationId, signal) {
   return request("/api/applications/" + encodeURIComponent(applicationId) + "/result/publish", {
-    method: "POST", signal,
+    method: "POST",
+    signal,
   });
 }
 

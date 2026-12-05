@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import jwt from "jsonwebtoken";
@@ -37,8 +36,6 @@ test("S2 missing JWT secret prevents startup", async (t) => {
   await withHttpApp(t, seeded(), async ({ config, uploadDir }) => {
     const env = { ...process.env, DATABASE_URL: config.databaseUrl };
     delete env.JWT_SECRET;
-    // A developer's server/.env is now read even from the disposable working directory.
-    if (existsSync(new URL("../.env", import.meta.url))) env.JWT_SECRET = "";
     const command = fileURLToPath(new URL("../src/index.mjs", import.meta.url));
     const child = spawnSync(process.execPath, [command], { cwd: uploadDir, env, encoding: "utf8", timeout: 5000 });
     assert.equal(child.status, 1, child.stderr);

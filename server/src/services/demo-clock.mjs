@@ -21,8 +21,9 @@ export function createDemoClock({ pool, config }) {
     return {
       phase,
       now: state.now,
-      canAdvance: config.demoAdvanceEnabled && (phase === "Upcoming" || phase === "Open" ||
-        (phase === "Closed" && state.locked)),
+      canAdvance:
+        config.demoAdvanceEnabled &&
+        (phase === "Upcoming" || phase === "Open" || (phase === "Closed" && state.locked)),
     };
   }
 
@@ -33,7 +34,8 @@ export function createDemoClock({ pool, config }) {
     },
     async advance(db, state) {
       const { phase, canAdvance } = fromState(state);
-      if (!canAdvance) throw new HttpError(409, "DEMO_PHASE_BLOCKED", "No demo transition is available.");
+      if (!canAdvance)
+        throw new HttpError(409, "DEMO_PHASE_BLOCKED", "No demo transition is available.");
       const days = {
         Upcoming: state.published.opensOn,
         Open: nextDay(state.published.closesOn),

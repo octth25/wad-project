@@ -10,13 +10,28 @@ export default function RouteGuard({ roles, children }) {
     return <Navigate replace to="/login" state={{ returnTo: pathname + search + hash }} />;
   }
   if (status === "loading") {
-    return <section className="panel"><h1>Kiểm tra phiên</h1><LoadingState /></section>;
+    return (
+      <section className="panel">
+        <h1>Kiểm tra phiên</h1>
+        <LoadingState />
+      </section>
+    );
   }
   if (status === "error") {
-    return <section className="panel"><h1>Kiểm tra phiên</h1><ErrorState message={error.message} onRetry={retry} /></section>;
+    return (
+      <section className="panel">
+        <h1>Kiểm tra phiên</h1>
+        <ErrorState message={error.message} onRetry={retry} />
+      </section>
+    );
   }
   if (!roles.includes(user.role)) {
-    return <section className="panel"><h1>Không có quyền truy cập</h1><p>Tài khoản này không có quyền mở trang.</p></section>;
+    return (
+      <section className="panel">
+        <h1>Không có quyền truy cập</h1>
+        <p>Tài khoản này không có quyền mở trang.</p>
+      </section>
+    );
   }
   return children;
 }

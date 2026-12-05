@@ -23,13 +23,19 @@ async function setupDbSnapshot(pool) {
   const [setups, rooms, interviewers, positions, windows, campaign] = await Promise.all([
     pool.query(`SELECT campaign_id, to_char(interview_date, 'YYYY-MM-DD') AS interview_date,
       starts_at, ends_at, duration FROM interview_setups ORDER BY campaign_id`),
-    pool.query("SELECT campaign_id, room_id FROM interview_setup_rooms ORDER BY campaign_id, room_id"),
-    pool.query("SELECT campaign_id, interviewer_id FROM interview_setup_interviewers ORDER BY campaign_id, interviewer_id"),
+    pool.query(
+      "SELECT campaign_id, room_id FROM interview_setup_rooms ORDER BY campaign_id, room_id",
+    ),
+    pool.query(
+      "SELECT campaign_id, interviewer_id FROM interview_setup_interviewers ORDER BY campaign_id, interviewer_id",
+    ),
     pool.query(`SELECT campaign_id, interviewer_id, position_id FROM interview_setup_interviewer_positions
       ORDER BY campaign_id, interviewer_id, position_id`),
     pool.query(`SELECT campaign_id, interviewer_id, window_id FROM interview_setup_interviewer_windows
       ORDER BY campaign_id, interviewer_id, window_id`),
-    pool.query("SELECT to_char(interview_date, 'YYYY-MM-DD') AS interview_date FROM campaign_state WHERE id = 'sab-2026'"),
+    pool.query(
+      "SELECT to_char(interview_date, 'YYYY-MM-DD') AS interview_date FROM campaign_state WHERE id = 'sab-2026'",
+    ),
   ]);
   return {
     setups: setups.rows,
@@ -57,7 +63,9 @@ test("R5 interview setup persists window, duration, qualifications, and rooms an
     const exec = await tokenFor(request, demoEmails.exec);
 
     const initial = await request("/interview-setup", { token: exec });
-    t.diagnostic(`R5 GET /interview-setup: HTTP ${initial.status}, code ${initial.data.error?.code}`);
+    t.diagnostic(
+      `R5 GET /interview-setup: HTTP ${initial.status}, code ${initial.data.error?.code}`,
+    );
     assert.equal(initial.status, 200);
     assert.deepEqual(initial.data.setup, {
       date: "2026-11-05",
@@ -86,22 +94,28 @@ test("R5 interview setup persists window, duration, qualifications, and rooms an
     });
 
     const updated = await request("/interview-setup", {
-      method: "PUT", token: exec, body: validUpdatedSetup,
+      method: "PUT",
+      token: exec,
+      body: validUpdatedSetup,
     });
     assert.equal(updated.status, 200);
     assert.deepEqual(updated.data.setup, validUpdatedSetup);
     assert.deepEqual(updated.data.catalog, initial.data.catalog);
 
     const savedSnapshot = await setupDbSnapshot(pool);
-    assert.deepEqual(savedSnapshot.setups, [{
-      campaign_id: "sab-2026",
-      interview_date: "2026-11-08",
-      starts_at: "09:00",
-      ends_at: "11:00",
-      duration: 30,
-    }]);
+    assert.deepEqual(savedSnapshot.setups, [
+      {
+        campaign_id: "sab-2026",
+        interview_date: "2026-11-08",
+        starts_at: "09:00",
+        ends_at: "11:00",
+        duration: 30,
+      },
+    ]);
     assert.deepEqual(savedSnapshot.rooms, [{ campaign_id: "sab-2026", room_id: "R201" }]);
-    assert.deepEqual(savedSnapshot.interviewers, [{ campaign_id: "sab-2026", interviewer_id: "U-CONTENT" }]);
+    assert.deepEqual(savedSnapshot.interviewers, [
+      { campaign_id: "sab-2026", interviewer_id: "U-CONTENT" },
+    ]);
     assert.deepEqual(savedSnapshot.positions, [
       { campaign_id: "sab-2026", interviewer_id: "U-CONTENT", position_id: "content" },
     ]);
@@ -123,7 +137,9 @@ test("R5 interview setup persists window, duration, qualifications, and rooms an
       [
         {
           ...validUpdatedSetup,
-          interviewers: [{ id: "U-STUDENT-A", positionIds: ["content"], availabilityIds: ["morning"] }],
+          interviewers: [
+            { id: "U-STUDENT-A", positionIds: ["content"], availabilityIds: ["morning"] },
+          ],
         },
         "interviewers.0.id",
       ],
@@ -140,14 +156,18 @@ test("R5 interview setup persists window, duration, qualifications, and rooms an
       [
         {
           ...validUpdatedSetup,
-          interviewers: [{ id: "U-CONTENT", positionIds: ["unknown-pos"], availabilityIds: ["morning"] }],
+          interviewers: [
+            { id: "U-CONTENT", positionIds: ["unknown-pos"], availabilityIds: ["morning"] },
+          ],
         },
         "interviewers.0.positionIds",
       ],
       [
         {
           ...validUpdatedSetup,
-          interviewers: [{ id: "U-CONTENT", positionIds: ["content"], availabilityIds: ["midnight"] }],
+          interviewers: [
+            { id: "U-CONTENT", positionIds: ["content"], availabilityIds: ["midnight"] },
+          ],
         },
         "interviewers.0.availabilityIds",
       ],
@@ -159,12 +179,18 @@ test("R5 interview setup persists window, duration, qualifications, and rooms an
       const denied = await request("/interview-setup", { method: "PUT", token: exec, body });
       assert.equal(denied.status, 400, `Expected 400 for invalid ${expectedField}`);
       assert.equal(denied.data.error.code, "VALIDATION_ERROR");
-      assert.ok(denied.data.error.fields[expectedField], `Expected error.fields["${expectedField}"]`);
+      assert.ok(
+        denied.data.error.fields[expectedField],
+        `Expected error.fields["${expectedField}"]`,
+      );
     }
     assert.deepEqual(await setupDbSnapshot(pool), savedSnapshot, "Invalid PUTs must not mutate DB");
 
     const restarted = await startHttpApp(t, {
-      pool, config, routerFactories: domainRouterFactories, campaignHooks,
+      pool,
+      config,
+      routerFactories: domainRouterFactories,
+      campaignHooks,
     });
     const afterRestart = await restarted.request("/interview-setup", { token: exec });
     assert.equal(afterRestart.status, 200);
@@ -180,7 +206,9 @@ test("R5 interview setup persists window, duration, qualifications, and rooms an
 
     const beforeFirstRun = await setupDbSnapshot(pool);
     const blocked = await request("/interview-setup", {
-      method: "PUT", token: exec, body: validUpdatedSetup,
+      method: "PUT",
+      token: exec,
+      body: validUpdatedSetup,
     });
     assert.equal(blocked.status, 409);
     assert.equal(blocked.data.error.code, "CAMPAIGN_NOT_PUBLISHED");
@@ -212,13 +240,22 @@ test("S1 interview setup rejects malformed and injection payloads without 500 or
       { ...validUpdatedSetup, roomIds: ["R201'; DROP TABLE interview_rooms;--"] },
       {
         ...validUpdatedSetup,
-        interviewers: [{
-          id: "U-CONTENT' OR '1'='1",
-          positionIds: ["content'; DELETE FROM campaign_positions;--"],
-          availabilityIds: ["morning' OR '1'='1"],
-        }],
+        interviewers: [
+          {
+            id: "U-CONTENT' OR '1'='1",
+            positionIds: ["content'; DELETE FROM campaign_positions;--"],
+            availabilityIds: ["morning' OR '1'='1"],
+          },
+        ],
       },
-      { date: { "$ne": "" }, startsAt: ["09:00"], endsAt: { raw: "11:00" }, duration: "20", interviewers: "U-CONTENT", roomIds: { id: "R201" } },
+      {
+        date: { $ne: "" },
+        startsAt: ["09:00"],
+        endsAt: { raw: "11:00" },
+        duration: "20",
+        interviewers: "U-CONTENT",
+        roomIds: { id: "R201" },
+      },
     ];
 
     for (const body of probes) {
@@ -241,13 +278,18 @@ test("S4 only Executive can read or edit interview setup", async (t) => {
     t.diagnostic(`S4 control GET /interview-setup: HTTP ${controlGet.status}`);
     assert.equal(controlGet.status, 200);
     const controlPut = await request("/interview-setup", {
-      method: "PUT", token: exec, body: validUpdatedSetup,
+      method: "PUT",
+      token: exec,
+      body: validUpdatedSetup,
     });
     assert.equal(controlPut.status, 200);
 
     const before = await setupDbSnapshot(pool);
 
-    for (const [method, body] of [["GET", undefined], ["PUT", controlGet.data.setup]]) {
+    for (const [method, body] of [
+      ["GET", undefined],
+      ["PUT", controlGet.data.setup],
+    ]) {
       const unauth = await request("/interview-setup", { method, body });
       assert.equal(unauth.status, 401);
       assert.equal(unauth.data.error.code, "UNAUTHENTICATED");

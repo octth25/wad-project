@@ -8,12 +8,12 @@ node mock/server.mjs
 
 The server defaults to port 3001. Set `$env:PORT` to override it. Setting `$env:MOCK_MODE` before starting the process selects a response mode.
 
-| Mode | Behavior |
-|---|---|
-| `normal` | Seeded data with about 150 ms response delay |
-| `slow` | Same behavior with about 2 seconds of delay |
-| `error` | Uniform 500 response, with sign-in available |
-| `empty` | Empty lists at every JSON depth, with object endpoints still available and collection totals zero |
+| Mode     | Behavior                                                                                          |
+| -------- | ------------------------------------------------------------------------------------------------- |
+| `normal` | Seeded data with about 150 ms response delay                                                      |
+| `slow`   | Same behavior with about 2 seconds of delay                                                       |
+| `error`  | Uniform 500 response, with sign-in available                                                      |
+| `empty`  | Empty lists at every JSON depth, with object endpoints still available and collection totals zero |
 
 Restart the process to reset state or change modes. Tokens from the fixture accounts in [FRONTEND.md](../FRONTEND.md#demo-accounts) remain valid across restarts. These accounts and tokens are for local development and grading.
 

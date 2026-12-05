@@ -4,7 +4,11 @@ import { signIn } from "../src/api/auth.js";
 import { request } from "../src/api/http.js";
 import { getSessionToken, setSessionToken } from "../src/features/auth/session.js";
 
-const unauthenticated = () => Response.json({ error: { code: "UNAUTHENTICATED", message: "Please sign in.", fields: {} } }, { status: 401 });
+const unauthenticated = () =>
+  Response.json(
+    { error: { code: "UNAUTHENTICATED", message: "Please sign in.", fields: {} } },
+    { status: 401 },
+  );
 
 test("PA4 an active protected 401 clears the stored session", async (t) => {
   t.after(() => setSessionToken(null));
@@ -18,7 +22,14 @@ test("PA4 late responses cannot invalidate a new login even if the token text is
   t.after(() => setSessionToken(null));
   setSessionToken("same-token");
   let respond;
-  t.mock.method(globalThis, "fetch", () => new Promise((resolve) => { respond = resolve; }));
+  t.mock.method(
+    globalThis,
+    "fetch",
+    () =>
+      new Promise((resolve) => {
+        respond = resolve;
+      }),
+  );
   const oldRequest = assert.rejects(request("/api/campaign"), { status: 401 });
   setSessionToken(null);
   setSessionToken("same-token");

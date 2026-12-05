@@ -63,17 +63,12 @@
     {
       "id": "R201",
       "name": "Room 201",
-      "availabilityIds": [
-        "morning",
-        "afternoon"
-      ]
+      "availabilityIds": ["morning", "afternoon"]
     },
     {
       "id": "R202",
       "name": "Room 202",
-      "availabilityIds": [
-        "morning"
-      ]
+      "availabilityIds": ["morning"]
     }
   ],
   "setup": {
@@ -84,28 +79,16 @@
     "interviewers": [
       {
         "id": "U-CONTENT",
-        "positionIds": [
-          "content",
-          "events"
-        ],
-        "availabilityIds": [
-          "morning"
-        ]
+        "positionIds": ["content", "events"],
+        "availabilityIds": ["morning"]
       },
       {
         "id": "U-COMMS",
-        "positionIds": [
-          "communications"
-        ],
-        "availabilityIds": [
-          "morning"
-        ]
+        "positionIds": ["communications"],
+        "availabilityIds": ["morning"]
       }
     ],
-    "roomIds": [
-      "R201",
-      "R202"
-    ]
+    "roomIds": ["R201", "R202"]
   },
   "applications": [
     {
@@ -119,9 +102,7 @@
         "studentId": "DEMO-001",
         "email": "student-a@example.test"
       },
-      "availabilityIds": [
-        "morning"
-      ],
+      "availabilityIds": ["morning"],
       "screeningStatus": "Pending",
       "internalNote": ""
     },
@@ -136,9 +117,7 @@
         "studentId": "DEMO-001",
         "email": "student-a@example.test"
       },
-      "availabilityIds": [
-        "morning"
-      ],
+      "availabilityIds": ["morning"],
       "screeningStatus": "Pending",
       "internalNote": ""
     }

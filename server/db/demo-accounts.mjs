@@ -15,7 +15,10 @@ export const demoAccountsSeed = {
   async apply({ db }) {
     for (const account of accounts) {
       const hash = await hashPassword(demoPassword);
-      await db.query("INSERT INTO users (id, name, email, role, password_hash) VALUES ($1, $2, $3, $4, $5)", [...account, hash]);
+      await db.query(
+        "INSERT INTO users (id, name, email, role, password_hash) VALUES ($1, $2, $3, $4, $5)",
+        [...account, hash],
+      );
     }
   },
 };

@@ -8,7 +8,9 @@ test("campaign browsing uses the public endpoint and keeps its abort signal", as
   setSessionToken("fixture-token");
   t.after(() => setSessionToken(null));
   const signal = new AbortController().signal;
-  const fetch = t.mock.method(globalThis, "fetch", async () => Response.json({ campaign: { id: "C01" } }));
+  const fetch = t.mock.method(globalThis, "fetch", async () =>
+    Response.json({ campaign: { id: "C01" } }),
+  );
   assert.deepEqual(await getPublicCampaign(signal), { campaign: { id: "C01" } });
   const [path, options] = fetch.mock.calls[0].arguments;
   assert.equal(path, "/api/campaign/public");

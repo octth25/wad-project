@@ -8,8 +8,19 @@ export default function App() {
     <Routes>
       <Route element={<Layout featureRoutes={featureRoutes} />}>
         {routes.map(({ path, Component, roles }) => (
-          <Route key={path} path={path}
-            element={roles ? <RouteGuard roles={roles}><Component /></RouteGuard> : <Component />} />
+          <Route
+            key={path}
+            path={path}
+            element={
+              roles ? (
+                <RouteGuard roles={roles}>
+                  <Component />
+                </RouteGuard>
+              ) : (
+                <Component />
+              )
+            }
+          />
         ))}
       </Route>
     </Routes>

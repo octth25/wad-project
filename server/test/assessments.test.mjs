@@ -19,16 +19,38 @@ async function tokenFor(request, email) {
 }
 
 async function confirmSeededSchedule(request, exec) {
-  for (const [id, decision] of [["A01", "Shortlisted"], ["A02", "Shortlisted"], ["A03", "Rejected"]]) {
-    const res = await request(`/screening/${id}`, { method: "PATCH", token: exec, body: { decision } });
+  for (const [id, decision] of [
+    ["A01", "Shortlisted"],
+    ["A02", "Shortlisted"],
+    ["A03", "Rejected"],
+  ]) {
+    const res = await request(`/screening/${id}`, {
+      method: "PATCH",
+      token: exec,
+      body: { decision },
+    });
     assert.equal(res.status, 200);
   }
-  assert.equal((await request("/schedule/generate", {
-    method: "POST", token: exec, body: { date: "2026-11-05", startsAt: "09:00", endsAt: "11:00", duration: 20 },
-  })).status, 200);
-  assert.equal((await request("/schedule/assignments/A02", {
-    method: "PUT", token: exec, body: { interviewerId: "U-COMMS", roomId: "R202", startsAt: "09:20" },
-  })).status, 200);
+  assert.equal(
+    (
+      await request("/schedule/generate", {
+        method: "POST",
+        token: exec,
+        body: { date: "2026-11-05", startsAt: "09:00", endsAt: "11:00", duration: 20 },
+      })
+    ).status,
+    200,
+  );
+  assert.equal(
+    (
+      await request("/schedule/assignments/A02", {
+        method: "PUT",
+        token: exec,
+        body: { interviewerId: "U-COMMS", roomId: "R202", startsAt: "09:20" },
+      })
+    ).status,
+    200,
+  );
   assert.equal((await request("/schedule/save", { method: "POST", token: exec })).status, 200);
   assert.equal((await request("/demo/advance", { method: "POST", token: exec })).status, 200);
   const confirmed = await request("/schedule/confirm", { method: "POST", token: exec });
@@ -63,7 +85,9 @@ test("R8 assigned interviewer assesses a confirmed completed interview once and 
 
     // Pre-confirmation: empty list and 404 on detail/assessment
     const beforeMine = await request("/interviews/mine", { token: intContent });
-    t.diagnostic(`R8 pre-confirm GET /interviews/mine: HTTP ${beforeMine.status}, code ${beforeMine.data.error?.code}`);
+    t.diagnostic(
+      `R8 pre-confirm GET /interviews/mine: HTTP ${beforeMine.status}, code ${beforeMine.data.error?.code}`,
+    );
     assert.equal(beforeMine.status, 200);
     assert.deepEqual(beforeMine.data, { interviews: [] });
 
@@ -72,7 +96,9 @@ test("R8 assigned interviewer assesses a confirmed completed interview once and 
     assert.equal(beforeDetail.data.error.code, "INTERVIEW_NOT_FOUND");
 
     const beforePost = await request("/interviews/A01/assessment", {
-      method: "POST", token: intContent, body: { score: 5, feedback: "Too early." },
+      method: "POST",
+      token: intContent,
+      body: { score: 5, feedback: "Too early." },
     });
     assert.equal(beforePost.status, 404);
     assert.equal(beforePost.data.error.code, "INTERVIEW_NOT_FOUND");
@@ -82,20 +108,22 @@ test("R8 assigned interviewer assesses a confirmed completed interview once and 
 
     const mineContent = await request("/interviews/mine", { token: intContent });
     assert.equal(mineContent.status, 200);
-    assert.deepEqual(mineContent.data.interviews, [{
-      id: "A01",
-      applicationId: "A01",
-      positionId: "content",
-      positionTitle: "Content",
-      applicantName: "Nguyen Minh Student A",
-      date: "2026-11-05",
-      startsAt: "09:00",
-      endsAt: "09:20",
-      roomId: "R201",
-      roomName: "Room 201",
-      cv: { name: "demo-cv.pdf", mediaType: "application/pdf", size: 600 },
-      assessment: null,
-    }]);
+    assert.deepEqual(mineContent.data.interviews, [
+      {
+        id: "A01",
+        applicationId: "A01",
+        positionId: "content",
+        positionTitle: "Content",
+        applicantName: "Nguyen Minh Student A",
+        date: "2026-11-05",
+        startsAt: "09:00",
+        endsAt: "09:20",
+        roomId: "R201",
+        roomName: "Room 201",
+        cv: { name: "demo-cv.pdf", mediaType: "application/pdf", size: 600 },
+        assessment: null,
+      },
+    ]);
 
     // Wrong interviewer rejected with 403
     const wrongGet = await request("/interviews/A01", { token: intComms });
@@ -104,14 +132,18 @@ test("R8 assigned interviewer assesses a confirmed completed interview once and 
     assert.deepEqual(wrongGet.data.error.fields, {});
 
     const wrongPost = await request("/interviews/A01/assessment", {
-      method: "POST", token: intComms, body: { score: 4, feedback: "Wrong interviewer." },
+      method: "POST",
+      token: intComms,
+      body: { score: 4, feedback: "Wrong interviewer." },
     });
     assert.equal(wrongPost.status, 403);
     assert.equal(wrongPost.data.error.code, "FORBIDDEN");
 
     // Confirmed but before interview finishes -> 409 INTERVIEW_NOT_FINISHED
     const earlyPost = await request("/interviews/A01/assessment", {
-      method: "POST", token: intContent, body: { score: 5, feedback: "Before interview." },
+      method: "POST",
+      token: intContent,
+      body: { score: 5, feedback: "Before interview." },
     });
     assert.equal(earlyPost.status, 409);
     assert.equal(earlyPost.data.error.code, "INTERVIEW_NOT_FINISHED");
@@ -133,7 +165,9 @@ test("R8 assigned interviewer assesses a confirmed completed interview once and 
       [{ score: 4, feedback: "x".repeat(2001) }, "feedback"],
     ]) {
       const invalidRes = await request("/interviews/A01/assessment", {
-        method: "POST", token: intContent, body,
+        method: "POST",
+        token: intContent,
+        body,
       });
       assert.equal(invalidRes.status, 400);
       assert.equal(invalidRes.data.error.code, "VALIDATION_ERROR");
@@ -143,7 +177,9 @@ test("R8 assigned interviewer assesses a confirmed completed interview once and 
 
     // Positive control: first valid submission succeeds 201
     const created = await request("/interviews/A01/assessment", {
-      method: "POST", token: intContent, body: { score: 5, feedback: "  Strong preparation.  " },
+      method: "POST",
+      token: intContent,
+      body: { score: 5, feedback: "  Strong preparation.  " },
     });
     assert.equal(created.status, 201);
     assert.deepEqual(created.data.interview.assessment, {
@@ -152,7 +188,9 @@ test("R8 assigned interviewer assesses a confirmed completed interview once and 
       submittedAt: "2026-11-06T00:00:00+07:00",
     });
 
-    const { rows: [a01Db] } = await pool.query(
+    const {
+      rows: [a01Db],
+    } = await pool.query(
       "SELECT application_id, interviewer_id, score, feedback, submitted_at FROM interview_assessments WHERE application_id = 'A01'",
     );
     assert.deepEqual(a01Db, {
@@ -165,13 +203,17 @@ test("R8 assigned interviewer assesses a confirmed completed interview once and 
 
     // Second submission returns 409 ASSESSMENT_EXISTS without modifying original row
     const duplicate = await request("/interviews/A01/assessment", {
-      method: "POST", token: intContent, body: { score: 1, feedback: "Overwrite attempt." },
+      method: "POST",
+      token: intContent,
+      body: { score: 1, feedback: "Overwrite attempt." },
     });
     assert.equal(duplicate.status, 409);
     assert.equal(duplicate.data.error.code, "ASSESSMENT_EXISTS");
     assert.deepEqual(duplicate.data.error.fields, {});
 
-    const { rows: [a01AfterDup] } = await pool.query(
+    const {
+      rows: [a01AfterDup],
+    } = await pool.query(
       "SELECT application_id, interviewer_id, score, feedback, submitted_at FROM interview_assessments WHERE application_id = 'A01'",
     );
     assert.deepEqual(a01AfterDup, a01Db);
@@ -179,13 +221,20 @@ test("R8 assigned interviewer assesses a confirmed completed interview once and 
     // Concurrent duplicate submission on A02: exactly one 201 and one 409 ASSESSMENT_EXISTS
     const [first, second] = await Promise.all([
       request("/interviews/A02/assessment", {
-        method: "POST", token: intComms, body: { score: 3, feedback: "Develop clearer outreach examples." },
+        method: "POST",
+        token: intComms,
+        body: { score: 3, feedback: "Develop clearer outreach examples." },
       }),
       request("/interviews/A02/assessment", {
-        method: "POST", token: intComms, body: { score: 2, feedback: "Second concurrent payload." },
+        method: "POST",
+        token: intComms,
+        body: { score: 2, feedback: "Second concurrent payload." },
       }),
     ]);
-    assert.deepEqual([first.status, second.status].sort((a, b) => a - b), [201, 409]);
+    assert.deepEqual(
+      [first.status, second.status].sort((a, b) => a - b),
+      [201, 409],
+    );
     const winner = first.status === 201 ? first : second;
     const loser = first.status === 409 ? first : second;
     assert.equal(loser.data.error.code, "ASSESSMENT_EXISTS");
@@ -202,7 +251,10 @@ test("R8 assigned interviewer assesses a confirmed completed interview once and 
 
     // Restart persistence
     const restarted = await startHttpApp(t, {
-      pool, config, routerFactories: domainRouterFactories, campaignHooks,
+      pool,
+      config,
+      routerFactories: domainRouterFactories,
+      campaignHooks,
     });
     const afterRestart = await restarted.request("/interviews/A01", { token: intContent });
     assert.equal(afterRestart.status, 200);
@@ -224,13 +276,18 @@ test("S4 interviewer endpoints enforce assignment scope and never leak A01 inter
     await confirmSeededSchedule(request, exec);
 
     // Non-vacuous check: A01 internal note truly exists in PostgreSQL
-    const { rows: [a01Db] } = await pool.query("SELECT internal_note FROM applications WHERE id = 'A01'");
+    const {
+      rows: [a01Db],
+    } = await pool.query("SELECT internal_note FROM applications WHERE id = 'A01'");
     assert.equal(a01Db.internal_note, seededA01Note);
 
     // Positive controls for both assigned interviewers
     const contentMine = await request("/interviews/mine", { token: intContent });
     assert.equal(contentMine.status, 200);
-    assert.deepEqual(contentMine.data.interviews.map((row) => row.applicationId), ["A01"]);
+    assert.deepEqual(
+      contentMine.data.interviews.map((row) => row.applicationId),
+      ["A01"],
+    );
     assertNoInternalNote(contentMine.data, seededA01Note);
 
     const contentDetail = await request("/interviews/A01", { token: intContent });
@@ -240,7 +297,10 @@ test("S4 interviewer endpoints enforce assignment scope and never leak A01 inter
 
     const commsMine = await request("/interviews/mine", { token: intComms });
     assert.equal(commsMine.status, 200);
-    assert.deepEqual(commsMine.data.interviews.map((row) => row.applicationId), ["A02"]);
+    assert.deepEqual(
+      commsMine.data.interviews.map((row) => row.applicationId),
+      ["A02"],
+    );
     assertNoInternalNote(commsMine.data, seededA01Note);
 
     const commsDetail = await request("/interviews/A02", { token: intComms });
@@ -274,7 +334,9 @@ test("S4 interviewer endpoints enforce assignment scope and never leak A01 inter
     // Re-check note absence after assessment submission too
     assert.equal((await request("/demo/advance", { method: "POST", token: exec })).status, 200);
     const submitted = await request("/interviews/A01/assessment", {
-      method: "POST", token: intContent, body: { score: 5, feedback: "Strong preparation." },
+      method: "POST",
+      token: intContent,
+      body: { score: 5, feedback: "Strong preparation." },
     });
     assert.equal(submitted.status, 201);
     assertNoInternalNote(submitted.data, seededA01Note);
@@ -304,13 +366,20 @@ test("S1 assessment route rejects injection payloads and malformed paths safely"
     const control = await request("/interviews/A01", { token: intContent });
     assert.equal(control.status, 200);
 
-    const sqliGet = await request(`/interviews/${encodeURIComponent("A01' OR '1'='1")}`, { token: intContent });
+    const sqliGet = await request(`/interviews/${encodeURIComponent("A01' OR '1'='1")}`, {
+      token: intContent,
+    });
     assert.equal(sqliGet.status, 404);
     assert.equal(sqliGet.data.error.code, "INTERVIEW_NOT_FOUND");
 
-    const sqliPost = await request(`/interviews/${encodeURIComponent("A01' OR '1'='1")}/assessment`, {
-      method: "POST", token: intContent, body: { score: 5, feedback: "Probe." },
-    });
+    const sqliPost = await request(
+      `/interviews/${encodeURIComponent("A01' OR '1'='1")}/assessment`,
+      {
+        method: "POST",
+        token: intContent,
+        body: { score: 5, feedback: "Probe." },
+      },
+    );
     assert.equal(sqliPost.status, 404);
     assert.equal(sqliPost.data.error.code, "INTERVIEW_NOT_FOUND");
 
@@ -319,7 +388,9 @@ test("S1 assessment route rejects injection payloads and malformed paths safely"
     assert.equal(badPath.data.error.code, "INVALID_PATH");
 
     const badBody = await request("/interviews/A01/assessment", {
-      method: "POST", token: intContent, body: { score: { "$gt": 0 }, feedback: ["array"] },
+      method: "POST",
+      token: intContent,
+      body: { score: { $gt: 0 }, feedback: ["array"] },
     });
     assert.equal(badBody.status, 400);
     assert.equal(badBody.data.error.code, "VALIDATION_ERROR");
@@ -327,14 +398,16 @@ test("S1 assessment route rejects injection payloads and malformed paths safely"
     // SQL-like string in valid feedback must be parameterized and stored literally
     const literalFeedback = "Great answer'; DROP TABLE interview_assessments;--";
     const stored = await request("/interviews/A01/assessment", {
-      method: "POST", token: intContent, body: { score: 4, feedback: literalFeedback },
+      method: "POST",
+      token: intContent,
+      body: { score: 4, feedback: literalFeedback },
     });
     assert.equal(stored.status, 201);
     assert.equal(stored.data.interview.assessment.feedback, literalFeedback);
 
-    const { rows: [dbRow] } = await pool.query(
-      "SELECT feedback FROM interview_assessments WHERE application_id = 'A01'",
-    );
+    const {
+      rows: [dbRow],
+    } = await pool.query("SELECT feedback FROM interview_assessments WHERE application_id = 'A01'");
     assert.equal(dbRow.feedback, literalFeedback);
   });
 });

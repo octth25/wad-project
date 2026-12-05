@@ -609,15 +609,16 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 
 **Final check** On `06a5c97`, Node 24.22.1 with PostgreSQL 17 passed all 48 focused HTTP tests, the eight independently seeded prepared resources and all 50 aggregate examples. Chromium completed C1–C11 through Express and verified persistence after restart without reseeding. The [review closeout](checks/pa4/trung-review-closeout.md) records the findings and the remaining shared S5 documentation update.
 
-### December 4, 2026 — PA5 — Trung — Incident and AI log provenance review
+### 2026-12-05 — PA5 — Phúc — Local formatter, ESLint and test gates
 
-**Tool** Codex, PowerShell, Git, .NET ZIP inspection and the existing Agent Code execution record.
+**Tool** Codex, Git, PowerShell, Node 22.23.5, npm 11.19.0 and PostgreSQL 17.12. [Actual prompt](brief.md#pa5--phúcs-local-gates-and-handoff).
 
-**Asked for** Check Trung's remaining PA5 work and continue on branch `Trung` locally without pushing.
+**Asked for** Focused local commits for the three PA5 gates and every-push CI, separate red/green evidence branches, and a verified HARNESS contribution for Trọng. Publication and final-tag decisions are reserved for the user.
 
-**Kept** All earlier AI log bytes and the original C7 Retry evidence.
+**Changed** Added pinned Prettier and ESLint with a separate format-only baseline commit. The combined test runner requires an explicit dedicated database and reports each suite’s exit. The Actions workflow uses the same three commands in independent jobs. A local GitHub workflow-parser check reproduced an invalid job-context expression from the initial CI revision. Commit `32af11e` moves the expression to step scope. The demonstration branches were replayed on that revision and verified again.
 
-**Changed** Added the [PA5 evidence packet](checks/pa5/trung-dossier-evidence.md) for the PA2 Nu warnings, PA3 C7 Retry defect and PA4 attachment header mismatch. Verified the PA4 test's original failing output and fix linkage. Compared both local PA3 ZIPs with their packed Git revisions and the current log, and recorded the Phase 2 wording difference.
+**Kept** The format-only commit preserved the prior AI-LOG bytes. The lint commit preserved the control-character validation expressions, the existing test assertions and the endpoint behavior.
 
-**Rejected** Counting the planned missing-route TDD run as an assistant mistake, treating C7's reproduction as its original detection, or claiming a local ZIP matches Classroom without submission evidence.
+**Validation** All three gates passed on `Phúc` after the evidence branches. The test gate ran 28 client, 3 mock and 75 PA4 HTTP/server tests with zero failures. Each deliberate probe exited 1 on its own gate and its correction exited 0. An earlier sandbox-only HTTP attempt hit a loopback permission error. The authorized local rerun against the dedicated PostgreSQL 17 instance passed. [Commands and captured output](checks/pa5/phuc/local-gates.txt).
 
+**Pending** New GitHub Actions runs, their screenshot and fresh final-tag verification. The [HARNESS handoff](checks/pa5/phuc/HARNESS-handoff.md) contains the run instructions and exact publication commands for review.

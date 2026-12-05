@@ -1,0 +1,16 @@
+/.env*
+/AI-LOG.md
+/apps/
+/checks/
+/docs/
+/screenshots/
+/index.html
+/review.html
+/schedule.html
+/styles.css
+**/node_modules/
+**/dist/
+**/coverage/
+**/.local/
+**/.env*
+**/package-lock.json

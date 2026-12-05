@@ -18,11 +18,14 @@ async function uploadedFiles(root, directory = root) {
   const files = [];
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     const fullPath = join(directory, entry.name);
-    if (entry.isDirectory()) files.push(...await uploadedFiles(root, fullPath));
-    else files.push({
-      path: relative(root, fullPath),
-      sha256: createHash("sha256").update(await readFile(fullPath)).digest("hex"),
-    });
+    if (entry.isDirectory()) files.push(...(await uploadedFiles(root, fullPath)));
+    else
+      files.push({
+        path: relative(root, fullPath),
+        sha256: createHash("sha256")
+          .update(await readFile(fullPath))
+          .digest("hex"),
+      });
   }
   return files.sort((a, b) => a.path.localeCompare(b.path));
 }
@@ -49,8 +52,10 @@ async function ready(t, fixture) {
   const campaign = await request("/campaign", { token: executive.data.token });
   assert.equal(campaign.status, 200);
   assert.equal(campaign.data.phase, "Open");
-  assert.deepEqual((await pool.query("SELECT id FROM campaign_positions ORDER BY id")).rows
-    .map(({ id }) => id), ["communications", "content", "events"]);
+  assert.deepEqual(
+    (await pool.query("SELECT id FROM campaign_positions ORDER BY id")).rows.map(({ id }) => id),
+    ["communications", "content", "events"],
+  );
 
   const data = demoData();
   const bytes = await readFile(data.cv.source);
@@ -59,11 +64,19 @@ async function ready(t, fixture) {
   assert.equal(initial.cvs.length, 3);
   assert.equal(initial.uploads.length, 3);
   assert.equal(initial.counters[0].next_number, 4);
-  assert.deepEqual(initial.applications.map((row) => [row.id, row.applicant_id, row.position_id, row.screening_status]), [
-    ["A01", applicant.data.user.id, "content", "Pending"],
-    ["A02", applicant.data.user.id, "communications", "Pending"],
-    ["A03", "U-STUDENT-B", "content", "Pending"],
-  ]);
+  assert.deepEqual(
+    initial.applications.map((row) => [
+      row.id,
+      row.applicant_id,
+      row.position_id,
+      row.screening_status,
+    ]),
+    [
+      ["A01", applicant.data.user.id, "content", "Pending"],
+      ["A02", applicant.data.user.id, "communications", "Pending"],
+      ["A03", "U-STUDENT-B", "content", "Pending"],
+    ],
+  );
   for (const [index, application] of data.applications.entries()) {
     const row = initial.applications[index];
     assert.equal(row.internal_note, application.internalNote);
@@ -76,7 +89,9 @@ async function ready(t, fixture) {
   }
   await seed(pool, fixture.config, { components: domainSeedComponents });
   assert.deepEqual(await snapshot(fixture), initial, "Reseeding the same profile is idempotent");
-  t.diagnostic("Readiness reached: logins 200, Open phase 200, A01/A02/A03 ownership, notes, CV bytes and next A04 verified.");
+  t.diagnostic(
+    "Readiness reached: logins 200, Open phase 200, A01/A02/A03 ownership, notes, CV bytes and next A04 verified.",
+  );
   return { token: applicant.data.token, executive: executive.data.token, bytes };
 }
 
@@ -108,9 +123,19 @@ test("R3 duplicate Content is 409 with A01 and no writes in Open and Closed", as
       if (phase === "Closed") await closeCampaign(t, request, executive);
       await t.test(phase, async (attempt) => {
         const before = await snapshot(fixture);
-        const response = await request("/applications", { method: "POST", token, body: { positionId: "content" } });
-        attempt.diagnostic(`Target POST /applications (${phase} duplicate): HTTP ${response.status}, code ${response.data.error?.code}.`);
-        assert.deepEqual(await snapshot(fixture), before, "Duplicate must preserve rows, metadata, counters and files");
+        const response = await request("/applications", {
+          method: "POST",
+          token,
+          body: { positionId: "content" },
+        });
+        attempt.diagnostic(
+          `Target POST /applications (${phase} duplicate): HTTP ${response.status}, code ${response.data.error?.code}.`,
+        );
+        assert.deepEqual(
+          await snapshot(fixture),
+          before,
+          "Duplicate must preserve rows, metadata, counters and files",
+        );
         assert.equal(response.status, 409);
         assert.equal(response.data.error.code, "APPLICATION_ALREADY_EXISTS");
         assert.equal(response.data.error.existingApplicationId, "A01");
@@ -125,8 +150,14 @@ test("R3 Open Events creates A04 and exactly one stored CV", async (t) => {
     const { request, pool, uploadDir } = fixture;
     const { token, bytes } = await ready(t, fixture);
     const before = await snapshot(fixture);
-    const response = await request("/applications", { method: "POST", token, body: eventsRequest(bytes) });
-    t.diagnostic(`Target POST /applications (Open Events): HTTP ${response.status}, code ${response.data.error?.code}.`);
+    const response = await request("/applications", {
+      method: "POST",
+      token,
+      body: eventsRequest(bytes),
+    });
+    t.diagnostic(
+      `Target POST /applications (Open Events): HTTP ${response.status}, code ${response.data.error?.code}.`,
+    );
     assert.equal(response.status, 201);
     assert.equal(response.data.existing, false);
     assert.equal(response.data.application.id, "A04");
@@ -136,15 +167,25 @@ test("R3 Open Events creates A04 and exactly one stored CV", async (t) => {
     assert.equal(after.applications.length, before.applications.length + 1);
     assert.equal(after.cvs.length, before.cvs.length + 1);
     assert.equal(after.uploads.length, before.uploads.length + 1);
-    assert.deepEqual(after.applications.filter(({ id }) => id !== "A04"), before.applications);
-    assert.deepEqual(after.cvs.filter(({ application_id }) => application_id !== "A04"), before.cvs);
-    const { rows: [created] } = await pool.query("SELECT * FROM applications WHERE id = $1", ["A04"]);
+    assert.deepEqual(
+      after.applications.filter(({ id }) => id !== "A04"),
+      before.applications,
+    );
+    assert.deepEqual(
+      after.cvs.filter(({ application_id }) => application_id !== "A04"),
+      before.cvs,
+    );
+    const {
+      rows: [created],
+    } = await pool.query("SELECT * FROM applications WHERE id = $1", ["A04"]);
     assert.equal(created.applicant_id, "U-STUDENT-A");
     assert.equal(created.campaign_id, "sab-2026");
     assert.equal(created.student_name, eventsRequest(bytes).student.name);
     assert.equal(created.motivation, eventsRequest(bytes).motivation);
     assert.deepEqual(created.availability_ids, ["morning"]);
-    const { rows: [cv] } = await pool.query("SELECT * FROM application_cvs WHERE application_id = $1", ["A04"]);
+    const {
+      rows: [cv],
+    } = await pool.query("SELECT * FROM application_cvs WHERE application_id = $1", ["A04"]);
     const cvPath = resolve(uploadDir, cv.storage_key);
     assert.ok(relative(uploadDir, cvPath) && !relative(uploadDir, cvPath).startsWith(".."));
     assert.equal(cv.size, bytes.length);
@@ -152,7 +193,10 @@ test("R3 Open Events creates A04 and exactly one stored CV", async (t) => {
     assert.deepEqual(await readFile(cvPath), bytes);
     const mine = await request("/applications/mine", { token });
     assert.equal(mine.status, 200);
-    assert.deepEqual(mine.data.applications.map(({ id }) => id), ["A01", "A02", "A04"]);
+    assert.deepEqual(
+      mine.data.applications.map(({ id }) => id),
+      ["A01", "A02", "A04"],
+    );
   });
 });
 
@@ -162,15 +206,28 @@ test("R3 Closed Events is 409 APPLICATIONS_NOT_OPEN and writes nothing", async (
     const { token, executive, bytes } = await ready(t, fixture);
     await closeCampaign(t, request, executive);
     const before = await snapshot(fixture);
-    const response = await request("/applications", { method: "POST", token, body: eventsRequest(bytes) });
-    t.diagnostic(`Target POST /applications (Closed Events): HTTP ${response.status}, code ${response.data.error?.code}.`);
-    assert.deepEqual(await snapshot(fixture), before, "Closed submission must preserve rows, metadata, counters and files");
+    const response = await request("/applications", {
+      method: "POST",
+      token,
+      body: eventsRequest(bytes),
+    });
+    t.diagnostic(
+      `Target POST /applications (Closed Events): HTTP ${response.status}, code ${response.data.error?.code}.`,
+    );
+    assert.deepEqual(
+      await snapshot(fixture),
+      before,
+      "Closed submission must preserve rows, metadata, counters and files",
+    );
     assert.equal(response.status, 409);
     assert.equal(response.data.error.code, "APPLICATIONS_NOT_OPEN");
     assert.deepEqual(response.data.error.fields, {});
     const mine = await request("/applications/mine", { token });
     assert.equal(mine.status, 200);
-    assert.deepEqual(mine.data.applications.map(({ id }) => id), ["A01", "A02"]);
+    assert.deepEqual(
+      mine.data.applications.map(({ id }) => id),
+      ["A01", "A02"],
+    );
   });
 });
 
@@ -187,7 +244,11 @@ function paddedDemoPdf(source, targetSize) {
   assert.ok(padding > 0);
   const newOffset = xrefOffset + padding;
   const updatedTrailer = trailer.replace(/startxref\n\d+\n%%EOF/, `startxref\n${newOffset}\n%%EOF`);
-  const pdf = Buffer.concat([source.subarray(0, xrefOffset), Buffer.alloc(padding, 0x20), Buffer.from(updatedTrailer, "latin1")]);
+  const pdf = Buffer.concat([
+    source.subarray(0, xrefOffset),
+    Buffer.alloc(padding, 0x20),
+    Buffer.from(updatedTrailer, "latin1"),
+  ]);
   assert.equal(pdf.length, targetSize);
   assert.equal(pdf.subarray(newOffset, newOffset + 4).toString("ascii"), "xref");
   assert.ok(pdf.subarray(-32).includes("%%EOF"));
@@ -199,15 +260,23 @@ async function assertR2Refused(t, invalidBody, expectedField) {
     const { token, bytes } = await ready(t, fixture);
     const before = await snapshot(fixture);
     const response = await fixture.request("/applications", {
-      method: "POST", token, body: invalidBody(eventsRequest(bytes), bytes),
+      method: "POST",
+      token,
+      body: invalidBody(eventsRequest(bytes), bytes),
     });
-    t.diagnostic(`R2 target HTTP ${response.status}, code ${response.data.error?.code}, field ${expectedField}.`);
+    t.diagnostic(
+      `R2 target HTTP ${response.status}, code ${response.data.error?.code}, field ${expectedField}.`,
+    );
     assert.equal(response.status, 400);
     assert.equal(response.data.error.code, "VALIDATION_ERROR");
     assert.deepEqual(Object.keys(response.data.error.fields), [expectedField]);
     assert.equal(typeof response.data.error.fields[expectedField], "string");
     assert.ok(response.data.error.fields[expectedField].trim());
-    assert.deepEqual(await snapshot(fixture), before, "Refusal must preserve applications, CV metadata, counters and upload paths/hashes");
+    assert.deepEqual(
+      await snapshot(fixture),
+      before,
+      "Refusal must preserve applications, CV metadata, counters and upload paths/hashes",
+    );
   });
 }
 
@@ -226,16 +295,33 @@ test("R2 exactly 5242880 PDF bytes and 300 words creates A04 with one CV", async
     assert.equal(response.data.application.positionId, "events");
     assert.equal(response.data.application.screeningStatus, "Pending");
     assert.equal(response.data.application.motivation, body.motivation);
-    assert.deepEqual(response.data.application.cv, { name: body.cv.name, mediaType: "application/pdf", size: pdf.length });
+    assert.deepEqual(response.data.application.cv, {
+      name: body.cv.name,
+      mediaType: "application/pdf",
+      size: pdf.length,
+    });
     const after = await snapshot(fixture);
     assert.equal(after.applications.length, before.applications.length + 1);
     assert.equal(after.cvs.length, before.cvs.length + 1);
     assert.equal(after.uploads.length, before.uploads.length + 1);
-    assert.deepEqual(after.applications.filter(({ id }) => id !== "A04"), before.applications);
-    assert.deepEqual(after.cvs.filter(({ application_id }) => application_id !== "A04"), before.cvs);
-    for (const prior of before.uploads) assert.deepEqual(after.uploads.find(({ path }) => path === prior.path), prior);
+    assert.deepEqual(
+      after.applications.filter(({ id }) => id !== "A04"),
+      before.applications,
+    );
+    assert.deepEqual(
+      after.cvs.filter(({ application_id }) => application_id !== "A04"),
+      before.cvs,
+    );
+    for (const prior of before.uploads)
+      assert.deepEqual(
+        after.uploads.find(({ path }) => path === prior.path),
+        prior,
+      );
     assert.equal(before.counters[0].next_number, 4);
-    assert.deepEqual(after.counters, before.counters.map((row) => ({ ...row, next_number: 5 })));
+    assert.deepEqual(
+      after.counters,
+      before.counters.map((row) => ({ ...row, next_number: 5 })),
+    );
     const created = after.applications.find(({ id }) => id === "A04");
     assert.equal(created.applicant_id, "U-STUDENT-A");
     assert.equal(created.campaign_id, "sab-2026");
@@ -245,37 +331,57 @@ test("R2 exactly 5242880 PDF bytes and 300 words creates A04 with one CV", async
     assert.equal(cv.media_type, "application/pdf");
     assert.equal(cv.size, pdf.length);
     const cvPath = resolve(fixture.uploadDir, cv.storage_key);
-    assert.ok(relative(fixture.uploadDir, cvPath) && !relative(fixture.uploadDir, cvPath).startsWith(".."));
+    assert.ok(
+      relative(fixture.uploadDir, cvPath) && !relative(fixture.uploadDir, cvPath).startsWith(".."),
+    );
     const stored = await readFile(cvPath);
     assert.deepEqual(stored, pdf);
     const hash = createHash("sha256").update(pdf).digest("hex");
     assert.equal(createHash("sha256").update(stored).digest("hex"), hash);
-    assert.deepEqual(after.uploads.filter(({ path }) => !before.uploads.some((prior) => prior.path === path)), [
-      { path: relative(fixture.uploadDir, cvPath), sha256: hash },
-    ]);
+    assert.deepEqual(
+      after.uploads.filter(({ path }) => !before.uploads.some((prior) => prior.path === path)),
+      [{ path: relative(fixture.uploadDir, cvPath), sha256: hash }],
+    );
   });
 });
 
 test("R2 5242881 decoded PDF bytes is refused without writes", async (t) => {
-  await assertR2Refused(t, (body, bytes) => ({
-    ...body, cv: { ...body.cv, base64: paddedDemoPdf(bytes, 5_242_881).toString("base64") },
-  }), "cv.base64");
+  await assertR2Refused(
+    t,
+    (body, bytes) => ({
+      ...body,
+      cv: { ...body.cv, base64: paddedDemoPdf(bytes, 5_242_881).toString("base64") },
+    }),
+    "cv.base64",
+  );
 });
 
 test("R2 invalid PDF header is refused without writes", async (t) => {
-  await assertR2Refused(t, (body, bytes) => {
-    const invalid = Buffer.from(bytes);
-    invalid[0] = 0x21;
-    return { ...body, cv: { ...body.cv, base64: invalid.toString("base64") } };
-  }, "cv.base64");
+  await assertR2Refused(
+    t,
+    (body, bytes) => {
+      const invalid = Buffer.from(bytes);
+      invalid[0] = 0x21;
+      return { ...body, cv: { ...body.cv, base64: invalid.toString("base64") } };
+    },
+    "cv.base64",
+  );
 });
 
 test("R2 301 motivation words is refused without writes", async (t) => {
-  await assertR2Refused(t, (body) => ({ ...body, motivation: Array(301).fill("contribute").join(" ") }), "motivation");
+  await assertR2Refused(
+    t,
+    (body) => ({ ...body, motivation: Array(301).fill("contribute").join(" ") }),
+    "motivation",
+  );
 });
 
 test("R2 unknown availability window is refused without writes", async (t) => {
-  await assertR2Refused(t, (body) => ({ ...body, availabilityIds: ["unknown-window"] }), "availabilityIds");
+  await assertR2Refused(
+    t,
+    (body) => ({ ...body, availabilityIds: ["unknown-window"] }),
+    "availabilityIds",
+  );
 });
 
 test("C7 application detail exposes Executive note, preserves owner privacy and enforces access by ID", async (t) => {
@@ -290,11 +396,21 @@ test("C7 application detail exposes Executive note, preserves owner privacy and 
     assert.equal(interviewer.data.user.role, "Interviewer");
     assert.ok(studentB.data.token);
     assert.ok(interviewer.data.token);
-    const { rows: [seededA01] } = await pool.query("SELECT * FROM applications WHERE id=$1", ["A01"]);
+    const {
+      rows: [seededA01],
+    } = await pool.query("SELECT * FROM applications WHERE id=$1", ["A01"]);
     assert.equal(seededA01.internal_note, "Executive only: review Student A's writing sample.");
-    t.diagnostic("C7 detail ready: production seed and real Executive/Student A/Student B/Interviewer logins verified before target traffic.");
+    t.diagnostic(
+      "C7 detail ready: production seed and real Executive/Student A/Student B/Interviewer logins verified before target traffic.",
+    );
     const response = await request("/applications/A01", { token: executive });
-    t.diagnostic("C7 target GET /api/applications/A01: HTTP " + response.status + ", code " + response.data.error?.code + ".");
+    t.diagnostic(
+      "C7 target GET /api/applications/A01: HTTP " +
+        response.status +
+        ", code " +
+        response.data.error?.code +
+        ".",
+    );
     assert.equal(response.status, 200);
     const { application } = response.data;
     assert.equal(application.id, "A01");
@@ -304,10 +420,16 @@ test("C7 application detail exposes Executive note, preserves owner privacy and 
     assert.equal(application.interview, null);
     assert.equal(application.result, null);
     assert.deepEqual(application.student, {
-      name: "Nguyen Minh Student A", studentId: "DEMO-001", email: demoEmails.studentA,
+      name: "Nguyen Minh Student A",
+      studentId: "DEMO-001",
+      email: demoEmails.studentA,
     });
     assert.equal(application.motivation, seededA01.motivation);
-    assert.deepEqual(application.cv, { name: "demo-cv.pdf", mediaType: "application/pdf", size: 600 });
+    assert.deepEqual(application.cv, {
+      name: "demo-cv.pdf",
+      mediaType: "application/pdf",
+      size: 600,
+    });
     const { internalNote, ...publicA01 } = application;
     const owner = await request("/applications/A01", { token });
     assert.equal(owner.status, 200);
@@ -349,15 +471,24 @@ async function c5EveningWindow(t, pool) {
     ["evening", "17:00", "18:00", 3],
   );
   assert.equal(inserted.rowCount, 1);
-  assert.deepEqual((await pool.query("SELECT * FROM interview_windows WHERE id=$1", ["evening"])).rows, [
-    { id: "evening", starts_at: "17:00", ends_at: "18:00", sort_order: 3 },
-  ]);
-  t.diagnostic("C5 fixture ready: unreferenced evening window inserted and read back after ready() reseeding.");
+  assert.deepEqual(
+    (await pool.query("SELECT * FROM interview_windows WHERE id=$1", ["evening"])).rows,
+    [{ id: "evening", starts_at: "17:00", ends_at: "18:00", sort_order: 3 }],
+  );
+  t.diagnostic(
+    "C5 fixture ready: unreferenced evening window inserted and read back after ready() reseeding.",
+  );
 }
 
 async function c5Options(t, request, token) {
   const response = await request("/application-options", { token });
-  t.diagnostic("C5 target GET /api/application-options: HTTP " + response.status + ", code " + response.data.error?.code + ".");
+  t.diagnostic(
+    "C5 target GET /api/application-options: HTTP " +
+      response.status +
+      ", code " +
+      response.data.error?.code +
+      ".",
+  );
   return response;
 }
 
@@ -395,28 +526,36 @@ test("C5 standard application options expose exact catalog, enforce Applicant ro
 });
 
 test("C5 first-run application options return specific CAMPAIGN_NOT_PUBLISHED after successful login", async (t) => {
-  await withHttpApp(t, async ({ pool, config }) => {
-    await seed(pool, config, { profile: "first-run", components: domainSeedComponents });
-    return { routerFactories: domainRouterFactories };
-  }, async ({ request, pool }) => {
-    const applicant = await login(request, demoEmails.studentA);
-    assert.equal(applicant.status, 200);
-    assert.equal(applicant.data.user.role, "Applicant");
-    assert.equal(typeof applicant.data.token, "string");
-    assert.ok(applicant.data.token);
-    const { rows: [campaign] } = await pool.query("SELECT published FROM campaign_state WHERE id=$1", ["sab-2026"]);
-    assert.equal(campaign.published, null);
-    assert.equal((await pool.query("SELECT * FROM applications")).rowCount, 0);
-    t.diagnostic("C5 first-run readiness passed: real Applicant login 200/token/role, unpublished campaign and no applications.");
-    const response = await c5Options(t, request, applicant.data.token);
-    assert.equal(response.status, 404);
-    assert.equal(response.data.error.code, "CAMPAIGN_NOT_PUBLISHED");
-    assert.deepEqual(Object.keys(response.data), ["error"]);
-    assert.deepEqual(Object.keys(response.data.error).sort(), ["code", "fields", "message"]);
-    assert.equal(typeof response.data.error.message, "string");
-    assert.ok(response.data.error.message.trim());
-    assert.deepEqual(response.data.error.fields, {});
-  });
+  await withHttpApp(
+    t,
+    async ({ pool, config }) => {
+      await seed(pool, config, { profile: "first-run", components: domainSeedComponents });
+      return { routerFactories: domainRouterFactories };
+    },
+    async ({ request, pool }) => {
+      const applicant = await login(request, demoEmails.studentA);
+      assert.equal(applicant.status, 200);
+      assert.equal(applicant.data.user.role, "Applicant");
+      assert.equal(typeof applicant.data.token, "string");
+      assert.ok(applicant.data.token);
+      const {
+        rows: [campaign],
+      } = await pool.query("SELECT published FROM campaign_state WHERE id=$1", ["sab-2026"]);
+      assert.equal(campaign.published, null);
+      assert.equal((await pool.query("SELECT * FROM applications")).rowCount, 0);
+      t.diagnostic(
+        "C5 first-run readiness passed: real Applicant login 200/token/role, unpublished campaign and no applications.",
+      );
+      const response = await c5Options(t, request, applicant.data.token);
+      assert.equal(response.status, 404);
+      assert.equal(response.data.error.code, "CAMPAIGN_NOT_PUBLISHED");
+      assert.deepEqual(Object.keys(response.data), ["error"]);
+      assert.deepEqual(Object.keys(response.data.error).sort(), ["code", "fields", "message"]);
+      assert.equal(typeof response.data.error.message, "string");
+      assert.ok(response.data.error.message.trim());
+      assert.deepEqual(response.data.error.fields, {});
+    },
+  );
 });
 
 test("C5 application options read the persisted complete catalog and updated Interview Setup date", async (t) => {
@@ -425,19 +564,38 @@ test("C5 application options read the persisted complete catalog and updated Int
     const { token, executive } = await ready(t, fixture);
     await c5EveningWindow(t, pool);
     const initial = await request("/interview-setup", { token: executive });
-    t.diagnostic("C5 prerequisite GET /api/interview-setup: HTTP " + initial.status + ", code " + initial.data.error?.code + ".");
+    t.diagnostic(
+      "C5 prerequisite GET /api/interview-setup: HTTP " +
+        initial.status +
+        ", code " +
+        initial.data.error?.code +
+        ".",
+    );
     assert.equal(initial.status, 200);
     assert.equal(initial.data.setup.date, "2026-11-05");
     const revised = { ...initial.data.setup, date: "2026-11-08" };
-    const updated = await request("/interview-setup", { method: "PUT", token: executive, body: revised });
-    t.diagnostic("C5 prerequisite PUT /api/interview-setup: HTTP " + updated.status + ", code " + updated.data.error?.code + ".");
+    const updated = await request("/interview-setup", {
+      method: "PUT",
+      token: executive,
+      body: revised,
+    });
+    t.diagnostic(
+      "C5 prerequisite PUT /api/interview-setup: HTTP " +
+        updated.status +
+        ", code " +
+        updated.data.error?.code +
+        ".",
+    );
     assert.equal(updated.status, 200);
     assert.deepEqual(updated.data.setup, revised);
-    t.diagnostic("C5 setup date change succeeded through the real Executive API before the options target.");
+    t.diagnostic(
+      "C5 setup date change succeeded through the real Executive API before the options target.",
+    );
     const response = await c5Options(t, request, token);
     assert.equal(response.status, 200);
     assert.deepEqual(response.data, {
-      campaignId: "sab-2026", date: "2026-11-08",
+      campaignId: "sab-2026",
+      date: "2026-11-08",
       windows: [...c5StandardWindows, { id: "evening", startsAt: "17:00", endsAt: "18:00" }],
     });
   });
@@ -450,14 +608,26 @@ test("R2 C5 submission accepts a persisted evening catalog window independently 
     await c5EveningWindow(t, pool);
     const body = { ...eventsRequest(bytes), availabilityIds: ["evening"] };
     const response = await request("/applications", { method: "POST", token, body });
-    t.diagnostic("R2 C5 target POST /api/applications: HTTP " + response.status + ", code " +
-      response.data.error?.code + ", fields " + JSON.stringify(response.data.error?.fields) + ".");
+    t.diagnostic(
+      "R2 C5 target POST /api/applications: HTTP " +
+        response.status +
+        ", code " +
+        response.data.error?.code +
+        ", fields " +
+        JSON.stringify(response.data.error?.fields) +
+        ".",
+    );
     assert.equal(response.status, 201);
     assert.equal(response.data.existing, false);
     assert.equal(response.data.application.id, "A04");
     assert.deepEqual(response.data.application.availabilityIds, ["evening"]);
-    const stored = await pool.query("SELECT applicant_id, position_id, availability_ids FROM applications WHERE id=$1", ["A04"]);
-    assert.deepEqual(stored.rows, [{ applicant_id: "U-STUDENT-A", position_id: "events", availability_ids: ["evening"] }]);
+    const stored = await pool.query(
+      "SELECT applicant_id, position_id, availability_ids FROM applications WHERE id=$1",
+      ["A04"],
+    );
+    assert.deepEqual(stored.rows, [
+      { applicant_id: "U-STUDENT-A", position_id: "events", availability_ids: ["evening"] },
+    ]);
   });
 });
 
@@ -475,16 +645,28 @@ test("S5 public CV basenames remain independent of generated private storage", a
         const body = eventsRequest(bytes);
         body.cv.name = name;
         const response = await request("/applications", { method: "POST", token, body });
-        attempt.diagnostic("S5 POST /api/applications: HTTP " + response.status + ", code " +
-          response.data.error?.code + ", field keys " + JSON.stringify(Object.keys(response.data.error?.fields ?? {})) + ".");
+        attempt.diagnostic(
+          "S5 POST /api/applications: HTTP " +
+            response.status +
+            ", code " +
+            response.data.error?.code +
+            ", field keys " +
+            JSON.stringify(Object.keys(response.data.error?.fields ?? {})) +
+            ".",
+        );
         assert.equal(response.status, 201);
         assert.equal(response.data.existing, false);
         assert.equal(response.data.application.id, "A04");
         assert.equal(response.data.application.screeningStatus, "Pending");
         assert.equal(response.data.application.cv.name, "demo-cv.pdf");
-        const { rows: [cv] } = await pool.query("SELECT * FROM application_cvs WHERE application_id=$1", ["A04"]);
+        const {
+          rows: [cv],
+        } = await pool.query("SELECT * FROM application_cvs WHERE application_id=$1", ["A04"]);
         assert.ok(cv);
-        assert.match(cv.storage_key, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.pdf$/i);
+        assert.match(
+          cv.storage_key,
+          /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.pdf$/i,
+        );
         assert.notEqual(cv.storage_key, name);
         assert.notEqual(cv.storage_key, cv.name);
         assert.equal(cv.name, "demo-cv.pdf");
@@ -495,26 +677,51 @@ test("S5 public CV basenames remain independent of generated private storage", a
         assert.equal(after.applications.length, before.applications.length + 1);
         assert.equal(after.cvs.length, before.cvs.length + 1);
         assert.equal(after.uploads.length, before.uploads.length + 1);
-        assert.deepEqual(after.applications.filter(({ id }) => id !== "A04"), before.applications);
-        assert.deepEqual(after.cvs.filter(({ application_id }) => application_id !== "A04"), before.cvs);
-        assert.deepEqual(after.uploads.filter(({ path }) => before.uploads.some((prior) => prior.path === path)), before.uploads);
+        assert.deepEqual(
+          after.applications.filter(({ id }) => id !== "A04"),
+          before.applications,
+        );
+        assert.deepEqual(
+          after.cvs.filter(({ application_id }) => application_id !== "A04"),
+          before.cvs,
+        );
+        assert.deepEqual(
+          after.uploads.filter(({ path }) => before.uploads.some((prior) => prior.path === path)),
+          before.uploads,
+        );
         assert.equal(before.counters[0].next_number, 4);
-        assert.deepEqual(after.counters, before.counters.map((counter) => ({ ...counter, next_number: 5 })));
+        assert.deepEqual(
+          after.counters,
+          before.counters.map((counter) => ({ ...counter, next_number: 5 })),
+        );
         const created = after.applications.find(({ id }) => id === "A04");
         assert.equal(created.applicant_id, "U-STUDENT-A");
         assert.equal(created.position_id, "events");
-        const extra = after.uploads.filter(({ path }) => !before.uploads.some((prior) => prior.path === path));
-        assert.deepEqual(extra, [{
-          path: cv.storage_key, sha256: createHash("sha256").update(bytes).digest("hex"),
-        }]);
+        const extra = after.uploads.filter(
+          ({ path }) => !before.uploads.some((prior) => prior.path === path),
+        );
+        assert.deepEqual(extra, [
+          {
+            path: cv.storage_key,
+            sha256: createHash("sha256").update(bytes).digest("hex"),
+          },
+        ]);
         const downloaded = await fetch(baseUrl + "/api/applications/A04/cv", {
           headers: { Authorization: "Bearer " + token },
         });
         const pdf = Buffer.from(await downloaded.arrayBuffer());
         const error = downloaded.headers.get("content-type")?.includes("application/json")
-          ? JSON.parse(pdf.toString("utf8")).error : undefined;
-        attempt.diagnostic("S5 GET /api/applications/A04/cv: HTTP " + downloaded.status + ", code " +
-          error?.code + ", field keys " + JSON.stringify(Object.keys(error?.fields ?? {})) + ".");
+          ? JSON.parse(pdf.toString("utf8")).error
+          : undefined;
+        attempt.diagnostic(
+          "S5 GET /api/applications/A04/cv: HTTP " +
+            downloaded.status +
+            ", code " +
+            error?.code +
+            ", field keys " +
+            JSON.stringify(Object.keys(error?.fields ?? {})) +
+            ".",
+        );
         assert.equal(downloaded.status, 200);
         assert.equal(downloaded.headers.get("content-type"), "application/pdf");
         const disposition = downloaded.headers.get("content-disposition");
@@ -540,11 +747,15 @@ test("PA4 application position validation distinguishes malformed and unknown ID
     assert.equal(unknown.data.error.code, "POSITION_NOT_FOUND");
 
     for (const [label, body] of [
-      ["missing", {}], ["numeric", { positionId: 123 }], ["blank", { positionId: " " }],
+      ["missing", {}],
+      ["numeric", { positionId: 123 }],
+      ["blank", { positionId: " " }],
     ]) {
       await t.test(label, async (attempt) => {
         const response = await submit(body);
-        attempt.diagnostic("POST /api/applications: HTTP " + response.status + " " + response.data.error?.code);
+        attempt.diagnostic(
+          "POST /api/applications: HTTP " + response.status + " " + response.data.error?.code,
+        );
         assert.deepEqual(await snapshot(fixture), before);
         assert.equal(response.status, 400);
         assert.equal(response.data.error.code, "VALIDATION_ERROR");
@@ -561,8 +772,14 @@ test("S5 a genuine PDF with a different filename suffix is stored and downloaded
     const body = eventsRequest(bytes);
     body.cv.name = "portfolio/resume.txt";
     const response = await fixture.request("/applications", { method: "POST", token, body });
-    t.diagnostic("POST /api/applications: HTTP " + response.status + " " + response.data.error?.code +
-      " fields " + JSON.stringify(Object.keys(response.data.error?.fields ?? {})));
+    t.diagnostic(
+      "POST /api/applications: HTTP " +
+        response.status +
+        " " +
+        response.data.error?.code +
+        " fields " +
+        JSON.stringify(Object.keys(response.data.error?.fields ?? {})),
+    );
     assert.equal(response.status, 201);
     assert.equal(response.data.application.id, "A04");
     assert.equal(response.data.application.cv.mediaType, "application/pdf");
@@ -570,10 +787,14 @@ test("S5 a genuine PDF with a different filename suffix is stored and downloaded
     const after = await snapshot(fixture);
     const cv = after.cvs.find(({ application_id }) => application_id === "A04");
     assert.equal(cv.name, response.data.application.cv.name);
-    assert.match(cv.storage_key, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.pdf$/i);
-    assert.deepEqual(after.uploads.filter(({ path }) => !before.uploads.some((file) => file.path === path)), [
-      { path: cv.storage_key, sha256: createHash("sha256").update(bytes).digest("hex") },
-    ]);
+    assert.match(
+      cv.storage_key,
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.pdf$/i,
+    );
+    assert.deepEqual(
+      after.uploads.filter(({ path }) => !before.uploads.some((file) => file.path === path)),
+      [{ path: cv.storage_key, sha256: createHash("sha256").update(bytes).digest("hex") }],
+    );
     const downloaded = await fetch(fixture.baseUrl + "/api/applications/A04/cv", {
       headers: { Authorization: "Bearer " + token },
     });

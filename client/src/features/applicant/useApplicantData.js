@@ -6,14 +6,16 @@ export function useApplicantData(load, id) {
 
   useEffect(() => {
     const controller = new AbortController();
-    load(controller.signal, id).then((data) => {
-      if (!controller.signal.aborted) setState({ status: "ready", data });
-    }).catch((error) => {
-      if (!controller.signal.aborted) {
-        setState({ status: "error", error });
-        controller.abort();
-      }
-    });
+    load(controller.signal, id)
+      .then((data) => {
+        if (!controller.signal.aborted) setState({ status: "ready", data });
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) {
+          setState({ status: "error", error });
+          controller.abort();
+        }
+      });
     return () => controller.abort();
   }, [load, id, attempt]);
 

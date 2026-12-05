@@ -22,7 +22,7 @@ test("grading config accepts a short supplied JWT secret and rejects a blank or 
   }
 });
 
-test("config reads server/.env outside server and honors environment overrides", async (t) => {
+test("config reads server/.env from the project root and honors environment overrides", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "clubflow-config-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   const server = join(root, "server");
@@ -56,4 +56,15 @@ test("config reads server/.env outside server and honors environment overrides",
   });
   assert.equal(child.status, 0, child.stderr);
   assert.deepEqual(JSON.parse(child.stdout), { appToday: "2026-10-17", port: 35103 });
+
+  const isolatedCwd = join(root, "isolated");
+  await mkdir(isolatedCwd);
+  const isolated = spawnSync(process.execPath, ["--input-type=module", "--eval", probe, configUrl], {
+    cwd: isolatedCwd,
+    env: { ...env, DATABASE_URL: database },
+    encoding: "utf8",
+    timeout: 5000,
+  });
+  assert.equal(isolated.status, 1, isolated.stderr);
+  assert.match(isolated.stderr, /JWT_SECRET is required/);
 });

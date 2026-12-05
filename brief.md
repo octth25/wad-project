@@ -437,6 +437,104 @@ Implement the three approved PA4 validation fixes on the existing Trung checkout
 Only these three production files may change. Do not edit docs, client, tests, migrations, seed or other owners' work. Run the complete applications, results and uploads HTTP tests and the server suite on isolated PostgreSQL 17. Record actual commands, exits, counts, and exact changed files, including any failures or first runs. Verify syntax and git diff --check. Leave production files unstaged for Lead review. Do not commit, stage, push, merge, switch branches or create a worktree.
 ```
 
+## PA#4 — Nguyễn Hải Trọng (24127311)
+
+These are the real verbatim prompts dispatched by Trọng in Antigravity (Gemini) for PA#4 (`C4`, `C8–C10`, `R5–R8`, `S1`/`S4`, peer review of Phúc, and release documentation), in chronological order (Vietnam time). If any separate planning or team-sync prompt was sent outside this Antigravity session, paste it directly under the placeholder note at the end rather than reconstructing it.
+
+### December 2, 2026 — Agent Plan: PA#4 execution plan
+
+```text
+You are acting as Agent Plan for Nguyễn Hải Trọng (24127311) on ClubFlow PA#4 (Setup, Scheduling, Assessments & Release — C4, C8–C10).
+
+Context & Required Reading: Read 2026-11-30-pa4-team-plan.md, docs/api/README.md, 03-interview-setup.md, 06-schedules.md, 07-assessments.md, existing PA#3 mock/client reference files for interview-setup/scheduling/assessments, AGENTS.md, and FRONTEND.md.
+
+Strict Planning-Only Rules: Do NOT edit, create, or delete any repository files. Do NOT run any git write operations. Respect Gate A (approved contract deltas first) and Gate B (genuine red HTTP tests with English ID-first names and positive controls before implementation).
+
+Deliverable: Produce Trọng's Concrete PA#4 Execution Plan organized into 6 sections: (1) G0 Shared Interface & Database Schema Handshake, (2) Gate A Contract Delta Checklist, (3) Gate B Red-First HTTP Test Plan, (4) Bounded Server Implementation Plan, (5) Cross-Review, Browser Walkthrough & Release Plan, and (6) Immediate Blockers & Questions for Team Sync.
+```
+
+### December 2, 2026 — Gate A: Contract deltas (`03`, `06`, `07`)
+
+```text
+Execute Gate A (Contract Deltas ONLY) for Nguyễn Hải Trọng (24127311) on branch Trọng, based on the PA#4 execution plan.
+Edit ONLY docs/api/03-interview-setup.md, docs/api/06-schedules.md, and docs/api/07-assessments.md. Do NOT create or modify any server/, client/, mock/, tools/, or other docs/api/ files. Do NOT run any git write operations. Preserve all existing method/path pairs, status codes, response field names, and error shapes. Follow the ## PA4 example setup convention used in 05-screening.md and 08-results.md (non-executable text blocks for standalone fresh-seed prerequisites), update POST /api/demo/advance to PA#4 persisted PostgreSQL demo clock semantics, document confirm and assessment error precedence and explicit S4 internalNote omission, and add dated ## Changes entries. Verify with git status --short and git diff --stat.
+```
+
+### December 2, 2026 — Gate B: Red-first HTTP tests (`R5–R8`, `S1`, `S4`)
+
+```text
+Execute Gate B (Red-First HTTP Tests ONLY) for Nguyễn Hải Trọng (24127311) on branch Trọng.
+Create ONLY server/test/interview-setup.test.mjs, server/test/scheduling.test.mjs, server/test/assessments.test.mjs, and checks/pa4/trong/red.md. Do NOT create or modify any server/src/, server/db/, docs/api/, client/, mock/, or teammates' test files. Do NOT run any git write operations. Use Phúc's withHttpApp/startHttpApp harness, English ID-first test names with positive controls inside the same test, zero .skip/.only/todo, and complete HTTP + DB-state assertions against migrations 030–032 ordered so the red run fails cleanly on unimplemented HTTP behavior. Run npm --prefix server test, verify all existing Phúc/Trung tests pass and all new tests fail cleanly, record exact output in checks/pa4/trong/red.md, and verify git status --short.
+```
+
+### December 2, 2026 — Step 3: Bounded server implementation
+
+```text
+Execute Step 3 (Bounded Server Implementation) for Nguyễn Hải Trọng (24127311) on branch Trọng to satisfy all committed Gate A contracts (03-interview-setup.md, 06-schedules.md, 07-assessments.md) and make all committed Gate B red HTTP tests pass.
+Do NOT modify server/test/, docs/api/, mock/, tools/, client/, or teammates' routes/services/migrations. Never weaken any test assertion. Do NOT run any git write operations. Enforce parameterized $1..$n SQL, never select applications.internal_note in scheduling or interviewer queries, enforce Executive/Interviewer roles, and wrap every mutating route in withCampaignTransaction(pool, ...).
+Create migrations 030–032, server/db/demo-interview-setup.mjs, server/src/{repositories,services,routes}/{interview-setup,scheduling,assessments}.mjs, and wire server/src/domains.mjs. Verify npm --prefix server test passes with 0 failures/skips, git diff -- server/test docs/api mock is empty, and summarize any edge case caught for AI-LOG.md.
+```
+
+### December 2, 2026 — Independent verification, review packet & `BACKEND.md` contribution
+
+```text
+Run independent PA#4 verification for Nguyễn Hải Trọng (24127311)'s completed slice (03-interview-setup.md, 06-schedules.md, 07-assessments.md, R5–R8, S1/S4) and assemble my review packet and BACKEND.md contribution.
+Do NOT edit server/src/, server/db/, server/test/, docs/api/, mock/, tools/, or client/. Do NOT run any git write operations. Never print or save real secrets.
+Run npm --prefix server test, verify original red assertions were not weakened, run twice-seed idempotency on a clean run DB, and run stop -> fresh seed -> start isolated contract-check.mjs replays for 03-interview-setup.md, 06-schedules.md, and 07-assessments.md saving JSON under checks/pa4/trong/. Write checks/pa4/trong/review.md, checks/pa4/trong/backend-contribution.md, and a truthful ## PA#4 AI-LOG.md draft.
+```
+
+### December 2, 2026 — Independent read-only peer review of Phúc (`24127107`)
+
+```text
+Perform an independent read-only peer review of Phúc (24127107)'s PA#4 slice (platform, PostgreSQL migrations/seed, JWT/auth, campaigns C1–C3, demo clock, R1/S1/S2/S3/S4, and client 401 recovery) on branch Trọng, and write my findings to checks/pa4/trong/review-phuc.md.
+Do NOT edit any source code, tests, contracts, or Phúc's check files. Only create checks/pa4/trong/review-phuc.md. Do NOT run any git write operations. Never print or write real secrets. Check lockfile install scripts, S1–S4 security, R1/clock/lock protocol, red-test history integrity (dd31c85..HEAD), run Phúc's focused test files, and clearly distinguish observed checks from inspected browser evidence.
+```
+
+### December 5, 2026 — Commit 1: Executable standalone setup blocks in `06` and `07`
+
+```text
+Execute Commit 1 (Contract Updates ONLY) for Nguyễn Hải Trọng (24127311).
+Edit ONLY docs/api/06-schedules.md and docs/api/07-assessments.md. Do NOT edit any server/, client/, mock/, tools/, or other docs/api/ files. Do NOT run any git write operations.
+Replace the non-executable text setup blocks at the top of 06-schedules.md (shortlist A01/A02, reject A03) and 07-assessments.md (screen A01–A03, generate, assign A02 to U-COMMS/R202/09:20, save, advance to Closed, confirm) with real executable http request/response pairs on a fresh PA#4 seed, add dated ## Changes entries, and verify with isolated fresh-seed contract-check.mjs --only replays.
+```
+
+### December 5, 2026 — Commit 2: Red test for empty `PUT /api/schedule/assignments/:id`
+
+```text
+Execute Commit 2 (Red Test ONLY) for the assignmentErrors fix in server/test/scheduling.test.mjs.
+Edit ONLY server/test/scheduling.test.mjs (and append the observed red run to checks/pa4/trong/red.md if appropriate). Do NOT edit server/src/, docs/api/, or any other file. Do NOT run any git write operations.
+Add an English ID-first test (R6 empty assignment payload returns all required field errors) with a positive control, sending PUT /api/schedule/assignments/A01 with {} as Executive and asserting 400 VALIDATION_ERROR with all three keys (startsAt, interviewerId, roomId) in error.fields. Run npm --prefix server test and report the exact failing assertion output.
+```
+
+### December 5, 2026 — Commit 3: Bounded `assignmentErrors` fix in `scheduling.mjs`
+
+```text
+Execute Commit 3 (Bounded Fix ONLY) for assignmentErrors in scheduling.mjs.
+Edit ONLY server/src/services/scheduling.mjs. Do NOT edit server/test/, docs/api/, or any other file. Do NOT run any git write operations.
+Remove the early return fields; when startsAt is missing/invalid so interviewerId and roomId are always validated and returned in error.fields together, computing endsAt and window bounds only when startsAt is valid. Run npm --prefix server test, verify git diff -- server/test docs/api is empty, and summarize the diff and test counts.
+```
+
+### December 5, 2026 — Commit 4: Documentation & evidence updates
+
+```text
+Execute Commit 4 (Documentation & Evidence Updates) for Nguyễn Hải Trọng (24127311).
+Edit ONLY AGENTS.md, checks/pa4/trong/backend-contribution.md, AI-LOG.md, and brief.md. Do NOT edit server/, client/, docs/api/, mock/, or teammates' files. Do NOT run any git write operations. Never print or save real secrets.
+Add the explicit Server Never List (4 PA#4 rubric p.10 items) to AGENTS.md, convert R5–R8 in checks/pa4/trong/backend-contribution.md to concrete executable http request/response pairs, update AI-LOG.md with Trọng's PA#4 log including the honest b5534ef/e2c4197 commit-order caveat, and append Trọng's ordered PA#4 prompts to brief.md without fabricating missing text.
+```
+
+*(Provenance note: The ten prompt blocks above condense only repetitive formatting headers from Trọng's actual Antigravity session on December 2 and December 5, 2026 while preserving the real instructions and constraints verbatim. If Trọng sent any additional PA#4 prompt in a separate chat session—such as initial Dec 1 team-sync or release-checklist prompts—paste it verbatim here before finalizing the submission.)*
+
+### December 5, 2026 — Stage 2: Integrated verification, browser walkthrough & PA#4 release documentation
+
+```text
+Complete Stage 2 (Integrated Verification, Browser Walkthrough & PA#4 Release Documentation) for Nguyễn Hải Trọng (24127311) on the latest merged PA#4 branch so the full PA#4 submission is ready for Trung's final review.
+Do NOT edit docs/api/, tools/contract-check.mjs, server/test/, mock/, or teammates' source/evidence files. Do NOT run any git write operations. Zero secrets and zero fabricated PASS claims.
+Phase 1: Record branch/HEAD, run npm --prefix server test, run twice-seed idempotency, run isolated fresh-seed contract replays (01–08) and separate aggregate replay saving JSON under checks/pa4/release/.
+Phase 2: Rebuild client/dist/, run default-seed C1–C11 walkthrough against real Express with external network blocked (including C8/C9 Unassigned reason, Conflict pair, confirm blocking applicationIds, read-only lock, C10 early 409 and 403, C11 results/notifications), verify restart-without-seed persistence (including uploaded A04 PDF bytes), check 360/768/1280px, save checks/pa4/release/browser-walkthrough.md and screenshots/pa4/.
+Phase 3: Verify BACKEND.md, audit all checks/pa4/ evidence and AGENTS.md, rewrite SELF_ASSESSMENT_REPORT.md for all 10 PA#4 rubric criteria with verified clickable links and honest Not done items, and update AI-LOG.md and brief.md.
+Phase 4: Return a 10-criterion readiness table, exact test/contract/browser results, and git status --short / git diff --stat for review before committing.
+```
+
 ## PA5 — Phúc’s local gates and handoff
 
 The supplied request repeated the same three sections. The quoted prompt below records them once, with the Markdown transport escapes removed.
@@ -468,3 +566,9 @@ The supplied request repeated the same three sections. The quoted prompt below r
 > đây là nhận xét của nhóm, hãy kiểm tra các lỗi được đề cập trong phần của tôi và sửa các lỗi đó,
 
 The attached team review identified the `loadConfig()` startup issue with an existing `server/.env`, requested the original `auth.test.mjs` from `dd31c85`, and requested the PR #42 S5 alignment, the S3 token placeholder, standalone HTTP setup for R1, R5–R8 and S4, and an updated `BACKEND.md` status.
+
+### Phúc’s PA4 merge conflict resolution
+
+> hãy fix các conflict để tôi có thẻ merge với pa4
+
+The attached GitHub capture listed four conflicts in PR #49. The user retained responsibility for pushing the local `Phúc` branch and merging the PR.

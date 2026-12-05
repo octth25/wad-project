@@ -358,6 +358,7 @@ Content-Type: application/json; charset=utf-8
 Enforced in `server/src/services/scheduling.mjs`, `server/src/routes/scheduling.mjs`.
 
 - Test `R6 edits mark both overlapping applications Conflict and half-open adjacency clears conflict` in `server/test/scheduling.test.mjs`.
+- Test `R6 empty assignment payload returns all required field errors` in `server/test/scheduling.test.mjs`.
 
 As `exec`, shortlist A01 and A02 using the screening PATCH for each and generate for `2026-11-05`, `09:00–11:00`, with `duration: 20`. Assign A02 to the time shown below. The response identifies both applications because Student A owns both. The same PUT with `startsAt: 09:20` clears the conflict.
 
@@ -1214,7 +1215,7 @@ Content-Disposition: attachment; filename="resume.txt.pdf"
 
 ## Uploads
 
-The shared Express JSON parser allows up to 8 MiB. The application handler accepts canonical base64 with a `%PDF-` signature and a decoded limit of 5 MiB (5,242,880 bytes). The server strips directory components from `cv.name` and adds a `.pdf` suffix to the public basename when needed. The name is display metadata. The server validates the PDF data and stores the bytes under a generated private key in `UPLOAD_DIR`. The seed reads the fictional source PDF from `mock/data/demo-cv.pdf`.
+The shared Express JSON parser allows up to 8 MiB. The application handler accepts canonical base64 with a `%PDF-` signature and a decoded limit of 5 MiB (5,242,880 bytes). The request's `cv.mediaType` is optional display metadata, and accepted files are stored and served as `application/pdf`. The server strips directory components from `cv.name` and adds a `.pdf` suffix to the public basename when needed. The server stores the validated bytes under a generated private key in `UPLOAD_DIR`. The seed reads the fictional source PDF from `mock/data/demo-cv.pdf`.
 
 `GET /api/applications/:id/cv` streams the original `application/pdf` bytes with an attachment filename. Executives, the owning Applicant and the assigned Interviewer after confirmation can download. Other actors receive a role or ownership error. The response omits the private storage path and key. Keep stored PDFs and local env files outside the review ZIP.
 

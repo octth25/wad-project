@@ -4,38 +4,182 @@ Interview contains `id` equal to applicationId, `applicationId,positionId,positi
 
 ## PA4 example setup
 
-### Standalone replay on a fresh PA4 seed
+Start from a fresh standard PA4 seed (`Open` phase at `2026-10-16T10:00:00+07:00`). The executable screening and scheduling requests below establish confirmed interviews for `A01` (`09:00–09:20`, `R201`, `U-CONTENT`) and `A02` (`09:20–09:40`, `R202`, `U-COMMS`) in the `Closed` phase so `07-assessments.md` replays cleanly on its own with `node tools/contract-check.mjs --base http://localhost:3001 --repo . --only 07-assessments.md`. In a single-seed aggregate run that already confirmed the schedule in [Schedules](06-schedules.md), these setup mutations would validly be blocked by `409 SCHEDULE_LOCKED`.
 
-Start a fresh isolated PostgreSQL database with the standard PA4 seed (`Open` phase at `2026-10-16T10:00:00+07:00`). Execute the prerequisites below before running `07-assessments.md` alone. The summary uses non-executable `text` blocks so `tools/contract-check.mjs` does not replay them in aggregate mode; recognized `http` examples begin at `GET /api/interviews/mine`.
+### Setup: PATCH /api/screening/A01
 
-| Order | Real contract request and caller | Required effect |
-|---|---|---|
-| 1 | `POST /api/auth/login` for `exec`, `int-content`, `int-comms` | Capture tokens from [Authentication](01-auth.md). |
-| 2 | Executive screening updates | Shortlist `A01` (preserving its seeded internal note) and `A02`; reject `A03` (and `A04` if present). |
-| 3 | Executive schedule generate, reassign `A02` to `R202`, save, advance `Open → Closed`, and confirm | Produces confirmed `A01` (`09:00–09:20`, `R201`, `U-CONTENT`) and `A02` (`09:20–09:40`, `R202`, `U-COMMS`) in `Closed` phase (`2026-10-31T00:00:00+07:00`). |
+Shortlist `A01` while preserving its seeded internal note.
 
-Screening and schedule requests from [Screening](05-screening.md) and [Schedules](06-schedules.md), all as `exec` with `Content-Type: application/json` where a body is shown:
+Request
 
-```text
-PATCH /api/screening/A01    {"decision":"Shortlisted"}
-PATCH /api/screening/A02    {"decision":"Shortlisted"}
-PATCH /api/screening/A03    {"decision":"Rejected"}
-PATCH /api/screening/A04    {"decision":"Rejected"}  (only if A04 exists)
+```http
+PATCH /api/screening/A01
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
 
-POST /api/schedule/generate
-{"date":"2026-11-05","startsAt":"09:00","endsAt":"11:00","duration":20}
-
-PUT /api/schedule/assignments/A02
-{"interviewerId":"U-COMMS","roomId":"R202","startsAt":"09:20"}
-
-POST /api/schedule/save
-POST /api/demo/advance
-POST /api/schedule/confirm
+{"decision":"Shortlisted"}
 ```
 
-### Continuing after files 04–06
+Response
 
-Skip the standalone setup above when replaying sequentially after [Applications](04-applications.md), [Screening](05-screening.md), and [Schedules](06-schedules.md) in the same process. `06-schedules.md` already confirmed `A01` (`R201`, `09:00–09:20`) and `A02` (`R202`, `09:20–09:40`) in the `Closed` phase; repeating screening or scheduling setup after confirmation would validly fail with `409 SCHEDULE_LOCKED`.
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"application":{"id":"A01","positionId":"content","screeningStatus":"Shortlisted","internalNote":"Executive only: review Student A's writing sample.","positionTitle":"Content","student":{"name":"Nguyen Minh Student A","studentId":"DEMO-001","email":"student-a@example.test"},"submittedAt":"2026-10-15T09:00:00+07:00","motivation":"I want to write stories about student activities.","availabilityIds":["morning"],"cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600},"interview":null,"result":null}}
+```
+
+### Setup: PATCH /api/screening/A02
+
+Shortlist `A02`.
+
+Request
+
+```http
+PATCH /api/screening/A02
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"decision":"Shortlisted"}
+```
+
+Response
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"application":{"id":"A02","positionId":"communications","screeningStatus":"Shortlisted","positionTitle":"Communications","student":{"name":"Nguyen Minh Student A","studentId":"DEMO-001","email":"student-a@example.test"},"submittedAt":"2026-10-15T09:20:00+07:00","motivation":"I want to coordinate outreach for SAB.","availabilityIds":["morning"],"cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600},"interview":null,"result":null,"internalNote":""}}
+```
+
+### Setup: PATCH /api/screening/A03
+
+Reject Student B's seeded `A03` application so all applications are reviewed before confirmation.
+
+Request
+
+```http
+PATCH /api/screening/A03
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"decision":"Rejected"}
+```
+
+Response
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"application":{"id":"A03","positionId":"content","screeningStatus":"Rejected","positionTitle":"Content","student":{"name":"Nguyen Minh Student B","studentId":"DEMO-002","email":"student-b@example.test"},"submittedAt":"2026-10-15T09:40:00+07:00","motivation":"I want to contribute interviews to the SAB newsletter.","availabilityIds":["morning"],"cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600},"interview":null,"result":null,"internalNote":""}}
+```
+
+### Setup: POST /api/schedule/generate
+
+Generate the initial draft schedule for shortlisted `A01` and `A02`.
+
+Request
+
+```http
+POST /api/schedule/generate
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"date":"2026-11-05","startsAt":"09:00","endsAt":"11:00","duration":20}
+```
+
+Response
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"schedule":{"date":"2026-11-05","startsAt":"09:00","endsAt":"11:00","duration":20,"status":"Draft","saved":false,"counts":{"proposed":2,"conflict":0,"unassigned":0,"total":2},"rows":[{"applicationId":"A01","interviewerId":"U-CONTENT","roomId":"R201","startsAt":"09:00","endsAt":"09:20","status":"Proposed","applicantName":"Nguyen Minh Student A","positionId":"content","positionTitle":"Content","interviewerName":"Trần Bảo Ngọc","roomName":"Room 201","reason":null,"conflictWith":[]},{"applicationId":"A02","interviewerId":"U-COMMS","roomId":"R201","startsAt":"09:20","endsAt":"09:40","status":"Proposed","applicantName":"Nguyen Minh Student A","positionId":"communications","positionTitle":"Communications","interviewerName":"Phạm Đức Tùng","roomName":"Room 201","reason":null,"conflictWith":[]}]}}
+```
+
+### Setup: PUT /api/schedule/assignments/A02
+
+Assign `A02` to `U-COMMS` in `R202` at `09:20` so room details match the confirmed assessment example below.
+
+Request
+
+```http
+PUT /api/schedule/assignments/A02
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"interviewerId":"U-COMMS","roomId":"R202","startsAt":"09:20"}
+```
+
+Response
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"schedule":{"date":"2026-11-05","startsAt":"09:00","endsAt":"11:00","duration":20,"status":"Draft","saved":false,"counts":{"proposed":2,"conflict":0,"unassigned":0,"total":2},"rows":[{"applicationId":"A01","interviewerId":"U-CONTENT","roomId":"R201","startsAt":"09:00","endsAt":"09:20","status":"Proposed","applicantName":"Nguyen Minh Student A","positionId":"content","positionTitle":"Content","interviewerName":"Trần Bảo Ngọc","roomName":"Room 201","reason":null,"conflictWith":[]},{"applicationId":"A02","interviewerId":"U-COMMS","roomId":"R202","startsAt":"09:20","endsAt":"09:40","status":"Proposed","applicantName":"Nguyen Minh Student A","positionId":"communications","positionTitle":"Communications","interviewerName":"Phạm Đức Tùng","roomName":"Room 202","reason":null,"conflictWith":[]}]}}
+```
+
+### Setup: POST /api/schedule/save
+
+Save the valid schedule draft before confirmation.
+
+Request
+
+```http
+POST /api/schedule/save
+Authorization: Bearer {{token:exec}}
+```
+
+Response
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"schedule":{"date":"2026-11-05","startsAt":"09:00","endsAt":"11:00","duration":20,"status":"Draft","saved":true,"counts":{"proposed":2,"conflict":0,"unassigned":0,"total":2},"rows":[{"applicationId":"A01","interviewerId":"U-CONTENT","roomId":"R201","startsAt":"09:00","endsAt":"09:20","status":"Proposed","applicantName":"Nguyen Minh Student A","positionId":"content","positionTitle":"Content","interviewerName":"Trần Bảo Ngọc","roomName":"Room 201","reason":null,"conflictWith":[]},{"applicationId":"A02","interviewerId":"U-COMMS","roomId":"R202","startsAt":"09:20","endsAt":"09:40","status":"Proposed","applicantName":"Nguyen Minh Student A","positionId":"communications","positionTitle":"Communications","interviewerName":"Phạm Đức Tùng","roomName":"Room 202","reason":null,"conflictWith":[]}]}}
+```
+
+### Setup: POST /api/demo/advance
+
+Advance the demo clock from `Open` to `Closed` (`2026-10-31T00:00:00+07:00`).
+
+Request
+
+```http
+POST /api/demo/advance
+Authorization: Bearer {{token:exec}}
+```
+
+Response
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"phase":"Closed","now":"2026-10-31T00:00:00+07:00","canAdvance":false}
+```
+
+### Setup: POST /api/schedule/confirm
+
+Confirm the saved schedule so `A01` and `A02` appear in the assigned interviewer views.
+
+Request
+
+```http
+POST /api/schedule/confirm
+Authorization: Bearer {{token:exec}}
+```
+
+Response
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"schedule":{"date":"2026-11-05","startsAt":"09:00","endsAt":"11:00","duration":20,"status":"Confirmed","saved":true,"counts":{"proposed":2,"conflict":0,"unassigned":0,"total":2},"rows":[{"applicationId":"A01","interviewerId":"U-CONTENT","roomId":"R201","startsAt":"09:00","endsAt":"09:20","status":"Proposed","applicantName":"Nguyen Minh Student A","positionId":"content","positionTitle":"Content","interviewerName":"Trần Bảo Ngọc","roomName":"Room 201","reason":null,"conflictWith":[]},{"applicationId":"A02","interviewerId":"U-COMMS","roomId":"R202","startsAt":"09:20","endsAt":"09:40","status":"Proposed","applicantName":"Nguyen Minh Student A","positionId":"communications","positionTitle":"Communications","interviewerName":"Phạm Đức Tùng","roomName":"Room 202","reason":null,"conflictWith":[]}]}}
+```
 
 ## GET /api/interviews/mine
 
@@ -153,6 +297,7 @@ Content-Type: application/json
 
 ## Changes
 
+- 2026-12-05 — Converted the top `## PA4 example setup` prerequisites (screening `A01`–`A03`, schedule generate/reassign/save, demo advance to `Closed`, and schedule confirm) from a non-executable `text` block into executable `http` request/response pairs so isolated fresh-seed replay (`--only 07-assessments.md`) runs end-to-end without manual setup.
 - 2026-12-02 — Added PA4 standalone fresh-seed setup prerequisites (including `A03` rejection and `A02` room `R202` assignment), aggregate continuation notes, explicit assessment error precedence, single-submission immutability, and explicit S4 omission of `A01`'s seeded `internalNote` without changing request or response shapes.
 - 2026-11-26 — Initial PA#3 contract for team review.
 - 2026-11-26 — Aligned executable examples with the supplied course checker, including full response fields and canonical endpoint paths.

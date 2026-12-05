@@ -7,7 +7,7 @@ import { validateCredentials } from "./credentials.js";
 import { getReturnPath, roleHome } from "./paths.js";
 
 export default function LoginPage() {
-  const { login, status, user, error, retry } = useAuth();
+  const { login, status, user, error, expired, retry } = useAuth();
   const { state } = useLocation();
   const [failure, setFailure] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
@@ -17,7 +17,8 @@ export default function LoginPage() {
 
   useEffect(() => () => submission.current?.abort(), []);
 
-  if (status === "signed-in") return <Navigate replace to={returnPath ?? roleHome[user.role] ?? "/"} />;
+  if (status === "signed-in")
+    return <Navigate replace to={returnPath ?? roleHome[user.role] ?? "/"} />;
 
   async function submit(event) {
     event.preventDefault();
@@ -56,12 +57,31 @@ export default function LoginPage() {
       {status === "error" && <ErrorState message={error.message} onRetry={retry} />}
       {status === "signed-out" && (
         <form onSubmit={submit} aria-busy={pending} noValidate>
+          {expired && <p role="status">Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.</p>}
           {failure && <ErrorState message={failure.message} />}
-          <FormField label="Email" id="login-email" name="email" type="email" autoComplete="username"
-            required maxLength={254} error={fieldErrors.email} />
-          <FormField label="Mật khẩu" id="login-password" name="password" type="password" autoComplete="current-password"
-            required maxLength={128} error={fieldErrors.password} />
-          <button className="button" type="submit" disabled={pending}>{pending ? "Đang đăng nhập…" : "Đăng nhập"}</button>
+          <FormField
+            label="Email"
+            id="login-email"
+            name="email"
+            type="email"
+            autoComplete="username"
+            required
+            maxLength={254}
+            error={fieldErrors.email}
+          />
+          <FormField
+            label="Mật khẩu"
+            id="login-password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            maxLength={128}
+            error={fieldErrors.password}
+          />
+          <button className="button" type="submit" disabled={pending}>
+            {pending ? "Đang đăng nhập…" : "Đăng nhập"}
+          </button>
         </form>
       )}
     </section>

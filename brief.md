@@ -254,3 +254,211 @@ Do NOT edit any source code, docs/api/, or mock/ files. Write an evidence-based 
 Update brief.md and rewrite SELF_ASSESSMENT_REPORT.md for PA#3 on branch pa3, grounded strictly in verified files, real test/check outputs, and existing evidence in this repository. Do NOT edit docs/api/, mock/, client/src/, or teammates' check/screenshot files. Never fabricate PASS results, metrics, or prompts. Verify every referenced file path exists and flag any missing evidence before final build & ZIP packaging.
 ```
 
+## PA#4 — Phúc Lê Đức (24127107)
+
+### December 1, 2026 — Local implementation and review handoff
+
+```text
+Tôi là Phúc Lê Đức, MSSV 24127107.
+Hãy hoàn thành toàn bộ phần Phúc được giao trong PA4 team plan và để lại
+một nhánh local có khoảng 5–7 commit để tôi review. Tôi sẽ tự push.
+
+Đọc AGENTS.md, team plan tại
+docs/superpowers/plans/2026-11-30-pa4-team-plan.md trên nhánh pa4,
+docs/api/, FRONTEND.md và code PA3 liên quan. Dùng rubric PA4 nếu có
+trong tài liệu tôi cung cấp.
+
+QUYỀN QUYẾT ĐỊNH
+
+- Tôi ủy quyền cho bạn tự quyết các lựa chọn kỹ thuật cần thiết để hoàn
+  thành phần Phúc, kể cả các mục team plan đề xuất đem ra hội ý.
+  Dùng quyết định đã chốt nếu có. Với mục còn mở, chọn phương án dựa trên
+  rubric, khả năng tương thích PA3, khả năng chạy khi chấm và độ đơn giản
+  khi tích hợp. Ghi phương án đã chọn, lý do và tác động đến Trung/Trọng.
+- Bạn được chốt giao diện dùng chung cho bản triển khai local, gồm app
+  factory/router, auth/error, config, migration/test fixture, demo clock
+  và giao thức transaction/lock. Đánh dấu những lựa chọn còn cần cả nhóm
+  xác nhận trước khi tích hợp. Ghi đúng nguồn quyết định trong tài liệu.
+- Giữ API shape và quy tắc nghiệp vụ đã thống nhất. Seed chuẩn giữ
+  Student A A01 Content, A02 Communications, Student B A03 Content,
+  và lượt Events mới đầu tiên của Student A là A04. Dùng R3 đã thống nhất
+  làm yêu cầu tương thích. Contract applications và C5 vẫn do Trung phụ
+  trách. Các file/domain của Trung và Trọng là đầu vào để tích hợp.
+- Nếu thiếu code của owner khác, hoàn thành phần Phúc bằng giao diện
+  đã công bố và fixture test biệt lập. Ghi rõ phần tích hợp chưa chạy.
+  Hỏi tôi khi thiếu thông tin thực sự chặn việc, khi phát hiện yêu cầu
+  mâu thuẫn nhau, hoặc khi cần mở rộng phạm vi sang phần người khác.
+
+GIT VÀ MÔI TRƯỜNG
+
+- Chỉ làm trong checkout hiện tại trên máy tôi. Kiểm tra git status
+  và ref PA4 đang có local. Tạo hoặc dùng nhánh local codex/pa4-phuc
+  từ baseline PA4 đã xác minh. Giữ các thay đổi đang làm dở và chỉ stage
+  file thuộc task. Dùng Git identity đã cấu hình.
+- Tôi cho phép tạo nhánh và commit local. Không push, mở PR, merge vào
+  nhánh chung, tạo worktree hoặc sửa lịch sử hiện có. Dùng DB và thư mục
+  upload local biệt lập. Không đưa .env, mật khẩu, JWT secret, node_modules
+  hoặc dữ liệu upload vào commit.
+
+PHẠM VI TRIỂN KHAI
+
+1. Dựng server/ gồm Express app, config, PostgreSQL pool, middleware
+   chung, serializer lỗi, migration, seed và HTTP test harness.
+   Bàn giao cách đăng ký router, auth, transaction và fixture để Trung
+   và Trọng tích hợp. Kiểm tra cài từ lockfile bằng npm ci --ignore-scripts,
+   test trên DB trống, seed hai lần và restart giữ dữ liệu.
+2. Phụ trách docs/api/README.md, 01-auth.md và 02-campaigns.md.
+   Implement auth/JWT/role guards, campaign C1–C3 và các kiểm tra
+   thuộc Phúc: R1, S2, S3, login của S1 và auth/roles của S4.
+   Kiểm tra campaign publish thất bại giữ bản nháp, public chỉ thấy
+   bản đã publish và publish giữ liên kết hồ sơ/vị trí.
+3. Implement phục hồi 401 trong auth context/API client React. Kiểm tra
+   bằng Chromium với Express thật: reload, điều hướng, đăng nhập lại về
+   đường dẫn nội bộ an toàn, 401 đến muộn từ phiên cũ, sai mật khẩu và
+   lỗi mạng/500. Giữ API tương đối /api.
+4. Tổng hợp BACKEND.md, ghi prompt thật vào brief.md và kiểm tra/chỉnh
+   sửa thật vào AI-LOG.md. Lưu evidence trong checks/pa4/phuc/.
+   Chuẩn bị gói review cho Trọng và review phần Trung nếu có bản local
+   phù hợp. Ghi rõ các kiểm tra cần code của Trung/Trọng hoặc bản ZIP.
+   Giữ prototype gốc, mock PA3 và scaffold apps/web, apps/api.
+
+LỊCH SỬ COMMIT
+
+Nhắm tới 7 commit có nội dung rõ ràng theo thứ tự sau. Điều chỉnh cách
+gom nếu baseline đã có một phần công việc, nhưng giữ thứ tự contract,
+test fail và triển khai cho từng hành vi thuộc phạm vi PA4.
+
+1. chore(pa4): bootstrap Express, PostgreSQL and HTTP test harness
+2. docs(pa4): define auth and campaign contracts and shared interfaces
+3. test(pa4): add failing HTTP checks for auth and campaign rules
+4. feat(pa4): implement JWT auth, role guards and demo account seeding
+5. feat(pa4): implement persistent campaign draft and publication
+6. fix(pa4): recover expired client sessions against Express
+7. docs(pa4): record verification and backend handoff
+
+Commit test phải chạy được trước khi triển khai và fail vì hành vi còn
+thiếu. Ghi lệnh chạy, exit code và assertion thực tế. Nếu việc phục hồi
+401 cần test hồi quy viết trước, đưa test đó vào commit test khi có thể
+chạy độc lập. Tách thêm commit nếu thực sự cần để giữ lịch sử đúng.
+Chạy lại test gốc sau khi triển khai. Nếu hành vi đã pass ở baseline,
+ghi đúng kết quả. Giữ nguyên assertion và lịch sử red/green.
+
+BÀN GIAO
+
+Trước khi kết thúc, kiểm tra diff và git log so với baseline. Báo tên
+nhánh local, SHA và nội dung từng commit, kết quả test/build/Chromium,
+file bằng chứng và các quyết định tôi cần trao đổi với nhóm. Phân biệt
+PASS, FAIL và NOT RUN dựa trên kết quả thật. Dừng ở bản local để tôi
+kiểm tra và tự push.
+```
+
+### December 2, 2026 — Integrated PA4 follow-up on `Phúc`
+
+```text
+nhóm tôi nhận xét về các lỗi  và thiếu xót trong phần của tôi  như trong hình, hãy pull bản mới nhất của branch pa4 trên link github của nhóm tôi và làm các việc được đề cập trong hình ở phần của tôi, hãy làm thật chi tiết và đầy đủ, sau đó tự kiểm tra lại xem đã đủ các phần mà tôi được giao ở file 2026-11-30-pa4-team-plan.md
+```
+
+The prompt linked the [PA4 team plan](https://github.com/octth25/wad-project/blob/pa4/docs/superpowers/plans/2026-11-30-pa4-team-plan.md) and attached the team's feedback. Phúc's items in the image were to make explicit seed restore the marking state, test restart persistence separately, update Express rules and the backend handoff, rerun the clean Node 22/PostgreSQL 17 gates and expired JWT flow, and prepare a rebuilt ZIP for extraction review. The image listed Trọng's separate scheduling, assessment, contract-prerequisite and self-assessment tasks.
+
+### December 4, 2026 — Grader configuration and nine-part BACKEND.md
+
+```text
+đây là phần việc tiếp theo của tôi trong pa4, hãy làm đầy đủ các việc được giao như trong hình,
+```
+
+The attachment asked for nonblank `JWT_SECRET` handling and server-relative `.env` loading. It also asked for the nine rubric sections in `BACKEND.md`, the exact server commands, the `application_results` schema, all 13 R/S rules with enforcement paths, exact test names and independently replayed HTTP or S2 shell examples, and removal of obsolete December 2 status notes.
+
+## PA#4 — Hoàng Quang Trung (24127576)
+
+### C7 screening read endpoints implementation
+
+```text
+Implement the reviewed ClubFlow PA4 C7 read endpoints on the existing Trung checkout at e2c1105. The committed C7 HTTP tests reproduced three 404 ROUTE_NOT_FOUND responses before implementation. Keep the tests intact and use docs/api/04-applications.md, docs/api/05-screening.md, and the current PA3 mock as compatibility references.
+
+Add Executive-only GET /api/screening and GET /api/screening/export, and GET /api/applications/:id for Executive and the owning Applicant. Preserve the existing PATCH behavior and register the detail path after /applications/mine. Reuse the existing auth, campaign scoping and application projections. Keep the Executive note out of Applicant responses and CSV, and keep storage keys and non-contract fields private. Preserve the documented auth, ownership and missing-record responses. Seeded interview/result projections should remain null as currently modeled.
+
+Share screening query validation and filtering across list and export. Preserve documented field errors, defaults, case-insensitive literal search, status filters, stable sort order, list pagination and campaign-wide stats. Export all matching rows in the same sort order, independent of pagination, with the documented five columns and mock-compatible content headers, escaping and empty result. Keep SQL values parameterized and use the existing published position titles.
+
+Limit changes to the two route modules, application-records service if needed, and a screening query service if needed. Leave contracts, schema, mock, client, tests and other domains intact. Schedule/result enrichment and binary CV download are separate. Run the three C7 HTTP tests and full server suite against isolated PostgreSQL, plus git diff --check. Report exact commands, observed counts and limits, and changed files. Leave everything unstaged and do not commit, push, switch branches or create a worktree.
+```
+
+### C5 application-options implementation
+
+```text
+Implement the approved PA4 C5 application-options slice in the existing Trung checkout at 4d78fc5. The four HTTP tests in that commit reproduced three GET failures (404 ROUTE_NOT_FOUND) and a separate POST failure (400 VALIDATION_ERROR for a valid persisted availability window). Read AGENTS.md, docs/api/04-applications.md, and the existing Interview Setup repository and application route.
+
+- Add Applicant-only GET /api/application-options with the documented {campaignId,date,windows} response, 404 CAMPAIGN_NOT_PUBLISHED for an unpublished campaign, and the existing JWT/role guards. Use the current persisted interview date and the existing listClubWindows repository function, preserving catalog order. Options remain readable when a published campaign is Closed.
+- Use that same persisted club-window catalog for POST validation. Load it inside the existing campaign transaction after position resolution, the duplicate lookup, and the open-phase check. Remove the validator's demo-manifest dependency and preserve all existing validation, errors, owner scoping, and transaction/file cleanup behavior. Keep the closed and position-only duplicate paths intact.
+- Change only server/src/routes/applications.mjs and server/src/services/application-submission.mjs. Keep the red commit's tests byte-for-byte. Leave unrelated routes, docs, mock, client, migrations, seeds, and teammates' code alone.
+- Run the complete applications HTTP test file and full server suite against isolated PostgreSQL 17, with enough connections for concurrent test files. Run syntax checks and git diff --check. Report exact commands, counts, exits and limitations. Leave changes unstaged. Do not commit, push, switch branches, or create a worktree.
+```
+
+### Authorized CV downloads implementation
+
+```text
+Implement the approved PA4 CV download slice on the existing Trung checkout at 092ef40. Read AGENTS.md and docs/api/04-applications.md. The committed server/test/uploads.test.mjs is the red checkpoint: nine requests reached the missing route (404 ROUTE_NOT_FOUND) after healthy real auth, seed and schedule setup. Keep that test and all other tests unchanged.
+
+Add GET /api/applications/:id/cv. Use the existing authentication, query by exact application ID within the current campaign, and authorize Executive, the owning Applicant (authenticated user ID), or the assigned Interviewer only after confirmation. Reuse isAssignedConfirmedInterviewer from the existing assessments repository. Preserve 401 UNAUTHENTICATED, 403 FORBIDDEN, 404 APPLICATION_NOT_FOUND and the normal shared error shape. Authorize before opening the private file. Serve exact stored bytes as application/pdf with a safe attachment filename from CV metadata, and avoid exposing the storage key or absolute path. Resolve server-owned keys within UPLOAD_DIR, taking into account both nested seed fixture keys and generated UUID keys used by CLI seeds and uploads. Use existing Express header/response support and keep current POST validation, file cleanup and other routes intact. Keep the scope to the applications route and a narrowly scoped CV storage/read module only if needed. No contract, test, seed, schema, client or other-domain edits. Do not create exploit or attack reproduction material.
+
+Run the nine CV HTTP cases and full server test suite against disposable PostgreSQL 17. Report exact commands, counts, exits, observed behavior and limitations, including whether a separate default-suite rerun was needed. Run node --check and git diff --check. Leave the implementation unstaged. Do not commit, push, switch branches, create a worktree, or change PR #37.
+```
+
+### C11 results and notifications implementation
+
+```text
+Implement the approved PA4 C11/R8 Express results and notifications slice on the existing Trung checkout at d43d3c7. Read AGENTS.md, docs/api/08-results.md and the committed server/test/results.test.mjs. All eight red cases reached missing C11 routes after real scheduling and assessment setup. Keep every existing test byte-for-byte. Do not stage, commit, push, switch branches, create a worktree or merge/edit PR #38.
+
+Implement Executive GET /api/results, PUT /api/results/:id and POST /api/applications/:id/result/publish, plus Applicant GET /api/notifications. Follow all contract field shapes, roles, ID matching, validation and errors. Use the existing assessment/confirmed-interview repository and the established campaign transaction/lock. Eligibility order for known records is shortlist, confirmed assignment, submitted assessment. GET results is empty before confirmation and includes confirmed shortlisted rows awaiting an assessment, with null decision/publication when appropriate. A CV-rejected record cannot be assigned a final Fail. An eligible record without a saved draft cannot publish. Published decisions are immutable. Use the persisted demo clock. Successful publication exposes the result and one stable owner notification together, including under concurrent retries; a second applicant sees neither. A single persisted outcome with publication timestamp and owner-scoped derived notification is acceptable if it meets the contract. No batch publish.
+
+Persist with an ordered PostgreSQL migration and register any new marking-owned table in server/db/reset-demo.mjs so seed resets work. Keep names and ownership constrained and use parameterized queries. Surface published decisions in existing authorized application list and detail projections without exposing drafts, assessment internals, storage keys or notes to Applicants. Reuse the established confirmed-interview projection helper if needed to preserve the documented confirmed interview in applicant application views; do not otherwise change scheduling, CV, setup, submission or screening behavior. Keep edits to the C11 runtime, schema/reset, domain registry and needed projection integration. Leave docs, mock, client, other features and tests alone.
+
+Run focused server/test/results.test.mjs and the full server suite on disposable PostgreSQL 17. Record actual outcomes including concurrency, repeat and privacy. Run syntax and git diff --check, and report exact scope, commands, exits and any verification limits. Return implementation unstaged for Lead review.
+```
+
+### S5 CV filename metadata implementation
+
+```text
+Implement the approved PA4 S5 CV filename metadata fix on the existing Trung checkout at 1813650. Read AGENTS.md and docs/api/04-applications.md. The committed S5 HTTP test establishes a passing plain PDF control and two 400 cv.name failures for harmless folder-qualified labels, one with each separator. Keep every test byte-for-byte.
+
+Make the smallest production change in server/src/services/application-submission.mjs. Interpret both separators in incoming cv.name as metadata separators, keep only the last component as the public PDF name, and perform filename checks on that value while retaining the existing 120-character bound on the submitted label, the PDF suffix, valid Unicode, and rejection of control characters across the entire label. Preserve the canonical base64, media type, signature, size, and other validation. Keep UUID storage generation and private file authorization unchanged. Never use submitted name components for file I/O. Preserve the existing HTTP fields, statuses for other validations, R3 duplicate/phase order, and normal PDF upload/download behavior. This is a narrow normalization within the existing cv.name request/response shape; leave contracts, docs and client unchanged in this pass. Do not create exploit or attack reproduction material.
+
+Run the focused S5 test, full applications and uploads HTTP tests, and if practical the full server suite on isolated PostgreSQL 17. Record actual commands, status codes, counts, exits and limits. Run syntax and git diff --check, and return the exact diff unstaged for Lead review. Do not commit, stage, push, switch branches, or create a worktree.
+```
+
+### Application and result validation follow-up
+
+```text
+Implement the three approved PA4 validation fixes on the existing Trung checkout at 3f9bde1. The contract-only commit is 9dcbe3a. The next commit contains only the executable red regressions. Baseline is pa4 at 3ff76cd, which already contains the latest merged PR #41. Read AGENTS.md and the current 04/08 contracts. The working tree already has Trung's unrelated in-progress docs (AI-LOG.md, brief.md, checks/pa4/c11-test-cases.md). Preserve those bytes as well as every committed test and contract.
+
+1. In server/src/routes/applications.mjs, after resolving the published campaign, return shared 400 VALIDATION_ERROR with error.fields.positionId for missing, non-string or blank positionId. A well-formed ID absent from this campaign still yields 404 POSITION_NOT_FOUND. Keep matching exact IDs, owner-scoped duplicate lookup and duplicate-before-phase ordering.
+2. In server/src/services/application-submission.mjs, interpret the declared file label as display metadata. For a genuine accepted PDF with an ordinary different suffix, normalize the final filename component to a public name ending in .pdf, keeping that name within the existing download metadata limit. Keep separator handling, whole-label Unicode/control checks, the original submitted-label bound, required application/pdf mediaType, canonical base64, validation of actual PDF bytes and the same size limit. Keep server-generated UUID storage and private download behavior. Keep all test fixtures benign and fictional.
+3. In server/src/services/results.mjs, for Executive PUT, check application existence before validating decision, and validate decision (Pass or Fail) before eligibility conflicts for a known application. Preserve existing shortlist, confirmation, assessment and published-decision behavior for a valid decision, and keep the publish path's eligibility order. Reuse current campaign lock and avoid a duplicate existence query or routes/schema changes.
+
+Only these three production files may change. Do not edit docs, client, tests, migrations, seed or other owners' work. Run the complete applications, results and uploads HTTP tests and the server suite on isolated PostgreSQL 17. Record actual commands, exits, counts, and exact changed files, including any failures or first runs. Verify syntax and git diff --check. Leave production files unstaged for Lead review. Do not commit, stage, push, merge, switch branches or create a worktree.
+```
+
+## PA5 — Phúc’s local gates and handoff
+
+The supplied request repeated the same three sections. The quoted prompt below records them once, with the Markdown transport escapes removed.
+
+> ## Local-only workflow and commit authorization
+>
+> These instructions take precedence over any earlier instruction to push, publish a branch, trigger GitHub Actions, or collect new CI runs.
+>
+> You may fetch from GitHub and update local pa4 from origin/pa4 with git pull --ff-only. After that, do all implementation, staging, committing, and testing locally. I authorize local commits for Phúc's approved PA5 scope. Preserve my existing files and commits. Stage only the files you changed for this task, and use my configured Git identity.
+>
+> Do not push any refs, publish branches, open or update PRs, trigger GitHub Actions, or create or move the final tag. I will review the local work and push it myself.
+>
+> ## Create reviewable local commits
+>
+> - Preserve existing PA5 commits and work on the local member branch.
+> - Create focused commits for formatter setup, ESLint, the test runner, CI wiring, and evidence and handoff documentation. Keep any approved bulk formatting in its own commit. Adapt this split to the work that already exists and skip empty commits.
+> - Before each commit, inspect the staged diff and run the relevant checks. Where a PA4 behavior change is in scope, follow AGENTS.md and commit the failing regression before the implementation.
+> - Once the three gates pass, use separate local evidence branches for deliberate formatter, lint, and test failures. On each branch, commit the targeted failing state, record the actual command, output, and nonzero exit, then commit the correction and verify it passes. Keep deliberate failures out of the implementation branch.
+> - Return to the implementation branch and run all three gates there. Use the isolated PostgreSQL 17 test database for the PA4 HTTP suite.
+>
+> ## Hand back the work for my review
+>
+> Report the implementation branch, its base and HEAD SHAs, and the local commits in review order. Give me the red and green SHAs and local results for each gate. Prepare the exact commands I can run after review to publish each red SHA first, wait for the Actions result, and then publish its green correction to the same branch. Do not execute those commands.
+>
+> Complete Phúc's HARNESS handoff for Trọng with verified local results. Mark new GitHub Actions runs, the screenshot that depends on those runs, and final-tag verification as pending where applicable.

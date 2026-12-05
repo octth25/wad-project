@@ -26,7 +26,9 @@ function signIn({ state, body }) {
   }
   invalid(fields);
   const email = body.email.trim().toLowerCase();
-  const user = state.accounts.find((account) => account.email === email && account.password === body.password);
+  const user = state.accounts.find(
+    (account) => account.email === email && account.password === body.password,
+  );
   if (!user) fail(401, "INVALID_CREDENTIALS", "Check the email and password.");
   return ok({ token: tokenFor(user), user: publicUser(user) });
 }

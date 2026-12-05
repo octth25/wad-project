@@ -1,14 +1,20 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useState } from "react";
 import { getProfile, signIn } from "../../api/auth.js";
-import { getSessionToken, setSessionToken } from "./session.js";
+import {
+  getSessionSnapshot,
+  getSessionToken,
+  onSessionExpiry,
+  setSessionToken,
+} from "./session.js";
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(getSessionToken);
   const [user, setUser] = useState(null);
-  const [status, setStatus] = useState(() => getSessionToken() ? "loading" : "signed-out");
+  const [status, setStatus] = useState(() => (getSessionToken() ? "loading" : "signed-out"));
   const [error, setError] = useState(null);
+  const [expired, setExpired] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
   function updateToken(value) {
@@ -16,24 +22,35 @@ export function AuthProvider({ children }) {
     setToken(value);
   }
 
+  useLayoutEffect(
+    () =>
+      onSessionExpiry(() => {
+        setToken(null);
+        setUser(null);
+        setError(null);
+        setExpired(true);
+        setStatus("signed-out");
+      }),
+    [],
+  );
+
   useEffect(() => {
     // A successful sign-in already provides the user. Restore only stored sessions.
     if (!token || user) return;
     const controller = new AbortController();
-    getProfile(controller.signal).then(({ user: profile }) => {
-      if (controller.signal.aborted) return;
-      setUser(profile);
-      setStatus("signed-in");
-    }).catch((failure) => {
-      if (controller.signal.aborted) return;
-      if (failure.status === 401) {
-        updateToken(null);
-        setStatus("signed-out");
-      } else {
+    const restoring = getSessionSnapshot();
+    const isCurrent = () => !controller.signal.aborted && getSessionSnapshot() === restoring;
+    getProfile(controller.signal)
+      .then(({ user: profile }) => {
+        if (!isCurrent()) return;
+        setUser(profile);
+        setStatus("signed-in");
+      })
+      .catch((failure) => {
+        if (!isCurrent()) return;
         setError(failure);
         setStatus("error");
-      }
-    });
+      });
     return () => controller.abort();
   }, [token, user, attempt]);
 
@@ -43,6 +60,7 @@ export function AuthProvider({ children }) {
     updateToken(session.token);
     setUser(session.user);
     setError(null);
+    setExpired(false);
     setStatus("signed-in");
     return session.user;
   }
@@ -51,6 +69,7 @@ export function AuthProvider({ children }) {
     updateToken(null);
     setUser(null);
     setError(null);
+    setExpired(false);
     setStatus("signed-out");
   }
 
@@ -60,7 +79,11 @@ export function AuthProvider({ children }) {
     setAttempt((value) => value + 1);
   }
 
-  return <AuthContext.Provider value={{ user, token, status, error, login, logout, retry }}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={{ user, token, status, error, expired, login, logout, retry }}>
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth() {

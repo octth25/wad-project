@@ -1,0 +1,190 @@
+ClubFlow PA5 local gate evidence
+2026-12-05 (Asia/Bangkok), Windows x64, Node v22.23.5, npm 11.19.0, PostgreSQL 17.12.
+The HTTP suite used clubflow_pa5_test on a dedicated loopback PostgreSQL instance with temporary test schemas and uploads.
+The red and green commands below ran at their exact local commits. The implementation commands ran on Phúc after the branch replays.
+Test output excerpts retain the target assertion, suite totals and child exits. The linter path uses <checkout> for the absolute local root.
+
+--- Installation ---
+$ npm ci --ignore-scripts
+Exit 0. npm reported ESLint 9 deprecation and five high-severity findings in existing root workspace dependencies.
+$ npm --prefix client ci --ignore-scripts
+Exit 0. npm reported zero vulnerabilities.
+$ npm --prefix server ci --ignore-scripts
+Exit 0. npm reported zero vulnerabilities.
+
+--- Workflow parser ---
+$ node .env.pa5-local/check-workflow.mjs
+@actions/workflow-parser 0.3.62 ran locally with a Node JSON import hook.
+.github/workflows/ci.yml at f378e78 was rejected: Unrecognized named-value: 'job'.
+The corrected workflow at 32af11e6e35a4f039526b4a291e5a8856b890ff4 returned zero schema/expression errors.
+Exit 0 for the comparison. GitHub Actions execution is pending.
+
+--- Other local checks ---
+The formatter baseline flagged 119 files and exited 1. After the format-only commit, the format gate and all original suites exited 0.
+AI-LOG.md was ignored by Prettier and had SHA-256 8CB609F71E3842C8AA2D56BCD5B92BE6E250F94A6081250045DD9A8ABDC74FAB before and after formatting.
+The root test runner without TEST_DATABASE_URL printed "Set TEST_DATABASE_URL to a dedicated PostgreSQL 17 test database." and exited 1 before running any suite.
+The first sandboxed server run reported connect EACCES 127.0.0.1:55437 before making an HTTP request. The local rerun with loopback access passed 75/75.
+
+--- format red ---
+Commit 6537c6705337e3d2b3fac3f750eb39de061abdca
+$ npm run format:check
+
+> format:check
+> prettier --check .prettierrc.json eslint.config.mjs package.json client server mock scripts .github/workflows BACKEND.md FRONTEND.md
+
+Checking formatting...
+[warn] client/src/features/auth/paths.js
+[warn] Code style issues found in the above file. Run Prettier with --write to fix.
+Exit 1
+
+--- format green ---
+Commit 96f4be3f9934e5cd185cb1d1d5383a0e72b4a8ed
+$ npm run format:check
+
+> format:check
+> prettier --check .prettierrc.json eslint.config.mjs package.json client server mock scripts .github/workflows BACKEND.md FRONTEND.md
+
+Checking formatting...
+All matched files use Prettier code style!
+Exit 0
+
+--- lint red ---
+Commit 29fda7ebdc04a744f9fe7ee455760dffde806661
+$ npm run lint
+
+> lint
+> eslint --max-warnings=0 eslint.config.mjs client mock server scripts
+
+
+<checkout>\scripts\test-all.mjs
+  8:7  error  'pa5LintProbe' is assigned a value but never used  no-unused-vars
+
+✖ 1 problem (1 error, 0 warnings)
+
+Exit 1
+
+--- lint green ---
+Commit f979b6588378e425a83c46ea0bb662a4091e6774
+$ npm run lint
+
+> lint
+> eslint --max-warnings=0 eslint.config.mjs client mock server scripts
+
+Exit 0
+
+--- test red ---
+Commit 66a3119090425829134eaa38e05414c7556c98bc
+$ npm run test:all
+> test:all
+> node scripts/test-all.mjs
+$ npm --prefix client test
+> @clubflow/pa3-client@0.1.0 test
+> node --test tests/*.test.js
+not ok 12 - each Apply link targets its own position
+    Expected values to be strictly equal:
+    + actual - expected
+    + '/positions/content/apply-probe'
+    - '/positions/content/apply'
+  code: 'ERR_ASSERTION'
+# tests 28
+# pass 27
+# fail 1
+# skipped 0
+npm --prefix client test: exit 1
+$ node --test mock/tests/server.test.mjs
+# tests 3
+# pass 3
+# fail 0
+# skipped 0
+node --test mock/tests/server.test.mjs: exit 0
+$ npm --prefix server test
+> clubflow-server@1.0.0 test
+> node --env-file-if-exists=.env --test test/*.test.mjs
+# tests 75
+# pass 75
+# fail 0
+# skipped 0
+npm --prefix server test: exit 0
+Exit 1
+
+--- test green ---
+Commit a277fc62554b74f68b6181b953564e6b7c862c3c
+$ npm run test:all
+> test:all
+> node scripts/test-all.mjs
+$ npm --prefix client test
+> @clubflow/pa3-client@0.1.0 test
+> node --test tests/*.test.js
+ok 12 - each Apply link targets its own position
+# tests 28
+# pass 28
+# fail 0
+# skipped 0
+npm --prefix client test: exit 0
+$ node --test mock/tests/server.test.mjs
+# tests 3
+# pass 3
+# fail 0
+# skipped 0
+node --test mock/tests/server.test.mjs: exit 0
+$ npm --prefix server test
+> clubflow-server@1.0.0 test
+> node --env-file-if-exists=.env --test test/*.test.mjs
+# tests 75
+# pass 75
+# fail 0
+# skipped 0
+npm --prefix server test: exit 0
+Exit 0
+
+--- implementation formatter ---
+Commit 32af11e6e35a4f039526b4a291e5a8856b890ff4
+$ npm run format:check
+
+> format:check
+> prettier --check .prettierrc.json eslint.config.mjs package.json client server mock scripts .github/workflows BACKEND.md FRONTEND.md
+
+Checking formatting...
+All matched files use Prettier code style!
+Exit 0
+
+--- implementation ESLint ---
+Commit 32af11e6e35a4f039526b4a291e5a8856b890ff4
+$ npm run lint
+
+> lint
+> eslint --max-warnings=0 eslint.config.mjs client mock server scripts
+
+Exit 0
+
+--- implementation test gate ---
+Commit 32af11e6e35a4f039526b4a291e5a8856b890ff4
+$ npm run test:all
+> test:all
+> node scripts/test-all.mjs
+$ npm --prefix client test
+> @clubflow/pa3-client@0.1.0 test
+> node --test tests/*.test.js
+ok 12 - each Apply link targets its own position
+# tests 28
+# pass 28
+# fail 0
+# skipped 0
+npm --prefix client test: exit 0
+$ node --test mock/tests/server.test.mjs
+# tests 3
+# pass 3
+# fail 0
+# skipped 0
+node --test mock/tests/server.test.mjs: exit 0
+$ npm --prefix server test
+> clubflow-server@1.0.0 test
+> node --env-file-if-exists=.env --test test/*.test.mjs
+# tests 75
+# pass 75
+# fail 0
+# skipped 0
+npm --prefix server test: exit 0
+Exit 0
+
+Pending: new GitHub Actions runs, checks/ci-runs.png, the approved final tag and fresh final-tag output.

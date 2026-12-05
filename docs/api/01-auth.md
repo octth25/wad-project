@@ -1,10 +1,10 @@
 # Authentication
 
-Tokens in examples are local fixture values. Clients treat the returned value as opaque and send it on each protected call.
+Tokens in examples are illustrative. Clients treat the returned value as opaque and send it on each protected call. PA4 Express issues an HS256 JWT with a 24-hour lifetime, verifying signature, algorithm, expiry and the user's current role on protected requests. Missing or invalid credentials for a protected call return `401 UNAUTHENTICATED`. A valid token without the required role returns `403 FORBIDDEN`. Login with an unknown email or wrong password returns the same `401 INVALID_CREDENTIALS` response. Missing, malformed or out-of-range fields return `400 VALIDATION_ERROR`. The password is matched exactly and the email is trimmed and matched case-insensitively.
 
 ## POST /api/auth/login
 
-Sign in as Executive. Body requires email (string, 1–254 characters, case-insensitive) and password (string, 1–128 characters). Returns a mock bearer token and a User. Unknown credentials return 401. This route remains available in error mode. Example alias: exec.
+Sign in as Executive. Body requires email (string, 1–254 characters after trimming) and password (string, 1–128 characters). Returns a bearer token and a User. This route remains available in PA3 mock error mode. Example alias: exec.
 
 Request
 
@@ -26,7 +26,7 @@ Content-Type: application/json
 
 ## POST /api/auth/login
 
-Sign in as Applicant. Body requires email (string, 1–254 characters, case-insensitive) and password (string, 1–128 characters). Returns a mock bearer token and a User. Unknown credentials return 401. This route remains available in error mode. Example alias: studentA.
+Sign in as Applicant. Example alias: studentA.
 
 Request
 
@@ -48,7 +48,7 @@ Content-Type: application/json
 
 ## POST /api/auth/login
 
-Sign in as Interviewer. Body requires email (string, 1–254 characters, case-insensitive) and password (string, 1–128 characters). Returns a mock bearer token and a User. Unknown credentials return 401. This route remains available in error mode. Example alias: int-content.
+Sign in as Interviewer. Example alias: int-content.
 
 Request
 
@@ -70,7 +70,7 @@ Content-Type: application/json
 
 ## POST /api/auth/login
 
-Sign in as Interviewer. Body requires email (string, 1–254 characters, case-insensitive) and password (string, 1–128 characters). Returns a mock bearer token and a User. Unknown credentials return 401. This route remains available in error mode. Example alias: int-comms.
+Sign in as Interviewer. Example alias: int-comms.
 
 Request
 
@@ -110,8 +110,11 @@ Content-Type: application/json
 {"user":{"id":"U-EXEC","name":"Nguyễn Minh Anh","role":"Executive","email":"executive@example.test"}}
 ```
 
+The PA4 standard and first-run seeds also provide `studentB` (`U-STUDENT-B`, `student-b@example.test`, Applicant) with the same fictional demo password.
+
 ## Changes
 
+- 2026-12-01 — Defined PA4 JWT issuance, credential and token errors, role enforcement and Student B's seed account. Preserved the token and user response fields.
 - 2026-11-27 — Updated sign-in examples to match the current demo accounts used by both feature branches.
 
 - 2026-11-26 — Initial PA#3 contract for team review.

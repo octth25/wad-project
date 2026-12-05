@@ -6,9 +6,7 @@
     "email": "student-a@example.test"
   },
   "motivation": "I would like to help organize campus events.",
-  "availabilityIds": [
-    "morning"
-  ],
+  "availabilityIds": ["morning"],
   "cv": {
     "name": "demo-cv.pdf",
     "mediaType": "application/pdf",

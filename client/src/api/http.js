@@ -1,4 +1,4 @@
-import { getSessionToken } from "../features/auth/session.js";
+import { expireSession, getSessionSnapshot } from "../features/auth/session.js";
 
 export class ApiError extends Error {
   constructor(status, code, message, fields = {}, details = {}) {
@@ -17,14 +17,21 @@ export class ApiError extends Error {
   }
 }
 
-export async function request(path, { method = "GET", body, signal, responseType = "json", auth = true } = {}) {
-  if (typeof path !== "string" || !path.startsWith("/api/") ||
-      !new URL(path, "https://clubflow.invalid").pathname.startsWith("/api/")) {
+export async function request(
+  path,
+  { method = "GET", body, signal, responseType = "json", auth = true } = {},
+) {
+  if (
+    typeof path !== "string" ||
+    !path.startsWith("/api/") ||
+    !new URL(path, "https://clubflow.invalid").pathname.startsWith("/api/")
+  ) {
     throw new TypeError("Use a relative /api/ path.");
   }
 
   const headers = new Headers();
-  const token = auth && getSessionToken();
+  const session = auth ? getSessionSnapshot() : null;
+  const token = session?.token;
   if (token) headers.set("Authorization", `Bearer ${token}`);
   if (body !== undefined && !(body instanceof FormData)) {
     headers.set("Content-Type", "application/json");
@@ -40,11 +47,17 @@ export async function request(path, { method = "GET", body, signal, responseType
   }
 
   if (!response.ok) {
+    if (response.status === 401 && token) expireSession(session);
     const payload = await response.json().catch(() => null);
     const error = payload?.error;
     const { code, message, fields, ...details } = error && typeof error === "object" ? error : {};
-    throw new ApiError(response.status, code ?? "HTTP_ERROR",
-      message ?? "Máy chủ không xử lý được yêu cầu. Hãy thử lại.", fields, details);
+    throw new ApiError(
+      response.status,
+      code ?? "HTTP_ERROR",
+      message ?? "Máy chủ không xử lý được yêu cầu. Hãy thử lại.",
+      fields,
+      details,
+    );
   }
   if (response.status === 204) return null;
   if (responseType === "blob") return response.blob();

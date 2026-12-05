@@ -6,7 +6,11 @@ export function ErrorState({ message, onRetry }) {
   return (
     <div className="feedback">
       <p role="alert">{message}</p>
-      {onRetry && <button className="button button--quiet" onClick={onRetry} type="button">Thử lại</button>}
+      {onRetry && (
+        <button className="button button--quiet" onClick={onRetry} type="button">
+          Thử lại
+        </button>
+      )}
     </div>
   );
 }

@@ -20,15 +20,21 @@ const homeTitle = {
 
 function RoleHome() {
   const { user, token } = useAuth();
-  const tools = featureRoutes.filter((route) => route.homeLabel && route.roles?.includes(user.role));
+  const tools = featureRoutes.filter(
+    (route) => route.homeLabel && route.roles?.includes(user.role),
+  );
   return (
     <section className="panel">
       <h1>{homeTitle[user.role]}</h1>
       <p>Xin chào, {user.name}.</p>
       <nav aria-label="Công việc theo vai trò" className="role-actions">
-        <Link className="button button--quiet" to="/campaign">Xem chiến dịch tuyển dụng</Link>
+        <Link className="button button--quiet" to="/campaign">
+          Xem chiến dịch tuyển dụng
+        </Link>
         {tools.map(({ path, homeLabel, homePath }) => (
-          <Link className="button" key={path} to={homePath ?? path}>{homeLabel}</Link>
+          <Link className="button" key={path} to={homePath ?? path}>
+            {homeLabel}
+          </Link>
         ))}
       </nav>
       {user.role === "Applicant" && <ApplicantPositions key={JSON.stringify([user.id, token])} />}
@@ -40,7 +46,9 @@ function NotFound() {
   return (
     <section className="panel">
       <h1>Không tìm thấy trang</h1>
-      <Link className="button" to="/">Về trang chủ</Link>
+      <Link className="button" to="/">
+        Về trang chủ
+      </Link>
     </section>
   );
 }
@@ -59,7 +67,9 @@ export const featureRoutes = [
 
 export const routes = [
   ...featureRoutes,
-  ...(!featureRoutes.some(({ path }) => path === applicationHandoff.path) ? [applicationHandoff] : []),
+  ...(!featureRoutes.some(({ path }) => path === applicationHandoff.path)
+    ? [applicationHandoff]
+    : []),
   { path: "/login", Component: LoginPage },
   ...Object.entries(roleHome).map(([role, path]) => ({ path, Component: RoleHome, roles: [role] })),
   { path: "*", Component: NotFound },

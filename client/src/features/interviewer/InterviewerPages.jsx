@@ -40,7 +40,9 @@ function AssignedInterviewsSession() {
   const interviews = [...rawInterviews].sort((a, b) =>
     String(a?.startsAt ?? "").localeCompare(String(b?.startsAt ?? "")),
   );
-  const assessedCount = interviews.filter((item) => item?.assessment !== null && item?.assessment !== undefined).length;
+  const assessedCount = interviews.filter(
+    (item) => item?.assessment !== null && item?.assessment !== undefined,
+  ).length;
   const pendingCount = interviews.length - assessedCount;
 
   return (
@@ -214,9 +216,7 @@ function CvSection({ applicationId, cv }) {
             {sizeFormatter.format(cv.size)} byte)
           </p>
           {cvStatus === "loading" && <LoadingState message="Đang tải tệp CV PDF…" />}
-          {cvStatus === "error" && (
-            <ErrorState message={cvError} onRetry={loadCv} />
-          )}
+          {cvStatus === "error" && <ErrorState message={cvError} onRetry={loadCv} />}
           <div className="interviewer-page__actions">
             {cvStatus !== "ready" ? (
               <button
@@ -306,13 +306,12 @@ function InterviewDetailSession({ interviewId }) {
         setSubmitError(error.message || "Vui lòng kiểm tra lại các trường đánh giá.");
       } else if (error?.status === 409 && error?.code === "ASSESSMENT_EXISTS") {
         setSubmitError(
-          error.message || "Buổi phỏng vấn này đã được gửi đánh giá trước đó. Đang tải lại kết quả đã lưu.",
+          error.message ||
+            "Buổi phỏng vấn này đã được gửi đánh giá trước đó. Đang tải lại kết quả đã lưu.",
         );
         resource.retry();
       } else if (error?.status === 409 && error?.code === "INTERVIEW_NOT_FINISHED") {
-        setSubmitError(
-          error.message || "Chưa thể gửi đánh giá trước khi buổi phỏng vấn kết thúc.",
-        );
+        setSubmitError(error.message || "Chưa thể gửi đánh giá trước khi buổi phỏng vấn kết thúc.");
       } else {
         setSubmitError(error?.message || "Không gửi được đánh giá phỏng vấn. Hãy thử lại.");
       }
@@ -337,12 +336,14 @@ function InterviewDetailSession({ interviewId }) {
         <LoadingState message="Đang tải thông tin buổi phỏng vấn…" />
       )}
 
-      {resource.status === "error" && !updatedInterview && (
-        resource.error?.status === 403 ? (
+      {resource.status === "error" &&
+        !updatedInterview &&
+        (resource.error?.status === 403 ? (
           <div className="interviewer-page__banner interviewer-page__banner--danger">
             <p role="alert">
               <strong>Không có quyền truy cập (403):</strong>{" "}
-              {resource.error.message || "Buổi phỏng vấn này được phân công cho người phỏng vấn khác."}
+              {resource.error.message ||
+                "Buổi phỏng vấn này được phân công cho người phỏng vấn khác."}
             </p>
           </div>
         ) : resource.error?.status === 404 ? (
@@ -358,8 +359,7 @@ function InterviewDetailSession({ interviewId }) {
             message={resource.error?.message ?? "Không tải được chi tiết buổi phỏng vấn."}
             onRetry={resource.retry}
           />
-        )
-      )}
+        ))}
 
       {interview && (
         <>

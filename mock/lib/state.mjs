@@ -21,7 +21,8 @@ export async function loadState(scenario) {
     rooms,
     setup: firstRun ? { ...setup, interviewers: [], roomIds: [] } : setup,
     applications: initialApplications.map((app) => ({
-      ...app, cv: { name: "demo-cv.pdf", mediaType: "application/pdf", bytes: cv },
+      ...app,
+      cv: { name: "demo-cv.pdf", mediaType: "application/pdf", bytes: cv },
     })),
     nextApplication: initialApplications.length + 1,
     schedule: null,
@@ -36,8 +37,11 @@ export const applicant = ["Applicant"];
 export const interviewer = ["Interviewer"];
 
 export function positions(campaign) {
-  return campaign?.departments.flatMap((department) =>
-    department.positions.map((position) => ({ ...position, departmentId: department.id }))) ?? [];
+  return (
+    campaign?.departments.flatMap((department) =>
+      department.positions.map((position) => ({ ...position, departmentId: department.id })),
+    ) ?? []
+  );
 }
 
 export function nextDay(date) {
@@ -59,7 +63,10 @@ export function phaseInfo(state) {
   return {
     phase: current,
     now: state.clock,
-    canAdvance: current === "Upcoming" || current === "Open" || (current === "Closed" && state.schedule?.confirmed === true),
+    canAdvance:
+      current === "Upcoming" ||
+      current === "Open" ||
+      (current === "Closed" && state.schedule?.confirmed === true),
   };
 }
 

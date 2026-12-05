@@ -10,17 +10,24 @@ import { isolatedDatabase } from "./database.mjs";
 export async function startHttpApp(t, options) {
   const http = createApp(options).listen(0, "127.0.0.1");
   await once(http, "listening");
-  t.after(() => new Promise((resolve, reject) => http.close((error) => error ? reject(error) : resolve())));
+  t.after(
+    () =>
+      new Promise((resolve, reject) => http.close((error) => (error ? reject(error) : resolve()))),
+  );
   const baseUrl = `http://127.0.0.1:${http.address().port}`;
   async function request(path, { method = "GET", token, body, headers = {} } = {}) {
     const response = await fetch(`${baseUrl}/api${path}`, {
       method,
-      headers: { ...(token && { Authorization: `Bearer ${token}` }),
-        ...(body !== undefined && { "Content-Type": "application/json" }), ...headers },
+      headers: {
+        ...(token && { Authorization: `Bearer ${token}` }),
+        ...(body !== undefined && { "Content-Type": "application/json" }),
+        ...headers,
+      },
       body: body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body),
     });
     const data = response.headers.get("content-type")?.includes("application/json")
-      ? await response.json() : await response.text();
+      ? await response.json()
+      : await response.text();
     return { status: response.status, headers: response.headers, data };
   }
   return { baseUrl, request };
@@ -31,7 +38,8 @@ export async function withHttpApp(t, fixture, callback) {
   t.after(() => rm(uploadDir, { recursive: true, force: true }));
   const config = readConfig({
     DATABASE_URL: process.env.TEST_DATABASE_URL ?? process.env.DATABASE_URL,
-    JWT_SECRET: randomBytes(32).toString("hex"), UPLOAD_DIR: uploadDir,
+    JWT_SECRET: randomBytes(32).toString("hex"),
+    UPLOAD_DIR: uploadDir,
   });
   const pool = await isolatedDatabase(t, config);
   const options = await fixture({ pool, config, uploadDir });

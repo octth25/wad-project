@@ -1,0 +1,18 @@
+/.env*
+/AI-LOG.md
+# Keep the original PA4 auth regression byte-identical to dd31c85.
+/server/test/auth.test.mjs
+/apps/
+/checks/
+/docs/
+/screenshots/
+/index.html
+/review.html
+/schedule.html
+/styles.css
+**/node_modules/
+**/dist/
+**/coverage/
+**/.local/
+**/.env*
+**/package-lock.json

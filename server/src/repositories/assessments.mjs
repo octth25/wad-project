@@ -17,13 +17,14 @@ function mapInterviewRow(row) {
       mediaType: row.cvMediaType,
       size: row.cvSize,
     },
-    assessment: row.score === null
-      ? null
-      : {
-          score: row.score,
-          feedback: row.feedback,
-          submittedAt: row.submittedAt,
-        },
+    assessment:
+      row.score === null
+        ? null
+        : {
+            score: row.score,
+            feedback: row.feedback,
+            submittedAt: row.submittedAt,
+          },
   };
 }
 
@@ -55,7 +56,9 @@ export async function listInterviewerConfirmedInterviews(db, campaignId, intervi
 }
 
 export async function findConfirmedInterview(db, campaignId, applicationId) {
-  const { rows: [row] } = await db.query(
+  const {
+    rows: [row],
+  } = await db.query(
     `SELECT ci.application_id AS "applicationId",
             ci.interviewer_id AS "interviewerId",
             ci.position_id AS "positionId",
@@ -85,7 +88,10 @@ export async function findConfirmedInterview(db, campaignId, applicationId) {
   };
 }
 
-export async function insertAssessment(db, { applicationId, interviewerId, score, feedback, submittedAt }) {
+export async function insertAssessment(
+  db,
+  { applicationId, interviewerId, score, feedback, submittedAt },
+) {
   await db.query(
     `INSERT INTO interview_assessments (application_id, interviewer_id, score, feedback, submitted_at)
      VALUES ($1, $2, $3, $4, $5)`,
@@ -140,8 +146,9 @@ export async function listConfirmedWithAssessments(db, campaignId) {
       applicationId: row.applicationId,
       positionTitle: row.positionTitle,
       applicantName: row.applicantName,
-      assessment: row.score === null
-        ? null
-        : { score: row.score, feedback: row.feedback, submittedAt: row.submittedAt },
+      assessment:
+        row.score === null
+          ? null
+          : { score: row.score, feedback: row.feedback, submittedAt: row.submittedAt },
     }));
 }

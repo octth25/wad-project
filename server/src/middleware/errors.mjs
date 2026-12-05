@@ -21,9 +21,15 @@ export function serializeError(error, _req, res, next) {
   if (!(error instanceof HttpError)) {
     if (error.type === "entity.too.large") {
       failure = new HttpError(413, "PAYLOAD_TOO_LARGE", "The request body is too large.");
-    } else if (error.type === "entity.parse.failed" || error.type === "request.size.invalid" ||
-        error.type === "encoding.unsupported" || error.type === "charset.unsupported") {
-      failure = new HttpError(400, "VALIDATION_ERROR", "Check the submitted fields.", { body: "Use a valid JSON object." });
+    } else if (
+      error.type === "entity.parse.failed" ||
+      error.type === "request.size.invalid" ||
+      error.type === "encoding.unsupported" ||
+      error.type === "charset.unsupported"
+    ) {
+      failure = new HttpError(400, "VALIDATION_ERROR", "Check the submitted fields.", {
+        body: "Use a valid JSON object.",
+      });
     } else if (error instanceof URIError && error.status === 400) {
       failure = new HttpError(400, "INVALID_PATH", "Use a valid URL path.");
     } else {

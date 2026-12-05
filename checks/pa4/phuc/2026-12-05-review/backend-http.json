@@ -1,0 +1,3895 @@
+{
+  "R1": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/campaign/public",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "928"
+        },
+        "body": {
+          "campaign": {
+            "id": "sab-2026",
+            "club": {
+              "id": "sab",
+              "name": "Student Activities Board — SAB"
+            },
+            "title": "SAB Recruitment 2026",
+            "opensOn": "2026-10-15",
+            "closesOn": "2026-10-30",
+            "departments": [
+              {
+                "id": "media",
+                "name": "Media & Communications",
+                "positions": [
+                  {
+                    "id": "content",
+                    "quota": 3,
+                    "title": "Content",
+                    "description": "Write student stories.",
+                    "requirements": "Clear writing."
+                  },
+                  {
+                    "id": "communications",
+                    "quota": 2,
+                    "title": "Communications",
+                    "description": "Coordinate outreach.",
+                    "requirements": "Team communication."
+                  }
+                ]
+              },
+              {
+                "id": "operations",
+                "name": "Event Operations",
+                "positions": [
+                  {
+                    "id": "events",
+                    "quota": 5,
+                    "title": "Chuyên viên Điều phối Truyền thông và Hoạt động Sinh viên",
+                    "description": "Plan campus events.",
+                    "requirements": "Organization skills."
+                  }
+                ]
+              }
+            ],
+            "description": "Join SAB to plan activities and tell student stories.",
+            "instructions": "Upload a PDF CV and write a motivation statement.",
+            "status": "Published",
+            "acceptingApplications": true
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "executive@example.test",
+          "password": "wad-hcmus2026"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "287"
+        },
+        "body": {
+          "token": "…",
+          "user": {
+            "id": "U-EXEC",
+            "name": "Nguyễn Minh Anh",
+            "email": "executive@example.test",
+            "role": "Executive"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/campaign/draft",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:exec}}"
+        },
+        "body": {
+          "id": "sab-2026",
+          "club": {
+            "id": "sab",
+            "name": "Student Activities Board — SAB"
+          },
+          "title": "Private review draft",
+          "description": "Join SAB to plan activities and tell student stories.",
+          "instructions": "Upload a PDF CV and write a motivation statement.",
+          "opensOn": "2026-10-15",
+          "closesOn": "2026-11-05",
+          "departments": [
+            {
+              "id": "media",
+              "name": "Media & Communications",
+              "positions": [
+                {
+                  "id": "content",
+                  "title": "Content",
+                  "quota": 3,
+                  "description": "Write student stories.",
+                  "requirements": "Clear writing."
+                },
+                {
+                  "id": "communications",
+                  "title": "Communications",
+                  "quota": 2,
+                  "description": "Coordinate outreach.",
+                  "requirements": "Team communication."
+                }
+              ]
+            },
+            {
+              "id": "operations",
+              "name": "Event Operations",
+              "positions": [
+                {
+                  "id": "events",
+                  "title": "Chuyên viên Điều phối Truyền thông và Hoạt động Sinh viên",
+                  "quota": 5,
+                  "description": "Plan campus events.",
+                  "requirements": "Organization skills."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "892"
+        },
+        "body": {
+          "draft": {
+            "id": "sab-2026",
+            "club": {
+              "id": "sab",
+              "name": "Student Activities Board — SAB"
+            },
+            "title": "Private review draft",
+            "description": "Join SAB to plan activities and tell student stories.",
+            "instructions": "Upload a PDF CV and write a motivation statement.",
+            "opensOn": "2026-10-15",
+            "closesOn": "2026-11-05",
+            "status": "Draft",
+            "departments": [
+              {
+                "id": "media",
+                "name": "Media & Communications",
+                "positions": [
+                  {
+                    "id": "content",
+                    "title": "Content",
+                    "description": "Write student stories.",
+                    "requirements": "Clear writing.",
+                    "quota": 3
+                  },
+                  {
+                    "id": "communications",
+                    "title": "Communications",
+                    "description": "Coordinate outreach.",
+                    "requirements": "Team communication.",
+                    "quota": 2
+                  }
+                ]
+              },
+              {
+                "id": "operations",
+                "name": "Event Operations",
+                "positions": [
+                  {
+                    "id": "events",
+                    "title": "Chuyên viên Điều phối Truyền thông và Hoạt động Sinh viên",
+                    "description": "Plan campus events.",
+                    "requirements": "Organization skills.",
+                    "quota": 5
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/campaign/publish",
+        "headers": {
+          "Authorization": "Bearer {{token:exec}}"
+        }
+      },
+      "response": {
+        "status": 400,
+        "reason": "Bad Request",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "147"
+        },
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "Check the submitted fields.",
+            "fields": {
+              "closesOn": "Close applications before the interview date."
+            }
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/campaign",
+        "headers": {
+          "Authorization": "Bearer {{token:exec}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "1993"
+        },
+        "body": {
+          "published": {
+            "id": "sab-2026",
+            "club": {
+              "id": "sab",
+              "name": "Student Activities Board — SAB"
+            },
+            "title": "SAB Recruitment 2026",
+            "opensOn": "2026-10-15",
+            "closesOn": "2026-10-30",
+            "departments": [
+              {
+                "id": "media",
+                "name": "Media & Communications",
+                "positions": [
+                  {
+                    "id": "content",
+                    "quota": 3,
+                    "title": "Content",
+                    "description": "Write student stories.",
+                    "requirements": "Clear writing."
+                  },
+                  {
+                    "id": "communications",
+                    "quota": 2,
+                    "title": "Communications",
+                    "description": "Coordinate outreach.",
+                    "requirements": "Team communication."
+                  }
+                ]
+              },
+              {
+                "id": "operations",
+                "name": "Event Operations",
+                "positions": [
+                  {
+                    "id": "events",
+                    "quota": 5,
+                    "title": "Chuyên viên Điều phối Truyền thông và Hoạt động Sinh viên",
+                    "description": "Plan campus events.",
+                    "requirements": "Organization skills."
+                  }
+                ]
+              }
+            ],
+            "description": "Join SAB to plan activities and tell student stories.",
+            "instructions": "Upload a PDF CV and write a motivation statement.",
+            "status": "Published",
+            "acceptingApplications": true
+          },
+          "draft": {
+            "id": "sab-2026",
+            "club": {
+              "id": "sab",
+              "name": "Student Activities Board — SAB"
+            },
+            "title": "Private review draft",
+            "status": "Draft",
+            "opensOn": "2026-10-15",
+            "closesOn": "2026-11-05",
+            "departments": [
+              {
+                "id": "media",
+                "name": "Media & Communications",
+                "positions": [
+                  {
+                    "id": "content",
+                    "quota": 3,
+                    "title": "Content",
+                    "description": "Write student stories.",
+                    "requirements": "Clear writing."
+                  },
+                  {
+                    "id": "communications",
+                    "quota": 2,
+                    "title": "Communications",
+                    "description": "Coordinate outreach.",
+                    "requirements": "Team communication."
+                  }
+                ]
+              },
+              {
+                "id": "operations",
+                "name": "Event Operations",
+                "positions": [
+                  {
+                    "id": "events",
+                    "quota": 5,
+                    "title": "Chuyên viên Điều phối Truyền thông và Hoạt động Sinh viên",
+                    "description": "Plan campus events.",
+                    "requirements": "Organization skills."
+                  }
+                ]
+              }
+            ],
+            "description": "Join SAB to plan activities and tell student stories.",
+            "instructions": "Upload a PDF CV and write a motivation statement."
+          },
+          "phase": "Open",
+          "now": "2026-10-16T10:00:00+07:00",
+          "canAdvance": true,
+          "club": {
+            "id": "sab",
+            "name": "Student Activities Board — SAB"
+          },
+          "interviewDate": "2026-11-05",
+          "locked": false
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/campaign/public",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "928"
+        },
+        "body": {
+          "campaign": {
+            "id": "sab-2026",
+            "club": {
+              "id": "sab",
+              "name": "Student Activities Board — SAB"
+            },
+            "title": "SAB Recruitment 2026",
+            "opensOn": "2026-10-15",
+            "closesOn": "2026-10-30",
+            "departments": [
+              {
+                "id": "media",
+                "name": "Media & Communications",
+                "positions": [
+                  {
+                    "id": "content",
+                    "quota": 3,
+                    "title": "Content",
+                    "description": "Write student stories.",
+                    "requirements": "Clear writing."
+                  },
+                  {
+                    "id": "communications",
+                    "quota": 2,
+                    "title": "Communications",
+                    "description": "Coordinate outreach.",
+                    "requirements": "Team communication."
+                  }
+                ]
+              },
+              {
+                "id": "operations",
+                "name": "Event Operations",
+                "positions": [
+                  {
+                    "id": "events",
+                    "quota": 5,
+                    "title": "Chuyên viên Điều phối Truyền thông và Hoạt động Sinh viên",
+                    "description": "Plan campus events.",
+                    "requirements": "Organization skills."
+                  }
+                ]
+              }
+            ],
+            "description": "Join SAB to plan activities and tell student stories.",
+            "instructions": "Upload a PDF CV and write a motivation statement.",
+            "status": "Published",
+            "acceptingApplications": true
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/campaign/draft",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:exec}}"
+        },
+        "body": {
+          "id": "sab-2026",
+          "club": {
+            "id": "sab",
+            "name": "Student Activities Board — SAB"
+          },
+          "title": "Private review draft",
+          "description": "Join SAB to plan activities and tell student stories.",
+          "instructions": "Upload a PDF CV and write a motivation statement.",
+          "opensOn": "2026-10-15",
+          "closesOn": "2026-10-30",
+          "departments": [
+            {
+              "id": "media",
+              "name": "Media & Communications",
+              "positions": [
+                {
+                  "id": "content",
+                  "title": "Content",
+                  "quota": 3,
+                  "description": "Write student stories.",
+                  "requirements": "Clear writing."
+                },
+                {
+                  "id": "communications",
+                  "title": "Communications",
+                  "quota": 2,
+                  "description": "Coordinate outreach.",
+                  "requirements": "Team communication."
+                }
+              ]
+            },
+            {
+              "id": "operations",
+              "name": "Event Operations",
+              "positions": [
+                {
+                  "id": "events",
+                  "title": "Chuyên viên Điều phối Truyền thông và Hoạt động Sinh viên",
+                  "quota": 5,
+                  "description": "Plan campus events.",
+                  "requirements": "Organization skills."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "892"
+        },
+        "body": {
+          "draft": {
+            "id": "sab-2026",
+            "club": {
+              "id": "sab",
+              "name": "Student Activities Board — SAB"
+            },
+            "title": "Private review draft",
+            "description": "Join SAB to plan activities and tell student stories.",
+            "instructions": "Upload a PDF CV and write a motivation statement.",
+            "opensOn": "2026-10-15",
+            "closesOn": "2026-10-30",
+            "status": "Draft",
+            "departments": [
+              {
+                "id": "media",
+                "name": "Media & Communications",
+                "positions": [
+                  {
+                    "id": "content",
+                    "title": "Content",
+                    "description": "Write student stories.",
+                    "requirements": "Clear writing.",
+                    "quota": 3
+                  },
+                  {
+                    "id": "communications",
+                    "title": "Communications",
+                    "description": "Coordinate outreach.",
+                    "requirements": "Team communication.",
+                    "quota": 2
+                  }
+                ]
+              },
+              {
+                "id": "operations",
+                "name": "Event Operations",
+                "positions": [
+                  {
+                    "id": "events",
+                    "title": "Chuyên viên Điều phối Truyền thông và Hoạt động Sinh viên",
+                    "description": "Plan campus events.",
+                    "requirements": "Organization skills.",
+                    "quota": 5
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/campaign/publish",
+        "headers": {
+          "Authorization": "Bearer {{token:exec}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "928"
+        },
+        "body": {
+          "campaign": {
+            "id": "sab-2026",
+            "club": {
+              "id": "sab",
+              "name": "Student Activities Board — SAB"
+            },
+            "title": "Private review draft",
+            "opensOn": "2026-10-15",
+            "closesOn": "2026-10-30",
+            "departments": [
+              {
+                "id": "media",
+                "name": "Media & Communications",
+                "positions": [
+                  {
+                    "id": "content",
+                    "quota": 3,
+                    "title": "Content",
+                    "description": "Write student stories.",
+                    "requirements": "Clear writing."
+                  },
+                  {
+                    "id": "communications",
+                    "quota": 2,
+                    "title": "Communications",
+                    "description": "Coordinate outreach.",
+                    "requirements": "Team communication."
+                  }
+                ]
+              },
+              {
+                "id": "operations",
+                "name": "Event Operations",
+                "positions": [
+                  {
+                    "id": "events",
+                    "quota": 5,
+                    "title": "Chuyên viên Điều phối Truyền thông và Hoạt động Sinh viên",
+                    "description": "Plan campus events.",
+                    "requirements": "Organization skills."
+                  }
+                ]
+              }
+            ],
+            "description": "Join SAB to plan activities and tell student stories.",
+            "instructions": "Upload a PDF CV and write a motivation statement.",
+            "status": "Published",
+            "acceptingApplications": true
+          }
+        }
+      }
+    }
+  ],
+  "R2": [
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "student-a@example.test",
+          "password": "wad-hcmus2026"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "303"
+        },
+        "body": {
+          "token": "…",
+          "user": {
+            "id": "U-STUDENT-A",
+            "name": "Nguyen Minh Student A",
+            "email": "student-a@example.test",
+            "role": "Applicant"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/applications",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:studentA}}"
+        },
+        "body": {
+          "positionId": "events",
+          "student": {
+            "name": "Nguyen Minh Student A",
+            "studentId": "DEMO-001",
+            "email": "student-a@example.test"
+          },
+          "motivation": "I would like to help organize campus events.",
+          "availabilityIds": [
+            "morning"
+          ],
+          "cv": {
+            "name": "demo-cv.pdf",
+            "mediaType": "application/pdf",
+            "base64": "Tm90IGEgUERG"
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "reason": "Bad Request",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "144"
+        },
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "Check the submitted fields.",
+            "fields": {
+              "cv.base64": "Upload valid base64 PDF data up to 5 MiB."
+            }
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/applications",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:studentA}}"
+        },
+        "body": {
+          "positionId": "events",
+          "student": {
+            "name": "Nguyen Minh Student A",
+            "studentId": "DEMO-001",
+            "email": "student-a@example.test"
+          },
+          "motivation": "I would like to help organize campus events.",
+          "availabilityIds": [
+            "morning"
+          ],
+          "cv": {
+            "name": "demo-cv.pdf",
+            "mediaType": "application/pdf",
+            "base64": "JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCAzMDAgMTAwXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA1IDAgUiA+PiA+PiAvQ29udGVudHMgNCAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCA1NiA+PgpzdHJlYW0KQlQgL0YxIDEyIFRmIDI0IDYwIFRkIChDbHViRmxvdyBmaWN0aW9uYWwgZGVtbyBDVikgVGogRVQKZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8IC9UeXBlIC9Gb250IC9TdWJ0eXBlIC9UeXBlMSAvQmFzZUZvbnQgL0hlbHZldGljYSA+PgplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDAzNDcgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo0MTcKJSVFT0YK"
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "reason": "Created",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "519"
+        },
+        "body": {
+          "application": {
+            "id": "A04",
+            "positionId": "events",
+            "positionTitle": "Chuyên viên Điều phối Truyền thông và Hoạt động Sinh viên",
+            "student": {
+              "name": "Nguyen Minh Student A",
+              "studentId": "DEMO-001",
+              "email": "student-a@example.test"
+            },
+            "submittedAt": "2026-10-16T10:00:00+07:00",
+            "motivation": "I would like to help organize campus events.",
+            "availabilityIds": [
+              "morning"
+            ],
+            "screeningStatus": "Pending",
+            "cv": {
+              "name": "demo-cv.pdf",
+              "mediaType": "application/pdf",
+              "size": 600
+            },
+            "interview": null,
+            "result": null
+          },
+          "existing": false
+        }
+      }
+    }
+  ],
+  "R3": [
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "student-a@example.test",
+          "password": "wad-hcmus2026"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "303"
+        },
+        "body": {
+          "token": "…",
+          "user": {
+            "id": "U-STUDENT-A",
+            "name": "Nguyen Minh Student A",
+            "email": "student-a@example.test",
+            "role": "Applicant"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/applications",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:studentA}}"
+        },
+        "body": {
+          "positionId": "content"
+        }
+      },
+      "response": {
+        "status": 409,
+        "reason": "Conflict",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "150"
+        },
+        "body": {
+          "error": {
+            "existingApplicationId": "A01",
+            "code": "APPLICATION_ALREADY_EXISTS",
+            "message": "An application already exists for this position.",
+            "fields": {}
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "executive@example.test",
+          "password": "wad-hcmus2026"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "287"
+        },
+        "body": {
+          "token": "…",
+          "user": {
+            "id": "U-EXEC",
+            "name": "Nguyễn Minh Anh",
+            "email": "executive@example.test",
+            "role": "Executive"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/demo/advance",
+        "headers": {
+          "Authorization": "Bearer {{token:exec}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "71"
+        },
+        "body": {
+          "phase": "Closed",
+          "now": "2026-10-31T00:00:00+07:00",
+          "canAdvance": false
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/applications",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:studentA}}"
+        },
+        "body": {
+          "positionId": "content"
+        }
+      },
+      "response": {
+        "status": 409,
+        "reason": "Conflict",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "150"
+        },
+        "body": {
+          "error": {
+            "existingApplicationId": "A01",
+            "code": "APPLICATION_ALREADY_EXISTS",
+            "message": "An application already exists for this position.",
+            "fields": {}
+          }
+        }
+      }
+    }
+  ],
+  "R4": [
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "executive@example.test",
+          "password": "wad-hcmus2026"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "287"
+        },
+        "body": {
+          "token": "…",
+          "user": {
+            "id": "U-EXEC",
+            "name": "Nguyễn Minh Anh",
+            "email": "executive@example.test",
+            "role": "Executive"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/applications/A02",
+        "headers": {
+          "Authorization": "Bearer {{token:exec}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "462"
+        },
+        "body": {
+          "application": {
+            "id": "A02",
+            "positionId": "communications",
+            "positionTitle": "Communications",
+            "student": {
+              "name": "Nguyen Minh Student A",
+              "studentId": "DEMO-001",
+              "email": "student-a@example.test"
+            },
+            "submittedAt": "2026-10-15T09:20:00+07:00",
+            "motivation": "I want to coordinate outreach for SAB.",
+            "availabilityIds": [
+              "morning"
+            ],
+            "screeningStatus": "Pending",
+            "cv": {
+              "name": "demo-cv.pdf",
+              "mediaType": "application/pdf",
+              "size": 600
+            },
+            "interview": null,
+            "result": null,
+            "internalNote": ""
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/screening/A01",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:exec}}"
+        },
+        "body": {
+          "decision": "Shortlisted",
+          "internalNote": "Review portfolio."
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "480"
+        },
+        "body": {
+          "application": {
+            "id": "A01",
+            "positionId": "content",
+            "positionTitle": "Content",
+            "student": {
+              "name": "Nguyen Minh Student A",
+              "studentId": "DEMO-001",
+              "email": "student-a@example.test"
+            },
+            "submittedAt": "2026-10-15T09:00:00+07:00",
+            "motivation": "I want to write stories about student activities.",
+            "availabilityIds": [
+              "morning"
+            ],
+            "screeningStatus": "Shortlisted",
+            "cv": {
+              "name": "demo-cv.pdf",
+              "mediaType": "application/pdf",
+              "size": 600
+            },
+            "interview": null,
+            "result": null,
+            "internalNote": "Review portfolio."
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/applications/A02",
+        "headers": {
+          "Authorization": "Bearer {{token:exec}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "462"
+        },
+        "body": {
+          "application": {
+            "id": "A02",
+            "positionId": "communications",
+            "positionTitle": "Communications",
+            "student": {
+              "name": "Nguyen Minh Student A",
+              "studentId": "DEMO-001",
+              "email": "student-a@example.test"
+            },
+            "submittedAt": "2026-10-15T09:20:00+07:00",
+            "motivation": "I want to coordinate outreach for SAB.",
+            "availabilityIds": [
+              "morning"
+            ],
+            "screeningStatus": "Pending",
+            "cv": {
+              "name": "demo-cv.pdf",
+              "mediaType": "application/pdf",
+              "size": 600
+            },
+            "interview": null,
+            "result": null,
+            "internalNote": ""
+          }
+        }
+      }
+    }
+  ],
+  "R5": [
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "executive@example.test",
+          "password": "wad-hcmus2026"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "287"
+        },
+        "body": {
+          "token": "…",
+          "user": {
+            "id": "U-EXEC",
+            "name": "Nguyễn Minh Anh",
+            "email": "executive@example.test",
+            "role": "Executive"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/screening/A01",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:exec}}"
+        },
+        "body": {
+          "decision": "Shortlisted"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "513"
+        },
+        "body": {
+          "application": {
+            "id": "A01",
+            "positionId": "content",
+            "positionTitle": "Content",
+            "student": {
+              "name": "Nguyen Minh Student A",
+              "studentId": "DEMO-001",
+              "email": "student-a@example.test"
+            },
+            "submittedAt": "2026-10-15T09:00:00+07:00",
+            "motivation": "I want to write stories about student activities.",
+            "availabilityIds": [
+              "morning"
+            ],
+            "screeningStatus": "Shortlisted",
+            "cv": {
+              "name": "demo-cv.pdf",
+              "mediaType": "application/pdf",
+              "size": 600
+            },
+            "interview": null,
+            "result": null,
+            "internalNote": "Executive only: review Student A's writing sample."
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/schedule/generate",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:exec}}"
+        },
+        "body": {
+          "date": "2026-11-05",
+          "startsAt": "09:00",
+          "endsAt": "11:00",
+          "duration": 20
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "493"
+        },
+        "body": {
+          "schedule": {
+            "date": "2026-11-05",
+            "startsAt": "09:00",
+            "endsAt": "11:00",
+            "duration": 20,
+            "status": "Draft",
+            "saved": false,
+            "rows": [
+              {
+                "applicationId": "A01",
+                "applicantName": "Nguyen Minh Student A",
+                "positionId": "content",
+                "positionTitle": "Content",
+                "interviewerId": "U-CONTENT",
+                "interviewerName": "Trần Bảo Ngọc",
+                "roomId": "R201",
+                "roomName": "Room 201",
+                "startsAt": "09:00",
+                "endsAt": "09:20",
+                "status": "Proposed",
+                "reason": null,
+                "conflictWith": []
+              }
+            ],
+            "counts": {
+              "proposed": 1,
+              "conflict": 0,
+              "unassigned": 0,
+              "total": 1
+            }
+          }
+        }
+      }
+    }
+  ],
+  "R6": [
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "executive@example.test",
+          "password": "wad-hcmus2026"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "287"
+        },
+        "body": {
+          "token": "…",
+          "user": {
+            "id": "U-EXEC",
+            "name": "Nguyễn Minh Anh",
+            "email": "executive@example.test",
+            "role": "Executive"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/screening/A01",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:exec}}"
+        },
+        "body": {
+          "decision": "Shortlisted"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "513"
+        },
+        "body": {
+          "application": {
+            "id": "A01",
+            "positionId": "content",
+            "positionTitle": "Content",
+            "student": {
+              "name": "Nguyen Minh Student A",
+              "studentId": "DEMO-001",
+              "email": "student-a@example.test"
+            },
+            "submittedAt": "2026-10-15T09:00:00+07:00",
+            "motivation": "I want to write stories about student activities.",
+            "availabilityIds": [
+              "morning"
+            ],
+            "screeningStatus": "Shortlisted",
+            "cv": {
+              "name": "demo-cv.pdf",
+              "mediaType": "application/pdf",
+              "size": 600
+            },
+            "interview": null,
+            "result": null,
+            "internalNote": "Executive only: review Student A's writing sample."
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/screening/A02",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:exec}}"
+        },
+        "body": {
+          "decision": "Shortlisted"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "466"
+        },
+        "body": {
+          "application": {
+            "id": "A02",
+            "positionId": "communications",
+            "positionTitle": "Communications",
+            "student": {
+              "name": "Nguyen Minh Student A",
+              "studentId": "DEMO-001",
+              "email": "student-a@example.test"
+            },
+            "submittedAt": "2026-10-15T09:20:00+07:00",
+            "motivation": "I want to coordinate outreach for SAB.",
+            "availabilityIds": [
+              "morning"
+            ],
+            "screeningStatus": "Shortlisted",
+            "cv": {
+              "name": "demo-cv.pdf",
+              "mediaType": "application/pdf",
+              "size": 600
+            },
+            "interview": null,
+            "result": null,
+            "internalNote": ""
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/schedule/generate",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:exec}}"
+        },
+        "body": {
+          "date": "2026-11-05",
+          "startsAt": "09:00",
+          "endsAt": "11:00",
+          "duration": 20
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "812"
+        },
+        "body": {
+          "schedule": {
+            "date": "2026-11-05",
+            "startsAt": "09:00",
+            "endsAt": "11:00",
+            "duration": 20,
+            "status": "Draft",
+            "saved": false,
+            "rows": [
+              {
+                "applicationId": "A01",
+                "applicantName": "Nguyen Minh Student A",
+                "positionId": "content",
+                "positionTitle": "Content",
+                "interviewerId": "U-CONTENT",
+                "interviewerName": "Trần Bảo Ngọc",
+                "roomId": "R201",
+                "roomName": "Room 201",
+                "startsAt": "09:00",
+                "endsAt": "09:20",
+                "status": "Proposed",
+                "reason": null,
+                "conflictWith": []
+              },
+              {
+                "applicationId": "A02",
+                "applicantName": "Nguyen Minh Student A",
+                "positionId": "communications",
+                "positionTitle": "Communications",
+                "interviewerId": "U-COMMS",
+                "interviewerName": "Phạm Đức Tùng",
+                "roomId": "R201",
+                "roomName": "Room 201",
+                "startsAt": "09:20",
+                "endsAt": "09:40",
+                "status": "Proposed",
+                "reason": null,
+                "conflictWith": []
+              }
+            ],
+            "counts": {
+              "proposed": 2,
+              "conflict": 0,
+              "unassigned": 0,
+              "total": 2
+            }
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/schedule/assignments/A02",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:exec}}"
+        },
+        "body": {
+          "interviewerId": "U-COMMS",
+          "roomId": "R202",
+          "startsAt": "09:00"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "862"
+        },
+        "body": {
+          "schedule": {
+            "date": "2026-11-05",
+            "startsAt": "09:00",
+            "endsAt": "11:00",
+            "duration": 20,
+            "status": "Draft",
+            "saved": false,
+            "rows": [
+              {
+                "applicationId": "A01",
+                "applicantName": "Nguyen Minh Student A",
+                "positionId": "content",
+                "positionTitle": "Content",
+                "interviewerId": "U-CONTENT",
+                "interviewerName": "Trần Bảo Ngọc",
+                "roomId": "R201",
+                "roomName": "Room 201",
+                "startsAt": "09:00",
+                "endsAt": "09:20",
+                "status": "Conflict",
+                "reason": "Overlapping applicant.",
+                "conflictWith": [
+                  "A02"
+                ]
+              },
+              {
+                "applicationId": "A02",
+                "applicantName": "Nguyen Minh Student A",
+                "positionId": "communications",
+                "positionTitle": "Communications",
+                "interviewerId": "U-COMMS",
+                "interviewerName": "Phạm Đức Tùng",
+                "roomId": "R202",
+                "roomName": "Room 202",
+                "startsAt": "09:00",
+                "endsAt": "09:20",
+                "status": "Conflict",
+                "reason": "Overlapping applicant.",
+                "conflictWith": [
+                  "A01"
+                ]
+              }
+            ],
+            "counts": {
+              "proposed": 0,
+              "conflict": 2,
+              "unassigned": 0,
+              "total": 2
+            }
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/schedule/assignments/A02",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:exec}}"
+        },
+        "body": {
+          "interviewerId": "U-COMMS",
+          "roomId": "R202",
+          "startsAt": "09:20"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "812"
+        },
+        "body": {
+          "schedule": {
+            "date": "2026-11-05",
+            "startsAt": "09:00",
+            "endsAt": "11:00",
+            "duration": 20,
+            "status": "Draft",
+            "saved": false,
+            "rows": [
+              {
+                "applicationId": "A01",
+                "applicantName": "Nguyen Minh Student A",
+                "positionId": "content",
+                "positionTitle": "Content",
+                "interviewerId": "U-CONTENT",
+                "interviewerName": "Trần Bảo Ngọc",
+                "roomId": "R201",
+                "roomName": "Room 201",
+                "startsAt": "09:00",
+                "endsAt": "09:20",
+                "status": "Proposed",
+                "reason": null,
+                "conflictWith": []
+              },
+              {
+                "applicationId": "A02",
+                "applicantName": "Nguyen Minh Student A",
+                "positionId": "communications",
+                "positionTitle": "Communications",
+                "interviewerId": "U-COMMS",
+                "interviewerName": "Phạm Đức Tùng",
+                "roomId": "R202",
+                "roomName": "Room 202",
+                "startsAt": "09:20",
+                "endsAt": "09:40",
+                "status": "Proposed",
+                "reason": null,
+                "conflictWith": []
+              }
+            ],
+            "counts": {
+              "proposed": 2,
+              "conflict": 0,
+              "unassigned": 0,
+              "total": 2
+            }
+          }
+        }
+      }
+    }
+  ],
+  "R7": [
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "executive@example.test",
+          "password": "wad-hcmus2026"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "287"
+        },
+        "body": {
+          "token": "…",
+          "user": {
+            "id": "U-EXEC",
+            "name": "Nguyễn Minh Anh",
+            "email": "executive@example.test",
+            "role": "Executive"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/screening/A01",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:exec}}"
+        },
+        "body": {
+          "decision": "Shortlisted"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "513"
+        },
+        "body": {
+          "application": {
+            "id": "A01",
+            "positionId": "content",
+            "positionTitle": "Content",
+            "student": {
+              "name": "Nguyen Minh Student A",
+              "studentId": "DEMO-001",
+              "email": "student-a@example.test"
+            },
+            "submittedAt": "2026-10-15T09:00:00+07:00",
+            "motivation": "I want to write stories about student activities.",
+            "availabilityIds": [
+              "morning"
+            ],
+            "screeningStatus": "Shortlisted",
+            "cv": {
+              "name": "demo-cv.pdf",
+              "mediaType": "application/pdf",
+              "size": 600
+            },
+            "interview": null,
+            "result": null,
+            "internalNote": "Executive only: review Student A's writing sample."
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/screening/A02",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:exec}}"
+        },
+        "body": {
+          "decision": "Rejected"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "463"
+        },
+        "body": {
+          "application": {
+            "id": "A02",
+            "positionId": "communications",
+            "positionTitle": "Communications",
+            "student": {
+              "name": "Nguyen Minh Student A",
+              "studentId": "DEMO-001",
+              "email": "student-a@example.test"
+            },
+            "submittedAt": "2026-10-15T09:20:00+07:00",
+            "motivation": "I want to coordinate outreach for SAB.",
+            "availabilityIds": [
+              "morning"
+            ],
+            "screeningStatus": "Rejected",
+            "cv": {
+              "name": "demo-cv.pdf",
+              "mediaType": "application/pdf",
+              "size": 600
+            },
+            "interview": null,
+            "result": null,
+            "internalNote": ""
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/schedule/generate",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:exec}}"
+        },
+        "body": {
+          "date": "2026-11-05",
+          "startsAt": "09:00",
+          "endsAt": "11:00",
+          "duration": 20
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "493"
+        },
+        "body": {
+          "schedule": {
+            "date": "2026-11-05",
+            "startsAt": "09:00",
+            "endsAt": "11:00",
+            "duration": 20,
+            "status": "Draft",
+            "saved": false,
+            "rows": [
+              {
+                "applicationId": "A01",
+                "applicantName": "Nguyen Minh Student A",
+                "positionId": "content",
+                "positionTitle": "Content",
+                "interviewerId": "U-CONTENT",
+                "interviewerName": "Trần Bảo Ngọc",
+                "roomId": "R201",
+                "roomName": "Room 201",
+                "startsAt": "09:00",
+                "endsAt": "09:20",
+                "status": "Proposed",
+                "reason": null,
+                "conflictWith": []
+              }
+            ],
+            "counts": {
+              "proposed": 1,
+              "conflict": 0,
+              "unassigned": 0,
+              "total": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/schedule/save",
+        "headers": {
+          "Authorization": "Bearer {{token:exec}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "492"
+        },
+        "body": {
+          "schedule": {
+            "date": "2026-11-05",
+            "startsAt": "09:00",
+            "endsAt": "11:00",
+            "duration": 20,
+            "status": "Draft",
+            "saved": true,
+            "rows": [
+              {
+                "applicationId": "A01",
+                "applicantName": "Nguyen Minh Student A",
+                "positionId": "content",
+                "positionTitle": "Content",
+                "interviewerId": "U-CONTENT",
+                "interviewerName": "Trần Bảo Ngọc",
+                "roomId": "R201",
+                "roomName": "Room 201",
+                "startsAt": "09:00",
+                "endsAt": "09:20",
+                "status": "Proposed",
+                "reason": null,
+                "conflictWith": []
+              }
+            ],
+            "counts": {
+              "proposed": 1,
+              "conflict": 0,
+              "unassigned": 0,
+              "total": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/demo/advance",
+        "headers": {
+          "Authorization": "Bearer {{token:exec}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "71"
+        },
+        "body": {
+          "phase": "Closed",
+          "now": "2026-10-31T00:00:00+07:00",
+          "canAdvance": false
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/schedule/confirm",
+        "headers": {
+          "Authorization": "Bearer {{token:exec}}"
+        }
+      },
+      "response": {
+        "status": 409,
+        "reason": "Conflict",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "136"
+        },
+        "body": {
+          "error": {
+            "applicationIds": [
+              "A03"
+            ],
+            "code": "CONFIRMATION_BLOCKED",
+            "message": "Review every application before confirmation.",
+            "fields": {}
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/screening/A03",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:exec}}"
+        },
+        "body": {
+          "decision": "Rejected"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "465"
+        },
+        "body": {
+          "application": {
+            "id": "A03",
+            "positionId": "content",
+            "positionTitle": "Content",
+            "student": {
+              "name": "Nguyen Minh Student B",
+              "studentId": "DEMO-002",
+              "email": "student-b@example.test"
+            },
+            "submittedAt": "2026-10-15T09:40:00+07:00",
+            "motivation": "I want to contribute interviews to the SAB newsletter.",
+            "availabilityIds": [
+              "morning"
+            ],
+            "screeningStatus": "Rejected",
+            "cv": {
+              "name": "demo-cv.pdf",
+              "mediaType": "application/pdf",
+              "size": 600
+            },
+            "interview": null,
+            "result": null,
+            "internalNote": ""
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/schedule/generate",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:exec}}"
+        },
+        "body": {
+          "date": "2026-11-05",
+          "startsAt": "09:00",
+          "endsAt": "11:00",
+          "duration": 20
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "493"
+        },
+        "body": {
+          "schedule": {
+            "date": "2026-11-05",
+            "startsAt": "09:00",
+            "endsAt": "11:00",
+            "duration": 20,
+            "status": "Draft",
+            "saved": false,
+            "rows": [
+              {
+                "applicationId": "A01",
+                "applicantName": "Nguyen Minh Student A",
+                "positionId": "content",
+                "positionTitle": "Content",
+                "interviewerId": "U-CONTENT",
+                "interviewerName": "Trần Bảo Ngọc",
+                "roomId": "R201",
+                "roomName": "Room 201",
+                "startsAt": "09:00",
+                "endsAt": "09:20",
+                "status": "Proposed",
+                "reason": null,
+                "conflictWith": []
+              }
+            ],
+            "counts": {
+              "proposed": 1,
+              "conflict": 0,
+              "unassigned": 0,
+              "total": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/schedule/save",
+        "headers": {
+          "Authorization": "Bearer {{token:exec}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "492"
+        },
+        "body": {
+          "schedule": {
+            "date": "2026-11-05",
+            "startsAt": "09:00",
+            "endsAt": "11:00",
+            "duration": 20,
+            "status": "Draft",
+            "saved": true,
+            "rows": [
+              {
+                "applicationId": "A01",
+                "applicantName": "Nguyen Minh Student A",
+                "positionId": "content",
+                "positionTitle": "Content",
+                "interviewerId": "U-CONTENT",
+                "interviewerName": "Trần Bảo Ngọc",
+                "roomId": "R201",
+                "roomName": "Room 201",
+                "startsAt": "09:00",
+                "endsAt": "09:20",
+                "status": "Proposed",
+                "reason": null,
+                "conflictWith": []
+              }
+            ],
+            "counts": {
+              "proposed": 1,
+              "conflict": 0,
+              "unassigned": 0,
+              "total": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/schedule/confirm",
+        "headers": {
+          "Authorization": "Bearer {{token:exec}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "496"
+        },
+        "body": {
+          "schedule": {
+            "date": "2026-11-05",
+            "startsAt": "09:00",
+            "endsAt": "11:00",
+            "duration": 20,
+            "status": "Confirmed",
+            "saved": true,
+            "rows": [
+              {
+                "applicationId": "A01",
+                "applicantName": "Nguyen Minh Student A",
+                "positionId": "content",
+                "positionTitle": "Content",
+                "interviewerId": "U-CONTENT",
+                "interviewerName": "Trần Bảo Ngọc",
+                "roomId": "R201",
+                "roomName": "Room 201",
+                "startsAt": "09:00",
+                "endsAt": "09:20",
+                "status": "Proposed",
+                "reason": null,
+                "conflictWith": []
+              }
+            ],
+            "counts": {
+              "proposed": 1,
+              "conflict": 0,
+              "unassigned": 0,
+              "total": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/screening/A01",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:exec}}"
+        },
+        "body": {
+          "decision": "Rejected"
+        }
+      },
+      "response": {
+        "status": 409,
+        "reason": "Conflict",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "107"
+        },
+        "body": {
+          "error": {
+            "code": "SCHEDULE_LOCKED",
+            "message": "The confirmed interview schedule is read-only.",
+            "fields": {}
+          }
+        }
+      }
+    }
+  ],
+  "R8": [
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "executive@example.test",
+          "password": "wad-hcmus2026"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "287"
+        },
+        "body": {
+          "token": "…",
+          "user": {
+            "id": "U-EXEC",
+            "name": "Nguyễn Minh Anh",
+            "email": "executive@example.test",
+            "role": "Executive"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/screening/A01",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:exec}}"
+        },
+        "body": {
+          "decision": "Shortlisted"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "513"
+        },
+        "body": {
+          "application": {
+            "id": "A01",
+            "positionId": "content",
+            "positionTitle": "Content",
+            "student": {
+              "name": "Nguyen Minh Student A",
+              "studentId": "DEMO-001",
+              "email": "student-a@example.test"
+            },
+            "submittedAt": "2026-10-15T09:00:00+07:00",
+            "motivation": "I want to write stories about student activities.",
+            "availabilityIds": [
+              "morning"
+            ],
+            "screeningStatus": "Shortlisted",
+            "cv": {
+              "name": "demo-cv.pdf",
+              "mediaType": "application/pdf",
+              "size": 600
+            },
+            "interview": null,
+            "result": null,
+            "internalNote": "Executive only: review Student A's writing sample."
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/screening/A02",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:exec}}"
+        },
+        "body": {
+          "decision": "Shortlisted"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "466"
+        },
+        "body": {
+          "application": {
+            "id": "A02",
+            "positionId": "communications",
+            "positionTitle": "Communications",
+            "student": {
+              "name": "Nguyen Minh Student A",
+              "studentId": "DEMO-001",
+              "email": "student-a@example.test"
+            },
+            "submittedAt": "2026-10-15T09:20:00+07:00",
+            "motivation": "I want to coordinate outreach for SAB.",
+            "availabilityIds": [
+              "morning"
+            ],
+            "screeningStatus": "Shortlisted",
+            "cv": {
+              "name": "demo-cv.pdf",
+              "mediaType": "application/pdf",
+              "size": 600
+            },
+            "interview": null,
+            "result": null,
+            "internalNote": ""
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/screening/A03",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:exec}}"
+        },
+        "body": {
+          "decision": "Rejected"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "465"
+        },
+        "body": {
+          "application": {
+            "id": "A03",
+            "positionId": "content",
+            "positionTitle": "Content",
+            "student": {
+              "name": "Nguyen Minh Student B",
+              "studentId": "DEMO-002",
+              "email": "student-b@example.test"
+            },
+            "submittedAt": "2026-10-15T09:40:00+07:00",
+            "motivation": "I want to contribute interviews to the SAB newsletter.",
+            "availabilityIds": [
+              "morning"
+            ],
+            "screeningStatus": "Rejected",
+            "cv": {
+              "name": "demo-cv.pdf",
+              "mediaType": "application/pdf",
+              "size": 600
+            },
+            "interview": null,
+            "result": null,
+            "internalNote": ""
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/schedule/generate",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:exec}}"
+        },
+        "body": {
+          "date": "2026-11-05",
+          "startsAt": "09:00",
+          "endsAt": "11:00",
+          "duration": 20
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "812"
+        },
+        "body": {
+          "schedule": {
+            "date": "2026-11-05",
+            "startsAt": "09:00",
+            "endsAt": "11:00",
+            "duration": 20,
+            "status": "Draft",
+            "saved": false,
+            "rows": [
+              {
+                "applicationId": "A01",
+                "applicantName": "Nguyen Minh Student A",
+                "positionId": "content",
+                "positionTitle": "Content",
+                "interviewerId": "U-CONTENT",
+                "interviewerName": "Trần Bảo Ngọc",
+                "roomId": "R201",
+                "roomName": "Room 201",
+                "startsAt": "09:00",
+                "endsAt": "09:20",
+                "status": "Proposed",
+                "reason": null,
+                "conflictWith": []
+              },
+              {
+                "applicationId": "A02",
+                "applicantName": "Nguyen Minh Student A",
+                "positionId": "communications",
+                "positionTitle": "Communications",
+                "interviewerId": "U-COMMS",
+                "interviewerName": "Phạm Đức Tùng",
+                "roomId": "R201",
+                "roomName": "Room 201",
+                "startsAt": "09:20",
+                "endsAt": "09:40",
+                "status": "Proposed",
+                "reason": null,
+                "conflictWith": []
+              }
+            ],
+            "counts": {
+              "proposed": 2,
+              "conflict": 0,
+              "unassigned": 0,
+              "total": 2
+            }
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/schedule/assignments/A02",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:exec}}"
+        },
+        "body": {
+          "interviewerId": "U-COMMS",
+          "roomId": "R202",
+          "startsAt": "09:20"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "812"
+        },
+        "body": {
+          "schedule": {
+            "date": "2026-11-05",
+            "startsAt": "09:00",
+            "endsAt": "11:00",
+            "duration": 20,
+            "status": "Draft",
+            "saved": false,
+            "rows": [
+              {
+                "applicationId": "A01",
+                "applicantName": "Nguyen Minh Student A",
+                "positionId": "content",
+                "positionTitle": "Content",
+                "interviewerId": "U-CONTENT",
+                "interviewerName": "Trần Bảo Ngọc",
+                "roomId": "R201",
+                "roomName": "Room 201",
+                "startsAt": "09:00",
+                "endsAt": "09:20",
+                "status": "Proposed",
+                "reason": null,
+                "conflictWith": []
+              },
+              {
+                "applicationId": "A02",
+                "applicantName": "Nguyen Minh Student A",
+                "positionId": "communications",
+                "positionTitle": "Communications",
+                "interviewerId": "U-COMMS",
+                "interviewerName": "Phạm Đức Tùng",
+                "roomId": "R202",
+                "roomName": "Room 202",
+                "startsAt": "09:20",
+                "endsAt": "09:40",
+                "status": "Proposed",
+                "reason": null,
+                "conflictWith": []
+              }
+            ],
+            "counts": {
+              "proposed": 2,
+              "conflict": 0,
+              "unassigned": 0,
+              "total": 2
+            }
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/schedule/save",
+        "headers": {
+          "Authorization": "Bearer {{token:exec}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "811"
+        },
+        "body": {
+          "schedule": {
+            "date": "2026-11-05",
+            "startsAt": "09:00",
+            "endsAt": "11:00",
+            "duration": 20,
+            "status": "Draft",
+            "saved": true,
+            "rows": [
+              {
+                "applicationId": "A01",
+                "applicantName": "Nguyen Minh Student A",
+                "positionId": "content",
+                "positionTitle": "Content",
+                "interviewerId": "U-CONTENT",
+                "interviewerName": "Trần Bảo Ngọc",
+                "roomId": "R201",
+                "roomName": "Room 201",
+                "startsAt": "09:00",
+                "endsAt": "09:20",
+                "status": "Proposed",
+                "reason": null,
+                "conflictWith": []
+              },
+              {
+                "applicationId": "A02",
+                "applicantName": "Nguyen Minh Student A",
+                "positionId": "communications",
+                "positionTitle": "Communications",
+                "interviewerId": "U-COMMS",
+                "interviewerName": "Phạm Đức Tùng",
+                "roomId": "R202",
+                "roomName": "Room 202",
+                "startsAt": "09:20",
+                "endsAt": "09:40",
+                "status": "Proposed",
+                "reason": null,
+                "conflictWith": []
+              }
+            ],
+            "counts": {
+              "proposed": 2,
+              "conflict": 0,
+              "unassigned": 0,
+              "total": 2
+            }
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/demo/advance",
+        "headers": {
+          "Authorization": "Bearer {{token:exec}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "71"
+        },
+        "body": {
+          "phase": "Closed",
+          "now": "2026-10-31T00:00:00+07:00",
+          "canAdvance": false
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/schedule/confirm",
+        "headers": {
+          "Authorization": "Bearer {{token:exec}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "815"
+        },
+        "body": {
+          "schedule": {
+            "date": "2026-11-05",
+            "startsAt": "09:00",
+            "endsAt": "11:00",
+            "duration": 20,
+            "status": "Confirmed",
+            "saved": true,
+            "rows": [
+              {
+                "applicationId": "A01",
+                "applicantName": "Nguyen Minh Student A",
+                "positionId": "content",
+                "positionTitle": "Content",
+                "interviewerId": "U-CONTENT",
+                "interviewerName": "Trần Bảo Ngọc",
+                "roomId": "R201",
+                "roomName": "Room 201",
+                "startsAt": "09:00",
+                "endsAt": "09:20",
+                "status": "Proposed",
+                "reason": null,
+                "conflictWith": []
+              },
+              {
+                "applicationId": "A02",
+                "applicantName": "Nguyen Minh Student A",
+                "positionId": "communications",
+                "positionTitle": "Communications",
+                "interviewerId": "U-COMMS",
+                "interviewerName": "Phạm Đức Tùng",
+                "roomId": "R202",
+                "roomName": "Room 202",
+                "startsAt": "09:20",
+                "endsAt": "09:40",
+                "status": "Proposed",
+                "reason": null,
+                "conflictWith": []
+              }
+            ],
+            "counts": {
+              "proposed": 2,
+              "conflict": 0,
+              "unassigned": 0,
+              "total": 2
+            }
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "interviewer-content@example.test",
+          "password": "wad-hcmus2026"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "311"
+        },
+        "body": {
+          "token": "…",
+          "user": {
+            "id": "U-CONTENT",
+            "name": "Trần Bảo Ngọc",
+            "email": "interviewer-content@example.test",
+            "role": "Interviewer"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/interviews/A01/assessment",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:int-content}}"
+        },
+        "body": {
+          "score": 5,
+          "feedback": "Strong preparation."
+        }
+      },
+      "response": {
+        "status": 409,
+        "reason": "Conflict",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "106"
+        },
+        "body": {
+          "error": {
+            "code": "INTERVIEW_NOT_FINISHED",
+            "message": "Wait until the interview has finished.",
+            "fields": {}
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/demo/advance",
+        "headers": {
+          "Authorization": "Bearer {{token:exec}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "78"
+        },
+        "body": {
+          "phase": "PostInterview",
+          "now": "2026-11-06T00:00:00+07:00",
+          "canAdvance": false
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/interviews/A01/assessment",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:int-content}}"
+        },
+        "body": {
+          "score": 5,
+          "feedback": "Strong preparation."
+        }
+      },
+      "response": {
+        "status": 201,
+        "reason": "Created",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "400"
+        },
+        "body": {
+          "interview": {
+            "id": "A01",
+            "applicationId": "A01",
+            "positionId": "content",
+            "positionTitle": "Content",
+            "applicantName": "Nguyen Minh Student A",
+            "date": "2026-11-05",
+            "startsAt": "09:00",
+            "endsAt": "09:20",
+            "roomId": "R201",
+            "roomName": "Room 201",
+            "cv": {
+              "name": "demo-cv.pdf",
+              "mediaType": "application/pdf",
+              "size": 600
+            },
+            "assessment": {
+              "score": 5,
+              "feedback": "Strong preparation.",
+              "submittedAt": "2026-11-06T00:00:00+07:00"
+            }
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/interviews/A01/assessment",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:int-content}}"
+        },
+        "body": {
+          "score": 5,
+          "feedback": "Strong preparation."
+        }
+      },
+      "response": {
+        "status": 409,
+        "reason": "Conflict",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "104"
+        },
+        "body": {
+          "error": {
+            "code": "ASSESSMENT_EXISTS",
+            "message": "An assessment has already been submitted.",
+            "fields": {}
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/results/A01",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:exec}}"
+        },
+        "body": {
+          "decision": "Pass"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "237"
+        },
+        "body": {
+          "result": {
+            "applicationId": "A01",
+            "positionTitle": "Content",
+            "applicantName": "Nguyen Minh Student A",
+            "assessment": {
+              "score": 5,
+              "feedback": "Strong preparation.",
+              "submittedAt": "2026-11-06T00:00:00+07:00"
+            },
+            "decision": "Pass",
+            "publishedAt": null
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "student-a@example.test",
+          "password": "wad-hcmus2026"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "303"
+        },
+        "body": {
+          "token": "…",
+          "user": {
+            "id": "U-STUDENT-A",
+            "name": "Nguyen Minh Student A",
+            "email": "student-a@example.test",
+            "role": "Applicant"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/notifications",
+        "headers": {
+          "Authorization": "Bearer {{token:studentA}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "20"
+        },
+        "body": {
+          "notifications": []
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/applications/A01/result/publish",
+        "headers": {
+          "Authorization": "Bearer {{token:exec}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "260"
+        },
+        "body": {
+          "result": {
+            "applicationId": "A01",
+            "positionTitle": "Content",
+            "applicantName": "Nguyen Minh Student A",
+            "assessment": {
+              "score": 5,
+              "feedback": "Strong preparation.",
+              "submittedAt": "2026-11-06T00:00:00+07:00"
+            },
+            "decision": "Pass",
+            "publishedAt": "2026-11-06T00:00:00+07:00"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/applications/A01/result/publish",
+        "headers": {
+          "Authorization": "Bearer {{token:exec}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "260"
+        },
+        "body": {
+          "result": {
+            "applicationId": "A01",
+            "positionTitle": "Content",
+            "applicantName": "Nguyen Minh Student A",
+            "assessment": {
+              "score": 5,
+              "feedback": "Strong preparation.",
+              "submittedAt": "2026-11-06T00:00:00+07:00"
+            },
+            "decision": "Pass",
+            "publishedAt": "2026-11-06T00:00:00+07:00"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/notifications",
+        "headers": {
+          "Authorization": "Bearer {{token:studentA}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "140"
+        },
+        "body": {
+          "notifications": [
+            {
+              "id": "N-A01",
+              "applicationId": "A01",
+              "positionTitle": "Content",
+              "result": "Pass",
+              "publishedAt": "2026-11-06T00:00:00+07:00"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "student-b@example.test",
+          "password": "wad-hcmus2026"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "303"
+        },
+        "body": {
+          "token": "…",
+          "user": {
+            "id": "U-STUDENT-B",
+            "name": "Nguyen Minh Student B",
+            "email": "student-b@example.test",
+            "role": "Applicant"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/notifications",
+        "headers": {
+          "Authorization": "Bearer {{token:studentB}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "20"
+        },
+        "body": {
+          "notifications": []
+        }
+      }
+    }
+  ],
+  "S1": [
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "probe'o@example.test",
+          "password": "wad-hcmus2026"
+        }
+      },
+      "response": {
+        "status": 401,
+        "reason": "Unauthorized",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "94"
+        },
+        "body": {
+          "error": {
+            "code": "INVALID_CREDENTIALS",
+            "message": "Check the email and password.",
+            "fields": {}
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "executive@example.test",
+          "password": "wad-hcmus2026"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "287"
+        },
+        "body": {
+          "token": "…",
+          "user": {
+            "id": "U-EXEC",
+            "name": "Nguyễn Minh Anh",
+            "email": "executive@example.test",
+            "role": "Executive"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "headers": {
+          "Authorization": "Bearer {{token:exec}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "103"
+        },
+        "body": {
+          "user": {
+            "id": "U-EXEC",
+            "name": "Nguyễn Minh Anh",
+            "email": "executive@example.test",
+            "role": "Executive"
+          }
+        }
+      }
+    }
+  ],
+  "S3": [
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "headers": {
+          "Origin": "https://outside.example.test",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "executive@example.test",
+          "password": "wad-hcmus2026"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "287"
+        },
+        "body": {
+          "token": "…",
+          "user": {
+            "id": "U-EXEC",
+            "name": "Nguyễn Minh Anh",
+            "email": "executive@example.test",
+            "role": "Executive"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "OPTIONS",
+        "path": "/api/auth/me",
+        "headers": {
+          "Origin": "https://outside.example.test",
+          "Access-Control-Request-Method": "GET",
+          "Access-Control-Request-Headers": "authorization"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "text/plain",
+          "Content-Length": "9"
+        },
+        "body": {
+          "bytes": 9,
+          "sha256": "b260c335076ebc2e0259902caa793862305650f5e5e41b53abcd28684589f314",
+          "base64": "R0VULCBIRUFE"
+        }
+      }
+    }
+  ],
+  "S4": [
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "executive@example.test",
+          "password": "wad-hcmus2026"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "287"
+        },
+        "body": {
+          "token": "…",
+          "user": {
+            "id": "U-EXEC",
+            "name": "Nguyễn Minh Anh",
+            "email": "executive@example.test",
+            "role": "Executive"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/screening/A01",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:exec}}"
+        },
+        "body": {
+          "decision": "Shortlisted"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "513"
+        },
+        "body": {
+          "application": {
+            "id": "A01",
+            "positionId": "content",
+            "positionTitle": "Content",
+            "student": {
+              "name": "Nguyen Minh Student A",
+              "studentId": "DEMO-001",
+              "email": "student-a@example.test"
+            },
+            "submittedAt": "2026-10-15T09:00:00+07:00",
+            "motivation": "I want to write stories about student activities.",
+            "availabilityIds": [
+              "morning"
+            ],
+            "screeningStatus": "Shortlisted",
+            "cv": {
+              "name": "demo-cv.pdf",
+              "mediaType": "application/pdf",
+              "size": 600
+            },
+            "interview": null,
+            "result": null,
+            "internalNote": "Executive only: review Student A's writing sample."
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/screening/A02",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:exec}}"
+        },
+        "body": {
+          "decision": "Shortlisted"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "466"
+        },
+        "body": {
+          "application": {
+            "id": "A02",
+            "positionId": "communications",
+            "positionTitle": "Communications",
+            "student": {
+              "name": "Nguyen Minh Student A",
+              "studentId": "DEMO-001",
+              "email": "student-a@example.test"
+            },
+            "submittedAt": "2026-10-15T09:20:00+07:00",
+            "motivation": "I want to coordinate outreach for SAB.",
+            "availabilityIds": [
+              "morning"
+            ],
+            "screeningStatus": "Shortlisted",
+            "cv": {
+              "name": "demo-cv.pdf",
+              "mediaType": "application/pdf",
+              "size": 600
+            },
+            "interview": null,
+            "result": null,
+            "internalNote": ""
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/screening/A03",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:exec}}"
+        },
+        "body": {
+          "decision": "Rejected"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "465"
+        },
+        "body": {
+          "application": {
+            "id": "A03",
+            "positionId": "content",
+            "positionTitle": "Content",
+            "student": {
+              "name": "Nguyen Minh Student B",
+              "studentId": "DEMO-002",
+              "email": "student-b@example.test"
+            },
+            "submittedAt": "2026-10-15T09:40:00+07:00",
+            "motivation": "I want to contribute interviews to the SAB newsletter.",
+            "availabilityIds": [
+              "morning"
+            ],
+            "screeningStatus": "Rejected",
+            "cv": {
+              "name": "demo-cv.pdf",
+              "mediaType": "application/pdf",
+              "size": 600
+            },
+            "interview": null,
+            "result": null,
+            "internalNote": ""
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/schedule/generate",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:exec}}"
+        },
+        "body": {
+          "date": "2026-11-05",
+          "startsAt": "09:00",
+          "endsAt": "11:00",
+          "duration": 20
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "812"
+        },
+        "body": {
+          "schedule": {
+            "date": "2026-11-05",
+            "startsAt": "09:00",
+            "endsAt": "11:00",
+            "duration": 20,
+            "status": "Draft",
+            "saved": false,
+            "rows": [
+              {
+                "applicationId": "A01",
+                "applicantName": "Nguyen Minh Student A",
+                "positionId": "content",
+                "positionTitle": "Content",
+                "interviewerId": "U-CONTENT",
+                "interviewerName": "Trần Bảo Ngọc",
+                "roomId": "R201",
+                "roomName": "Room 201",
+                "startsAt": "09:00",
+                "endsAt": "09:20",
+                "status": "Proposed",
+                "reason": null,
+                "conflictWith": []
+              },
+              {
+                "applicationId": "A02",
+                "applicantName": "Nguyen Minh Student A",
+                "positionId": "communications",
+                "positionTitle": "Communications",
+                "interviewerId": "U-COMMS",
+                "interviewerName": "Phạm Đức Tùng",
+                "roomId": "R201",
+                "roomName": "Room 201",
+                "startsAt": "09:20",
+                "endsAt": "09:40",
+                "status": "Proposed",
+                "reason": null,
+                "conflictWith": []
+              }
+            ],
+            "counts": {
+              "proposed": 2,
+              "conflict": 0,
+              "unassigned": 0,
+              "total": 2
+            }
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/schedule/assignments/A02",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:exec}}"
+        },
+        "body": {
+          "interviewerId": "U-COMMS",
+          "roomId": "R202",
+          "startsAt": "09:20"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "812"
+        },
+        "body": {
+          "schedule": {
+            "date": "2026-11-05",
+            "startsAt": "09:00",
+            "endsAt": "11:00",
+            "duration": 20,
+            "status": "Draft",
+            "saved": false,
+            "rows": [
+              {
+                "applicationId": "A01",
+                "applicantName": "Nguyen Minh Student A",
+                "positionId": "content",
+                "positionTitle": "Content",
+                "interviewerId": "U-CONTENT",
+                "interviewerName": "Trần Bảo Ngọc",
+                "roomId": "R201",
+                "roomName": "Room 201",
+                "startsAt": "09:00",
+                "endsAt": "09:20",
+                "status": "Proposed",
+                "reason": null,
+                "conflictWith": []
+              },
+              {
+                "applicationId": "A02",
+                "applicantName": "Nguyen Minh Student A",
+                "positionId": "communications",
+                "positionTitle": "Communications",
+                "interviewerId": "U-COMMS",
+                "interviewerName": "Phạm Đức Tùng",
+                "roomId": "R202",
+                "roomName": "Room 202",
+                "startsAt": "09:20",
+                "endsAt": "09:40",
+                "status": "Proposed",
+                "reason": null,
+                "conflictWith": []
+              }
+            ],
+            "counts": {
+              "proposed": 2,
+              "conflict": 0,
+              "unassigned": 0,
+              "total": 2
+            }
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/schedule/save",
+        "headers": {
+          "Authorization": "Bearer {{token:exec}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "811"
+        },
+        "body": {
+          "schedule": {
+            "date": "2026-11-05",
+            "startsAt": "09:00",
+            "endsAt": "11:00",
+            "duration": 20,
+            "status": "Draft",
+            "saved": true,
+            "rows": [
+              {
+                "applicationId": "A01",
+                "applicantName": "Nguyen Minh Student A",
+                "positionId": "content",
+                "positionTitle": "Content",
+                "interviewerId": "U-CONTENT",
+                "interviewerName": "Trần Bảo Ngọc",
+                "roomId": "R201",
+                "roomName": "Room 201",
+                "startsAt": "09:00",
+                "endsAt": "09:20",
+                "status": "Proposed",
+                "reason": null,
+                "conflictWith": []
+              },
+              {
+                "applicationId": "A02",
+                "applicantName": "Nguyen Minh Student A",
+                "positionId": "communications",
+                "positionTitle": "Communications",
+                "interviewerId": "U-COMMS",
+                "interviewerName": "Phạm Đức Tùng",
+                "roomId": "R202",
+                "roomName": "Room 202",
+                "startsAt": "09:20",
+                "endsAt": "09:40",
+                "status": "Proposed",
+                "reason": null,
+                "conflictWith": []
+              }
+            ],
+            "counts": {
+              "proposed": 2,
+              "conflict": 0,
+              "unassigned": 0,
+              "total": 2
+            }
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/demo/advance",
+        "headers": {
+          "Authorization": "Bearer {{token:exec}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "71"
+        },
+        "body": {
+          "phase": "Closed",
+          "now": "2026-10-31T00:00:00+07:00",
+          "canAdvance": false
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/schedule/confirm",
+        "headers": {
+          "Authorization": "Bearer {{token:exec}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "815"
+        },
+        "body": {
+          "schedule": {
+            "date": "2026-11-05",
+            "startsAt": "09:00",
+            "endsAt": "11:00",
+            "duration": 20,
+            "status": "Confirmed",
+            "saved": true,
+            "rows": [
+              {
+                "applicationId": "A01",
+                "applicantName": "Nguyen Minh Student A",
+                "positionId": "content",
+                "positionTitle": "Content",
+                "interviewerId": "U-CONTENT",
+                "interviewerName": "Trần Bảo Ngọc",
+                "roomId": "R201",
+                "roomName": "Room 201",
+                "startsAt": "09:00",
+                "endsAt": "09:20",
+                "status": "Proposed",
+                "reason": null,
+                "conflictWith": []
+              },
+              {
+                "applicationId": "A02",
+                "applicantName": "Nguyen Minh Student A",
+                "positionId": "communications",
+                "positionTitle": "Communications",
+                "interviewerId": "U-COMMS",
+                "interviewerName": "Phạm Đức Tùng",
+                "roomId": "R202",
+                "roomName": "Room 202",
+                "startsAt": "09:20",
+                "endsAt": "09:40",
+                "status": "Proposed",
+                "reason": null,
+                "conflictWith": []
+              }
+            ],
+            "counts": {
+              "proposed": 2,
+              "conflict": 0,
+              "unassigned": 0,
+              "total": 2
+            }
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "student-a@example.test",
+          "password": "wad-hcmus2026"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "303"
+        },
+        "body": {
+          "token": "…",
+          "user": {
+            "id": "U-STUDENT-A",
+            "name": "Nguyen Minh Student A",
+            "email": "student-a@example.test",
+            "role": "Applicant"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/applications/A01",
+        "headers": {
+          "Authorization": "Bearer {{token:studentA}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "536"
+        },
+        "body": {
+          "application": {
+            "id": "A01",
+            "positionId": "content",
+            "positionTitle": "Content",
+            "student": {
+              "name": "Nguyen Minh Student A",
+              "studentId": "DEMO-001",
+              "email": "student-a@example.test"
+            },
+            "submittedAt": "2026-10-15T09:00:00+07:00",
+            "motivation": "I want to write stories about student activities.",
+            "availabilityIds": [
+              "morning"
+            ],
+            "screeningStatus": "Shortlisted",
+            "cv": {
+              "name": "demo-cv.pdf",
+              "mediaType": "application/pdf",
+              "size": 600
+            },
+            "interview": {
+              "date": "2026-11-05",
+              "startsAt": "09:00",
+              "endsAt": "09:20",
+              "roomId": "R201",
+              "roomName": "Room 201"
+            },
+            "result": null
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "student-b@example.test",
+          "password": "wad-hcmus2026"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "303"
+        },
+        "body": {
+          "token": "…",
+          "user": {
+            "id": "U-STUDENT-B",
+            "name": "Nguyen Minh Student B",
+            "email": "student-b@example.test",
+            "role": "Applicant"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/applications/A01/cv",
+        "headers": {
+          "Authorization": "Bearer {{token:studentB}}"
+        }
+      },
+      "response": {
+        "status": 403,
+        "reason": "Forbidden",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "102"
+        },
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "You do not have permission to download this CV.",
+            "fields": {}
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "interviewer-content@example.test",
+          "password": "wad-hcmus2026"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "311"
+        },
+        "body": {
+          "token": "…",
+          "user": {
+            "id": "U-CONTENT",
+            "name": "Trần Bảo Ngọc",
+            "email": "interviewer-content@example.test",
+            "role": "Interviewer"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/interviews/A01",
+        "headers": {
+          "Authorization": "Bearer {{token:int-content}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "318"
+        },
+        "body": {
+          "interview": {
+            "id": "A01",
+            "applicationId": "A01",
+            "positionId": "content",
+            "positionTitle": "Content",
+            "applicantName": "Nguyen Minh Student A",
+            "date": "2026-11-05",
+            "startsAt": "09:00",
+            "endsAt": "09:20",
+            "roomId": "R201",
+            "roomName": "Room 201",
+            "cv": {
+              "name": "demo-cv.pdf",
+              "mediaType": "application/pdf",
+              "size": 600
+            },
+            "assessment": null
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/applications/A01/cv",
+        "headers": {
+          "Authorization": "Bearer {{token:int-content}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/pdf",
+          "Content-Disposition": "attachment; filename=\"demo-cv.pdf\"",
+          "Content-Length": "600"
+        },
+        "body": {
+          "bytes": 600,
+          "sha256": "77f4b881f535f779919921dc304016d22d417c1e88070ab984dfa19f801e89ed",
+          "base64": "JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCAzMDAgMTAwXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA1IDAgUiA+PiA+PiAvQ29udGVudHMgNCAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCA1NiA+PgpzdHJlYW0KQlQgL0YxIDEyIFRmIDI0IDYwIFRkIChDbHViRmxvdyBmaWN0aW9uYWwgZGVtbyBDVikgVGogRVQKZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8IC9UeXBlIC9Gb250IC9TdWJ0eXBlIC9UeXBlMSAvQmFzZUZvbnQgL0hlbHZldGljYSA+PgplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDAzNDcgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo0MTcKJSVFT0YK"
+        }
+      }
+    }
+  ],
+  "S5": [
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "student-a@example.test",
+          "password": "wad-hcmus2026"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "303"
+        },
+        "body": {
+          "token": "…",
+          "user": {
+            "id": "U-STUDENT-A",
+            "name": "Nguyen Minh Student A",
+            "email": "student-a@example.test",
+            "role": "Applicant"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/applications",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:studentA}}"
+        },
+        "body": {
+          "positionId": "events",
+          "student": {
+            "name": "Nguyen Minh Student A",
+            "studentId": "DEMO-001",
+            "email": "student-a@example.test"
+          },
+          "motivation": "I would like to help organize campus events.",
+          "availabilityIds": [
+            "morning"
+          ],
+          "cv": {
+            "name": "portfolio/resume.txt",
+            "mediaType": "application/pdf",
+            "base64": "Tm90IGEgUERG"
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "reason": "Bad Request",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "144"
+        },
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "Check the submitted fields.",
+            "fields": {
+              "cv.base64": "Upload valid base64 PDF data up to 5 MiB."
+            }
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/applications",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{token:studentA}}"
+        },
+        "body": {
+          "positionId": "events",
+          "student": {
+            "name": "Nguyen Minh Student A",
+            "studentId": "DEMO-001",
+            "email": "student-a@example.test"
+          },
+          "motivation": "I would like to help organize campus events.",
+          "availabilityIds": [
+            "morning"
+          ],
+          "cv": {
+            "name": "portfolio/resume.txt",
+            "mediaType": "application/pdf",
+            "base64": "JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCAzMDAgMTAwXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA1IDAgUiA+PiA+PiAvQ29udGVudHMgNCAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCA1NiA+PgpzdHJlYW0KQlQgL0YxIDEyIFRmIDI0IDYwIFRkIChDbHViRmxvdyBmaWN0aW9uYWwgZGVtbyBDVikgVGogRVQKZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8IC9UeXBlIC9Gb250IC9TdWJ0eXBlIC9UeXBlMSAvQmFzZUZvbnQgL0hlbHZldGljYSA+PgplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDAzNDcgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo0MTcKJSVFT0YK"
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "reason": "Created",
+        "headers": {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "522"
+        },
+        "body": {
+          "application": {
+            "id": "A04",
+            "positionId": "events",
+            "positionTitle": "Chuyên viên Điều phối Truyền thông và Hoạt động Sinh viên",
+            "student": {
+              "name": "Nguyen Minh Student A",
+              "studentId": "DEMO-001",
+              "email": "student-a@example.test"
+            },
+            "submittedAt": "2026-10-16T10:00:00+07:00",
+            "motivation": "I would like to help organize campus events.",
+            "availabilityIds": [
+              "morning"
+            ],
+            "screeningStatus": "Pending",
+            "cv": {
+              "name": "resume.txt.pdf",
+              "mediaType": "application/pdf",
+              "size": 600
+            },
+            "interview": null,
+            "result": null
+          },
+          "existing": false
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/applications/A04/cv",
+        "headers": {
+          "Authorization": "Bearer {{token:studentA}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "reason": "OK",
+        "headers": {
+          "Content-Type": "application/pdf",
+          "Content-Disposition": "attachment; filename=\"resume.txt.pdf\"",
+          "Content-Length": "600"
+        },
+        "body": {
+          "bytes": 600,
+          "sha256": "77f4b881f535f779919921dc304016d22d417c1e88070ab984dfa19f801e89ed",
+          "base64": "JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCAzMDAgMTAwXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA1IDAgUiA+PiA+PiAvQ29udGVudHMgNCAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCA1NiA+PgpzdHJlYW0KQlQgL0YxIDEyIFRmIDI0IDYwIFRkIChDbHViRmxvdyBmaWN0aW9uYWwgZGVtbyBDVikgVGogRVQKZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8IC9UeXBlIC9Gb250IC9TdWJ0eXBlIC9UeXBlMSAvQmFzZUZvbnQgL0hlbHZldGljYSA+PgplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDAzNDcgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo0MTcKJSVFT0YK"
+        }
+      }
+    }
+  ]
+}

@@ -1,5 +1,11 @@
 import { csv, fail, invalid, ok, requireUnlocked, route } from "../lib/http.mjs";
-import { assignmentErrors, generateDraft, scheduleView, shortlist, windowErrors } from "../lib/schedule.mjs";
+import {
+  assignmentErrors,
+  generateDraft,
+  scheduleView,
+  shortlist,
+  windowErrors,
+} from "../lib/schedule.mjs";
 import { executive, phase } from "../lib/state.mjs";
 
 function reply(state) {
@@ -49,15 +55,25 @@ function confirmationBlocked(message, applicationIds = []) {
 
 function confirm({ state }) {
   requireUnlocked(state);
-  if (phase(state) !== "Closed") confirmationBlocked("Applications must be closed before confirmation.");
-  const pending = state.applications.filter(({ screeningStatus }) => screeningStatus === "Pending").map(({ id }) => id);
+  if (phase(state) !== "Closed")
+    confirmationBlocked("Applications must be closed before confirmation.");
+  const pending = state.applications
+    .filter(({ screeningStatus }) => screeningStatus === "Pending")
+    .map(({ id }) => id);
   if (pending.length) confirmationBlocked("Review every application before confirmation.", pending);
   const eligible = shortlist(state);
   if (!eligible.length) confirmationBlocked("Shortlist at least one application.");
-  if (!state.schedule) confirmationBlocked("Generate an interview draft.", eligible.map(({ id }) => id));
+  if (!state.schedule)
+    confirmationBlocked(
+      "Generate an interview draft.",
+      eligible.map(({ id }) => id),
+    );
   const { rows } = scheduleView(state);
-  const blocked = rows.filter(({ status }) => status !== "Proposed").map(({ applicationId }) => applicationId);
-  if (blocked.length) confirmationBlocked("Resolve the unassigned or conflicting interviews.", blocked);
+  const blocked = rows
+    .filter(({ status }) => status !== "Proposed")
+    .map(({ applicationId }) => applicationId);
+  if (blocked.length)
+    confirmationBlocked("Resolve the unassigned or conflicting interviews.", blocked);
   if (!state.schedule.saved) confirmationBlocked("Save the draft before confirmation.");
   state.schedule.confirmedRows = rows;
   state.schedule.confirmed = true;
@@ -66,10 +82,27 @@ function confirm({ state }) {
 
 function exportSchedule({ state }) {
   return csv(
-    ["Application ID", "Applicant", "Position", "Interviewer", "Room", "Start", "End", "Status", "Reason"],
+    [
+      "Application ID",
+      "Applicant",
+      "Position",
+      "Interviewer",
+      "Room",
+      "Start",
+      "End",
+      "Status",
+      "Reason",
+    ],
     scheduleView(state).rows.map((row) => [
-      row.applicationId, row.applicantName, row.positionTitle, row.interviewerName,
-      row.roomName, row.startsAt, row.endsAt, row.status, row.reason,
+      row.applicationId,
+      row.applicantName,
+      row.positionTitle,
+      row.interviewerName,
+      row.roomName,
+      row.startsAt,
+      row.endsAt,
+      row.status,
+      row.reason,
     ]),
     "clubflow-schedule.csv",
   );

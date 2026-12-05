@@ -8,10 +8,13 @@ export default function ReviewDownload({ prepare, filename, label, saveLabel, on
   const [status, setStatus] = useState("idle");
   const [error, setError] = useState(null);
 
-  useEffect(() => () => {
-    request.current?.abort();
-    if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
-  }, []);
+  useEffect(
+    () => () => {
+      request.current?.abort();
+      if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
+    },
+    [],
+  );
   useEffect(() => {
     if (status === "ready") saveLink.current?.focus();
   }, [status]);
@@ -37,14 +40,38 @@ export default function ReviewDownload({ prepare, filename, label, saveLabel, on
   }
 
   if (status === "ready") {
-    return <a ref={saveLink} className="button button--quiet" href={objectUrl.current} download={filename}>{saveLabel}</a>;
+    return (
+      <a
+        ref={saveLink}
+        className="button button--quiet"
+        href={objectUrl.current}
+        download={filename}
+      >
+        {saveLabel}
+      </a>
+    );
   }
   if (status === "error") {
-    return <ErrorState message={error.message} onRetry={() => { onRetry(); void getFile(); }} />;
+    return (
+      <ErrorState
+        message={error.message}
+        onRetry={() => {
+          onRetry();
+          void getFile();
+        }}
+      />
+    );
   }
   return (
     <div>
-      <button className="button button--quiet" type="button" disabled={status === "loading"} onClick={getFile}>{label}</button>
+      <button
+        className="button button--quiet"
+        type="button"
+        disabled={status === "loading"}
+        onClick={getFile}
+      >
+        {label}
+      </button>
       {status === "loading" && <LoadingState message="Đang chuẩn bị tệp tải xuống…" />}
     </div>
   );

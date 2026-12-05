@@ -2,8 +2,11 @@ import { seed } from "../../db/seed.mjs";
 
 export const demoPassword = "wad-hcmus2026";
 export const demoEmails = {
-  exec: "executive@example.test", studentA: "student-a@example.test", studentB: "student-b@example.test",
-  interviewer: "interviewer-content@example.test", communicationsInterviewer: "interviewer-comms@example.test",
+  exec: "executive@example.test",
+  studentA: "student-a@example.test",
+  studentB: "student-b@example.test",
+  interviewer: "interviewer-content@example.test",
+  communicationsInterviewer: "interviewer-comms@example.test",
 };
 
 export function login(request, email = demoEmails.exec, password = demoPassword) {

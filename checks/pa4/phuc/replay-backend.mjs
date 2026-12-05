@@ -49,7 +49,7 @@ function client(baseUrl, trace) {
       "Access-Control-Allow-Credentials"].flatMap((name) => response.headers.has(name) ? [[name, response.headers.get(name)]] : []));
     const loggedData = Buffer.isBuffer(data)
       ? { bytes: data.length, sha256: createHash("sha256").update(data).digest("hex"), base64: data.toString("base64") }
-      : data?.token ? { ...data, token: "{{redacted:issued-jwt}}" } : data;
+      : data?.token ? { ...data, token: "…" } : data;
     trace.push({ request: { method, path: `/api${path}`,
       headers: { ...requestHeaders, ...(as ? { Authorization: `Bearer {{token:${as}}}` } : {}) }, body },
     response: { status: response.status, reason: response.statusText, headers: loggedHeaders, body: loggedData } });
@@ -238,18 +238,19 @@ rule("S4", async (call) => {
 
 rule("S5", async (call, state) => {
   const before = await appState(state);
-  const refused = await call("POST", "/applications", { as: "studentA", body: submission({ name: "../../index.js" }), status: 400 });
-  assert.ok(refused.data.error.fields["cv.name"]);
+  const name = "portfolio/resume.txt";
+  const refused = await call("POST", "/applications", { as: "studentA", body: submission({ name, bytes: Buffer.from("Not a PDF") }), status: 400 });
+  assert.ok(refused.data.error.fields["cv.base64"]);
   assert.deepEqual(await appState(state), before);
-  const created = await call("POST", "/applications", { as: "studentA", body: submission({ name: "portfolio/demo-cv.pdf" }), status: 201 });
+  const created = await call("POST", "/applications", { as: "studentA", body: submission({ name }), status: 201 });
   assert.equal(created.data.application.id, "A04");
-  assert.equal(created.data.application.cv.name, "demo-cv.pdf");
+  assert.equal(created.data.application.cv.name, "resume.txt.pdf");
   const { rows: [{ storage_key: key }] } = await state.pool.query("SELECT storage_key FROM application_cvs WHERE application_id = $1", ["A04"]);
   assert.match(key, /^[0-9a-f-]{36}\.pdf$/);
   assert.deepEqual(await readFile(join(state.uploadDir, key)), pdf);
   const downloaded = await call("GET", "/applications/A04/cv", { as: "studentA" });
   assert.equal(downloaded.headers.get("content-type"), "application/pdf");
-  assert.match(downloaded.headers.get("content-disposition"), /filename="demo-cv\.pdf"/);
+  assert.equal(downloaded.headers.get("content-disposition"), 'attachment; filename="resume.txt.pdf"');
   assert.deepEqual(downloaded.data, pdf);
 });
 

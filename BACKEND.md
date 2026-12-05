@@ -43,7 +43,7 @@ npm test
 | `DEMO_ADVANCE_ENABLED` | `true` by default for marking. Set `false` to disable the existing advance action. The persisted clock remains the same.                                                                                                 |
 | `TEST_DATABASE_URL`    | Optional URL used only by the HTTP tests. Set it to a separate dedicated database. The tests fall back to `DATABASE_URL` and create isolated schemas and upload directories. The DB role must be able to create schemas. |
 
-`server/src/config.mjs` reads `server/.env` from the server directory regardless of where Node is invoked. Exported environment values take precedence. From `server/`, `npm run migrate` applies pending migrations. `npm run seed` applies migrations and **resets the demo data selected by `DATABASE_URL`**. The standard profile restores the published campaign, the default clock, five accounts and qualifications, pending A01–A03 and the next ID A04. It clears drafts, user-created applications, screening changes, schedules, assessments and results. The reset retires registered CV files after the database transaction commits. Use the same upload directory across seed and start. The transaction preserves the old data if fixture insertion fails. The migration ledger, unrelated tables and unrelated files survive the reset. Password salts and CV storage keys can differ between runs.
+`server/src/config.mjs` reads `server/.env` when started from the repository root or from `server/`. A direct invocation from another working directory reads only that directory’s `.env`. Exported environment values take precedence. From `server/`, `npm run migrate` applies pending migrations. `npm run seed` applies migrations and **resets the demo data selected by `DATABASE_URL`**. The standard profile restores the published campaign, the default clock, five accounts and qualifications, pending A01–A03 and the next ID A04. It clears drafts, user-created applications, screening changes, schedules, assessments and results. The reset retires registered CV files after the database transaction commits. Use the same upload directory across seed and start. The transaction preserves the old data if fixture insertion fails. The migration ledger, unrelated tables and unrelated files survive the reset. Password salts and CV storage keys can differ between runs.
 
 `npm run seed -- --first-run` resets to the first-publication profile. The public read returns `404 CAMPAIGN_NOT_PUBLISHED` and the next submission ID is A01. Use the standard profile for the original course checker. If PostgreSQL reports `28P01`, check the database account and password. The error `3D000` means the configured database needs to be created first.
 
@@ -93,7 +93,7 @@ Every campaign-dependent write acquires the campaign row lock before touching do
 
 ## Rules and checks
 
-Each rule replay starts from its own standard seed on PostgreSQL. Stop the demo server, run `npm run seed` in `server/`, and start Express before replaying a rule by hand. Sign in using the alias in the Demo accounts table and replace `{{token:<alias>}}` with the returned bearer token. The HTTP blocks are captured exchanges from local Express. The host shows the default port and the issued JWT value is redacted. The full capture contains the actual HTTP setup calls for each rule.
+Each rule replay starts from its own standard seed on PostgreSQL. Stop the demo server, run `npm run seed` in `server/`, and start Express before replaying a rule by hand. Sign in using the alias in the Demo accounts table and replace `{{token:<alias>}}` with the returned bearer token. The HTTP blocks are captured exchanges from local Express. The host shows the default port. The ellipsis represents a redacted JWT or an abbreviated response value. Each setup sequence starts from the standard seed for that rule. Run its requests in order, including any expected failure.
 
 Run the 12 HTTP replays from the repository root. The runner seeds independent temporary schemas and uses a private temporary upload directory. The environment paths below are examples.
 
@@ -103,7 +103,7 @@ export PA4_EVIDENCE_DIR='checks/pa4/phuc/local-replay'
 node --test checks/pa4/phuc/replay-backend.mjs
 ```
 
-Use `node --test --test-name-pattern='^R7 ' checks/pa4/phuc/replay-backend.mjs` to rerun a single rule, substituting the rule ID. [Full HTTP capture](checks/pa4/phuc/2026-12-04/backend-http.json)
+Use `node --test --test-name-pattern='^R7 ' checks/pa4/phuc/replay-backend.mjs` to rerun a single rule, substituting the rule ID. [Full HTTP capture](checks/pa4/phuc/2026-12-05-review/backend-http.json)
 
 ### R1 — Campaign draft and publication
 
@@ -112,6 +112,36 @@ Enforced in `server/src/routes/campaigns.mjs`, `server/src/services/campaign-dra
 - Test `R1 invalid required fields, dates and quotas preserve a draft and public snapshot` in `server/test/campaigns.test.mjs`.
 
 As `exec`, fetch `/api/campaign/public`. Copy the published fields to `PUT /api/campaign/draft`, set a new title, and set `closesOn` to the interview date (`2026-11-05`). Publish the saved draft. The Executive still sees the saved draft and the public response stays identical. Saving the same draft with `closesOn: 2026-10-30` allows publication.
+
+Setup requests
+
+```http
+GET /api/campaign/public HTTP/1.1
+Host: localhost:3001
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"campaign":{…}}
+```
+
+```http
+PUT /api/campaign/draft HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Authorization: Bearer {{token:exec}}
+
+{"id":"sab-2026","club":{"id":"sab","name":"Student Activities Board — SAB"},"title":"Private review draft","description":"Join SAB to plan activities and tell student stories.","instructions":"Upload a PDF CV and write a motivation statement.","opensOn":"2026-10-15","closesOn":"2026-11-05","departments":[{"id":"media","name":"Media & Communications","positions":[{"id":"content","title":"Content","quota":3,"description":"Write student stories.","requirements":"Clear writing."},{"id":"communications","title":"Communications","quota":2,"description":"Coordinate outreach.","requirements":"Team communication."}]},{"id":"operations","name":"Event Operations","positions":[{"id":"events","title":"Chuyên viên Điều phối Truyền thông và Hoạt động Sinh viên","quota":5,"description":"Plan campus events.","requirements":"Organization skills."}]}]}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"draft":{…}}
+```
 
 Request
 
@@ -128,6 +158,62 @@ HTTP/1.1 400 Bad Request
 Content-Type: application/json; charset=utf-8
 
 {"error":{"code":"VALIDATION_ERROR","message":"Check the submitted fields.","fields":{"closesOn":"Close applications before the interview date."}}}
+```
+
+Verify the retained draft and public snapshot, then correct and publish the draft.
+
+```http
+GET /api/campaign HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"published":{…},"draft":{…},"phase":"Open","now":"2026-10-16T10:00:00+07:00","canAdvance":true,"club":{…},"interviewDate":"2026-11-05","locked":false}
+```
+
+```http
+GET /api/campaign/public HTTP/1.1
+Host: localhost:3001
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"campaign":{…}}
+```
+
+```http
+PUT /api/campaign/draft HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Authorization: Bearer {{token:exec}}
+
+{"id":"sab-2026","club":{"id":"sab","name":"Student Activities Board — SAB"},"title":"Private review draft","description":"Join SAB to plan activities and tell student stories.","instructions":"Upload a PDF CV and write a motivation statement.","opensOn":"2026-10-15","closesOn":"2026-10-30","departments":[{"id":"media","name":"Media & Communications","positions":[{"id":"content","title":"Content","quota":3,"description":"Write student stories.","requirements":"Clear writing."},{"id":"communications","title":"Communications","quota":2,"description":"Coordinate outreach.","requirements":"Team communication."}]},{"id":"operations","name":"Event Operations","positions":[{"id":"events","title":"Chuyên viên Điều phối Truyền thông và Hoạt động Sinh viên","quota":5,"description":"Plan campus events.","requirements":"Organization skills."}]}]}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"draft":{…}}
+```
+
+```http
+POST /api/campaign/publish HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"campaign":{…}}
 ```
 
 ### R2 — Invalid submission leaves the database and upload directory intact
@@ -228,6 +314,24 @@ Enforced in `server/src/services/interview-setup.mjs`, `server/src/services/sche
 
 Use the standard seeded qualifications and availability. As `exec`, shortlist A01 using `PATCH /api/screening/A01` with `{"decision":"Shortlisted"}`. Generate the schedule. A01 gets the first feasible 20-minute slot. Pending A02 and A03 are outside the proposal list.
 
+Setup requests
+
+```http
+PATCH /api/screening/A01 HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Authorization: Bearer {{token:exec}}
+
+{"decision":"Shortlisted"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"application":{…}}
+```
+
 Request
 
 ```http
@@ -257,6 +361,56 @@ Enforced in `server/src/services/scheduling.mjs`, `server/src/routes/scheduling.
 
 As `exec`, shortlist A01 and A02 using the screening PATCH for each and generate for `2026-11-05`, `09:00–11:00`, with `duration: 20`. Assign A02 to the time shown below. The response identifies both applications because Student A owns both. The same PUT with `startsAt: 09:20` clears the conflict.
 
+Setup requests
+
+```http
+PATCH /api/screening/A01 HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Authorization: Bearer {{token:exec}}
+
+{"decision":"Shortlisted"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"application":{…}}
+```
+
+```http
+PATCH /api/screening/A02 HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Authorization: Bearer {{token:exec}}
+
+{"decision":"Shortlisted"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"application":{…}}
+```
+
+```http
+POST /api/schedule/generate HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Authorization: Bearer {{token:exec}}
+
+{"date":"2026-11-05","startsAt":"09:00","endsAt":"11:00","duration":20}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"schedule":{…}}
+```
+
 Request
 
 ```http
@@ -278,6 +432,24 @@ Content-Type: application/json; charset=utf-8
 {"schedule":{"date":"2026-11-05","startsAt":"09:00","endsAt":"11:00","duration":20,"status":"Draft","saved":false,"rows":[{"applicationId":"A01","applicantName":"Nguyen Minh Student A","positionId":"content","positionTitle":"Content","interviewerId":"U-CONTENT","interviewerName":"Trần Bảo Ngọc","roomId":"R201","roomName":"Room 201","startsAt":"09:00","endsAt":"09:20","status":"Conflict","reason":"Overlapping applicant.","conflictWith":["A02"]},{"applicationId":"A02","applicantName":"Nguyen Minh Student A","positionId":"communications","positionTitle":"Communications","interviewerId":"U-COMMS","interviewerName":"Phạm Đức Tùng","roomId":"R202","roomName":"Room 202","startsAt":"09:00","endsAt":"09:20","status":"Conflict","reason":"Overlapping applicant.","conflictWith":["A01"]}],"counts":{"proposed":0,"conflict":2,"unassigned":0,"total":2}}}
 ```
 
+Move A02 to the adjacent slot to clear the conflict.
+
+```http
+PUT /api/schedule/assignments/A02 HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Authorization: Bearer {{token:exec}}
+
+{"interviewerId":"U-COMMS","roomId":"R202","startsAt":"09:20"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"schedule":{…}}
+```
+
 ### R7 — Block invalid confirmation and lock confirmed records
 
 Enforced in `server/src/services/scheduling.mjs`, `server/src/services/campaign-state.mjs`, `server/src/routes/scheduling.mjs`.
@@ -286,6 +458,82 @@ Enforced in `server/src/services/scheduling.mjs`, `server/src/services/campaign-
 - Test `R7 concurrent screening or schedule edit racing confirm never commits an invalid confirmed schedule` in `server/test/scheduling.test.mjs`.
 
 As `exec`, shortlist A01 and reject A02 via their screening PATCH requests. Leave A03 Pending. Generate for `2026-11-05`, `09:00–11:00`, with `duration: 20`. Save using `POST /api/schedule/save` and advance once to Closed using `POST /api/demo/advance`. Confirmation reports A03. Reject A03, regenerate, save and confirm. An attempted screening change now returns `409 SCHEDULE_LOCKED`.
+
+Setup requests
+
+```http
+PATCH /api/screening/A01 HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Authorization: Bearer {{token:exec}}
+
+{"decision":"Shortlisted"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"application":{…}}
+```
+
+```http
+PATCH /api/screening/A02 HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Authorization: Bearer {{token:exec}}
+
+{"decision":"Rejected"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"application":{…}}
+```
+
+```http
+POST /api/schedule/generate HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Authorization: Bearer {{token:exec}}
+
+{"date":"2026-11-05","startsAt":"09:00","endsAt":"11:00","duration":20}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"schedule":{…}}
+```
+
+```http
+POST /api/schedule/save HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"schedule":{…}}
+```
+
+```http
+POST /api/demo/advance HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"phase":"Closed","now":"2026-10-31T00:00:00+07:00","canAdvance":false}
+```
 
 Request
 
@@ -302,6 +550,66 @@ HTTP/1.1 409 Conflict
 Content-Type: application/json; charset=utf-8
 
 {"error":{"applicationIds":["A03"],"code":"CONFIRMATION_BLOCKED","message":"Review every application before confirmation.","fields":{}}}
+```
+
+Resolve the blocker and confirm before testing the lock.
+
+```http
+PATCH /api/screening/A03 HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Authorization: Bearer {{token:exec}}
+
+{"decision":"Rejected"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"application":{…}}
+```
+
+```http
+POST /api/schedule/generate HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Authorization: Bearer {{token:exec}}
+
+{"date":"2026-11-05","startsAt":"09:00","endsAt":"11:00","duration":20}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"schedule":{…}}
+```
+
+```http
+POST /api/schedule/save HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"schedule":{…}}
+```
+
+```http
+POST /api/schedule/confirm HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"schedule":{…}}
 ```
 
 Request
@@ -335,6 +643,156 @@ Enforced in `server/src/services/assessments.mjs`, `server/src/routes/results.mj
 
 As `exec`, shortlist A01/A02, reject A03 and generate the standard 20-minute schedule. Move A02 to R202 with `U-COMMS` at `09:20`, save, advance to Closed and confirm. `int-content` is assigned A01. As `exec`, advance to PostInterview. Submit the assessment below as `int-content`, then record `{"decision":"Pass"}` using `PUT /api/results/A01` as `exec`. At this point Student A has no notification. Publish A01 using the second request. A repeat returns the same result. `GET /api/notifications` returns one `N-A01` to Student A and an empty list to Student B.
 
+Setup requests
+
+```http
+PATCH /api/screening/A01 HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Authorization: Bearer {{token:exec}}
+
+{"decision":"Shortlisted"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"application":{…}}
+```
+
+```http
+PATCH /api/screening/A02 HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Authorization: Bearer {{token:exec}}
+
+{"decision":"Shortlisted"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"application":{…}}
+```
+
+```http
+PATCH /api/screening/A03 HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Authorization: Bearer {{token:exec}}
+
+{"decision":"Rejected"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"application":{…}}
+```
+
+```http
+POST /api/schedule/generate HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Authorization: Bearer {{token:exec}}
+
+{"date":"2026-11-05","startsAt":"09:00","endsAt":"11:00","duration":20}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"schedule":{…}}
+```
+
+```http
+PUT /api/schedule/assignments/A02 HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Authorization: Bearer {{token:exec}}
+
+{"interviewerId":"U-COMMS","roomId":"R202","startsAt":"09:20"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"schedule":{…}}
+```
+
+```http
+POST /api/schedule/save HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"schedule":{…}}
+```
+
+```http
+POST /api/demo/advance HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"phase":"Closed","now":"2026-10-31T00:00:00+07:00","canAdvance":false}
+```
+
+```http
+POST /api/schedule/confirm HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"schedule":{…}}
+```
+
+```http
+POST /api/interviews/A01/assessment HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Authorization: Bearer {{token:int-content}}
+
+{"score":5,"feedback":"Strong preparation."}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json; charset=utf-8
+
+{"error":{"code":"INTERVIEW_NOT_FINISHED","message":"Wait until the interview has finished.","fields":{}}}
+```
+
+```http
+POST /api/demo/advance HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"phase":"PostInterview","now":"2026-11-06T00:00:00+07:00","canAdvance":false}
+```
+
 Request
 
 ```http
@@ -354,6 +812,53 @@ HTTP/1.1 201 Created
 Content-Type: application/json; charset=utf-8
 
 {"interview":{"id":"A01","applicationId":"A01","positionId":"content","positionTitle":"Content","applicantName":"Nguyen Minh Student A","date":"2026-11-05","startsAt":"09:00","endsAt":"09:20","roomId":"R201","roomName":"Room 201","cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600},"assessment":{"score":5,"feedback":"Strong preparation.","submittedAt":"2026-11-06T00:00:00+07:00"}}}
+```
+
+Check the duplicate assessment, record the draft decision, and verify that the Applicant has no notification.
+
+```http
+POST /api/interviews/A01/assessment HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Authorization: Bearer {{token:int-content}}
+
+{"score":5,"feedback":"Strong preparation."}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json; charset=utf-8
+
+{"error":{"code":"ASSESSMENT_EXISTS","message":"An assessment has already been submitted.","fields":{}}}
+```
+
+```http
+PUT /api/results/A01 HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Authorization: Bearer {{token:exec}}
+
+{"decision":"Pass"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"result":{…}}
+```
+
+```http
+GET /api/notifications HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:studentA}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"notifications":[]}
 ```
 
 Request
@@ -406,7 +911,7 @@ Content-Type: application/json; charset=utf-8
 
 Enforced in `server/src/config.mjs` and `server/src/index.mjs`.
 
-Test `S2 missing JWT secret prevents startup` in `server/test/auth.test.mjs`. The additional checks in `server/test/config.test.mjs` verify that a short supplied key works and that Express loads `server/.env` from outside `server/`.
+Test `S2 missing JWT secret prevents startup` in `server/test/auth.test.mjs`. The additional checks in `server/test/config.test.mjs` verify that a short supplied key works and that the repository root loads `server/.env` and an isolated working directory requires its own configuration.
 
 Scan Git history from the repository root. The output lists paths, and the search avoids printing credential values.
 
@@ -463,7 +968,7 @@ Response
 HTTP/1.1 200 OK
 Content-Type: application/json; charset=utf-8
 
-{"token":"{{redacted:issued-jwt}}","user":{"id":"U-EXEC","name":"Nguyễn Minh Anh","email":"executive@example.test","role":"Executive"}}
+{"token":"…","user":{"id":"U-EXEC","name":"Nguyễn Minh Anh","email":"executive@example.test","role":"Executive"}}
 ```
 
 ### S4 — Enforce ownership, assignments and note visibility
@@ -475,6 +980,140 @@ Enforced in `server/src/middleware/auth.mjs`, `server/src/routes/applications.mj
 - Test `S4 interviewer endpoints enforce assignment scope and never leak A01 internal note` in `server/test/assessments.test.mjs`.
 
 On this fresh seed, as `exec`, shortlist A01/A02, reject A03, generate the standard 20-minute schedule, assign A02 to `U-COMMS` in R202 at `09:20`, save, advance to Closed and confirm. Student A sees the A01 confirmed interview and the assigned Content Interviewer can read and download A01. Neither projection exposes the private screening note. Student B's attempt to download A01 returns the following response.
+
+Setup requests
+
+```http
+PATCH /api/screening/A01 HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Authorization: Bearer {{token:exec}}
+
+{"decision":"Shortlisted"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"application":{…}}
+```
+
+```http
+PATCH /api/screening/A02 HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Authorization: Bearer {{token:exec}}
+
+{"decision":"Shortlisted"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"application":{…}}
+```
+
+```http
+PATCH /api/screening/A03 HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Authorization: Bearer {{token:exec}}
+
+{"decision":"Rejected"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"application":{…}}
+```
+
+```http
+POST /api/schedule/generate HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Authorization: Bearer {{token:exec}}
+
+{"date":"2026-11-05","startsAt":"09:00","endsAt":"11:00","duration":20}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"schedule":{…}}
+```
+
+```http
+PUT /api/schedule/assignments/A02 HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Authorization: Bearer {{token:exec}}
+
+{"interviewerId":"U-COMMS","roomId":"R202","startsAt":"09:20"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"schedule":{…}}
+```
+
+```http
+POST /api/schedule/save HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"schedule":{…}}
+```
+
+```http
+POST /api/demo/advance HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"phase":"Closed","now":"2026-10-31T00:00:00+07:00","canAdvance":false}
+```
+
+```http
+POST /api/schedule/confirm HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"schedule":{…}}
+```
+
+```http
+GET /api/applications/A01 HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:studentA}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"application":{…}}
+```
 
 Request
 
@@ -493,6 +1132,33 @@ Content-Type: application/json; charset=utf-8
 {"error":{"code":"FORBIDDEN","message":"You do not have permission to download this CV.","fields":{}}}
 ```
 
+Verify the assigned Interviewer access. The final response contains the fictional PDF bytes.
+
+```http
+GET /api/interviews/A01 HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:int-content}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"interview":{…}}
+```
+
+```http
+GET /api/applications/A01/cv HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:int-content}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/pdf
+Content-Disposition: attachment; filename="demo-cv.pdf"
+```
+
 ### S5 — Validate PDF bytes and keep storage keys private
 
 Enforced in `server/src/routes/applications.mjs`, `server/src/services/application-submission.mjs`, `server/src/services/cv-storage.mjs`.
@@ -500,32 +1166,55 @@ Enforced in `server/src/routes/applications.mjs`, `server/src/services/applicati
 - Test `S5 public CV basenames remain independent of generated private storage` in `server/test/applications.test.mjs`.
 - Test `S4 CV downloads enforce ownership and confirmed interviewer assignment with exact fictional PDF bytes` in `server/test/uploads.test.mjs`.
 
-As `studentA` in the fresh Open campaign, a valid PDF named `../../index.js` is refused with `400` on `cv.name` and leaves the stored rows and files unchanged. The accepted request below supplies the same PDF with a `.pdf` basename. The API records the basename `demo-cv.pdf` and writes an independently generated private key. `GET /api/applications/A04/cv` returns `200 application/pdf` and `Content-Disposition: attachment; filename="demo-cv.pdf"`. The replay compares all 600 downloaded bytes to the fixture.
-
-Request
+As `studentA`, submit the two POST requests in order on a fresh Open campaign. Invalid PDF bytes return `400` on `cv.base64` and leave the rows, application counter, and files unchanged. The valid fictional PDF with the label `portfolio/resume.txt` creates `A04`. The API exposes the normalized basename `resume.txt.pdf`, and the server stores the bytes under a separate generated UUID filename. The authorized download returns the original 600 bytes.
 
 ```http
 POST /api/applications HTTP/1.1
 Host: localhost:3001
 Content-Type: application/json
 Authorization: Bearer {{token:studentA}}
-Content-Length: 1092
 
-{"positionId":"events","student":{"name":"Nguyen Minh Student A","studentId":"DEMO-001","email":"student-a@example.test"},"motivation":"I would like to help organize campus events.","availabilityIds":["morning"],"cv":{"name":"portfolio/demo-cv.pdf","mediaType":"application/pdf","base64":"JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCAzMDAgMTAwXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA1IDAgUiA+PiA+PiAvQ29udGVudHMgNCAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCA1NiA+PgpzdHJlYW0KQlQgL0YxIDEyIFRmIDI0IDYwIFRkIChDbHViRmxvdyBmaWN0aW9uYWwgZGVtbyBDVikgVGogRVQKZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8IC9UeXBlIC9Gb250IC9TdWJ0eXBlIC9UeXBlMSAvQmFzZUZvbnQgL0hlbHZldGljYSA+PgplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDAzNDcgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo0MTcKJSVFT0YK"}}
+{"positionId":"events","student":{"name":"Nguyen Minh Student A","studentId":"DEMO-001","email":"student-a@example.test"},"motivation":"I would like to help organize campus events.","availabilityIds":["morning"],"cv":{"name":"portfolio/resume.txt","mediaType":"application/pdf","base64":"Tm90IGEgUERG"}}
 ```
 
-Response
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; charset=utf-8
+
+{"error":{"code":"VALIDATION_ERROR","message":"Check the submitted fields.","fields":{"cv.base64":"Upload valid base64 PDF data up to 5 MiB."}}}
+```
+
+```http
+POST /api/applications HTTP/1.1
+Host: localhost:3001
+Content-Type: application/json
+Authorization: Bearer {{token:studentA}}
+
+{"positionId":"events","student":{"name":"Nguyen Minh Student A","studentId":"DEMO-001","email":"student-a@example.test"},"motivation":"I would like to help organize campus events.","availabilityIds":["morning"],"cv":{"name":"portfolio/resume.txt","mediaType":"application/pdf","base64":"JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCAzMDAgMTAwXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA1IDAgUiA+PiA+PiAvQ29udGVudHMgNCAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCA1NiA+PgpzdHJlYW0KQlQgL0YxIDEyIFRmIDI0IDYwIFRkIChDbHViRmxvdyBmaWN0aW9uYWwgZGVtbyBDVikgVGogRVQKZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8IC9UeXBlIC9Gb250IC9TdWJ0eXBlIC9UeXBlMSAvQmFzZUZvbnQgL0hlbHZldGljYSA+PgplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDAzNDcgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo0MTcKJSVFT0YK"}}
+```
 
 ```http
 HTTP/1.1 201 Created
 Content-Type: application/json; charset=utf-8
 
-{"application":{"id":"A04","positionId":"events","positionTitle":"Chuyên viên Điều phối Truyền thông và Hoạt động Sinh viên","student":{"name":"Nguyen Minh Student A","studentId":"DEMO-001","email":"student-a@example.test"},"submittedAt":"2026-10-16T10:00:00+07:00","motivation":"I would like to help organize campus events.","availabilityIds":["morning"],"screeningStatus":"Pending","cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600},"interview":null,"result":null},"existing":false}
+{"application":{"id":"A04","positionId":"events","positionTitle":"Chuyên viên Điều phối Truyền thông và Hoạt động Sinh viên","student":{"name":"Nguyen Minh Student A","studentId":"DEMO-001","email":"student-a@example.test"},"submittedAt":"2026-10-16T10:00:00+07:00","motivation":"I would like to help organize campus events.","availabilityIds":["morning"],"screeningStatus":"Pending","cv":{"name":"resume.txt.pdf","mediaType":"application/pdf","size":600},"interview":null,"result":null},"existing":false}
+```
+
+```http
+GET /api/applications/A04/cv HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:studentA}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/pdf
+Content-Disposition: attachment; filename="resume.txt.pdf"
 ```
 
 ## Uploads
 
-The shared Express JSON parser allows up to 8 MiB. The application handler accepts canonical base64 with a `%PDF-` signature and a decoded limit of 5 MiB (5,242,880 bytes). For uploads, `cv.name` must have a PDF basename. The server strips directory components and stores the bytes under a generated private key in `UPLOAD_DIR`. The seed reads the fictional source PDF from `mock/data/demo-cv.pdf`.
+The shared Express JSON parser allows up to 8 MiB. The application handler accepts canonical base64 with a `%PDF-` signature and a decoded limit of 5 MiB (5,242,880 bytes). The server strips directory components from `cv.name` and adds a `.pdf` suffix to the public basename when needed. The name is display metadata. The server validates the PDF data and stores the bytes under a generated private key in `UPLOAD_DIR`. The seed reads the fictional source PDF from `mock/data/demo-cv.pdf`.
 
 `GET /api/applications/:id/cv` streams the original `application/pdf` bytes with an attachment filename. Executives, the owning Applicant and the assigned Interviewer after confirmation can download. Other actors receive a role or ownership error. The response omits the private storage path and key. Keep stored PDFs and local env files outside the review ZIP.
 
@@ -539,6 +1228,6 @@ The product brief supplies one club, pre-created accounts, application boundarie
 
 ## Not done
 
-The original aggregate checker passed 50/50 examples and covered 30/30 documented operations. When each contract file starts from a separate standard seed, resources 05–08 still need their state-building API prerequisites. The application A04, shortlist decisions, confirmed interviews and submitted assessments are prepared via HTTP in the independent rule checks above. The exact standalone failures are in the [December 4 checker report](checks/pa4/phuc/2026-12-04/contracts.json).
+The original checker previously passed 50/50 examples in aggregate and covered 30/30 operations. The integrated PA4 review also passed all eight standalone resources after their documented HTTP preparation. See the [PA4 review closeout](checks/pa4/trung-review-closeout.md#original-checker-replay) for the results and links to the resource-specific instructions. The [December 4 checker report](checks/pa4/phuc/2026-12-04/contracts.json) preserves the earlier standalone failures from starting those resources before their prerequisites.
 
-Full C4–C11 Chromium acceptance, rendered Nu, the constrained Linux grading image and the team's final rubric-named archive remain release checks. The PA4 team plan and the supplied rubric excerpt were available for this update. [Verification scope](checks/pa4/phuc/2026-12-04/review.md)
+The integrated review completed C1–C11 and restart persistence in Chromium. Rendered Nu, the constrained Linux marking environment, and verification of the final rubric-named archive remain release checks. See the [PA4 review closeout](checks/pa4/trung-review-closeout.md#chromium).

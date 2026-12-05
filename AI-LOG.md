@@ -622,3 +622,11 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 **Validation** All three gates passed on `Phúc` after the evidence branches. The test gate ran 28 client, 3 mock and 75 PA4 HTTP/server tests with zero failures. Each deliberate probe exited 1 on its own gate and its correction exited 0. An earlier sandbox-only HTTP attempt hit a loopback permission error. The authorized local rerun against the dedicated PostgreSQL 17 instance passed. [Commands and captured output](checks/pa5/phuc/local-gates.txt).
 
 **Pending** New GitHub Actions runs, their screenshot and fresh final-tag verification. The [HARNESS handoff](checks/pa5/phuc/HARNESS-handoff.md) contains the run instructions and exact publication commands for review.
+
+### 2026-12-05 — Phúc — Backend review follow-up
+
+**Tool** Codex, Git, PowerShell, Node 22.23.5 and PostgreSQL 17.12. [Actual request](brief.md#phúcs-backend-review-follow-up).
+
+**Changed** Restored `server/test/auth.test.mjs` to the original Git blob from `dd31c85`. Added a file-specific Prettier exemption to preserve those bytes. Regression commit `cfe8999` reproduced configuration leaking into an isolated working directory, and `1b0729a` fixed it. Updated the S5 replay and backend handoff to match PR #42, redacted the S3 token with `…`, and recorded the HTTP prerequisites for the independent examples.
+
+**Validation** The restored S2 test failed before the fix and passed after it in a disposable checkout with a fictional `server/.env`. The original S5 replay failed at `POST /api/applications` with 201 against the stale expectation of 400. The updated runner passed 12/12 with independent standard seeds. An additional run replayed 56 exchanges directly from the eight updated HTTP sections. Formatter, lint and all 106 client, mock and server tests passed. [Commands and results](checks/pa4/phuc/2026-12-05-review/verification.md).

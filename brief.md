@@ -462,3 +462,9 @@ The supplied request repeated the same three sections. The quoted prompt below r
 > Report the implementation branch, its base and HEAD SHAs, and the local commits in review order. Give me the red and green SHAs and local results for each gate. Prepare the exact commands I can run after review to publish each red SHA first, wait for the Actions result, and then publish its green correction to the same branch. Do not execute those commands.
 >
 > Complete Phúc's HARNESS handoff for Trọng with verified local results. Mark new GitHub Actions runs, the screenshot that depends on those runs, and final-tag verification as pending where applicable.
+
+### Phúc’s backend review follow-up
+
+> đây là nhận xét của nhóm, hãy kiểm tra các lỗi được đề cập trong phần của tôi và sửa các lỗi đó,
+
+The attached team review identified the `loadConfig()` startup issue with an existing `server/.env`, requested the original `auth.test.mjs` from `dd31c85`, and requested the PR #42 S5 alignment, the S3 token placeholder, standalone HTTP setup for R1, R5–R8 and S4, and an updated `BACKEND.md` status.

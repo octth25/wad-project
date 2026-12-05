@@ -609,3 +609,43 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 
 **Final check** On `06a5c97`, Node 24.22.1 with PostgreSQL 17 passed all 48 focused HTTP tests, the eight independently seeded prepared resources and all 50 aggregate examples. Chromium completed C1–C11 through Express and verified persistence after restart without reseeding. The [review closeout](checks/pa4/trung-review-closeout.md) records the findings and the remaining shared S5 documentation update.
 
+### PA4 — Trọng (24127311) — Interview setup, scheduling, confirmation lock & assessments (`C4`, `C8–C10`, `R5–R8`, `S1`, `S4`)
+
+**Tool** Antigravity (Gemini), PowerShell, Git, Node.js `v24.21.0`, and PostgreSQL 17. [Actual prompts](brief.md#pa4--nguyễn-hải-trọng-24127311).
+
+**Asked for** Plan Trọng's PA#4 slice (`C4`, `C8–C10`, `R5–R8`, `S1`/`S4`), apply Gate A contract deltas (`03-interview-setup.md`, `06-schedules.md`, `07-assessments.md`), write red-first HTTP tests (`interview-setup`, `scheduling`, `assessments`), implement migrations `030–032`, seed component, repositories/services/routes, run independent fresh-seed contract replays and twice-seed verification, and perform an independent read-only peer review of Phúc's PA#4 slice.
+
+**Changed**
+- Gate A (`491acdb`): updated `docs/api/{03-interview-setup,06-schedules,07-assessments}.md` with PA#4 standalone fresh-seed setup instructions, persisted demo clock behavior, confirmation/assessment error precedence, and explicit S4 note omission without changing request or response shapes.
+- Step 3 (`b5534ef`): added `server/db/migrations/030-interview-setup.sql`, `031-schedules.sql`, `032-assessments.sql`, `server/db/demo-interview-setup.mjs`, `server/src/{repositories,services,routes}/{interview-setup,scheduling,assessments}.mjs`, and minimal wiring in `server/src/domains.mjs` (including `campaignHooks.afterPublish`, `invalidateScheduleDraft` into `createScreeningRouter`, and read helpers for Trung's C6/C11 integration).
+- Gate B tests & evidence (`e2c4197`, merged in PR #34 `6c13311`): added `server/test/{interview-setup,scheduling,assessments}.test.mjs` and `checks/pa4/trong/{red.md,review.md,backend-contribution.md,contract-03-isolated.json,contract-06-isolated.json,contract-07-isolated.json,review-phuc.md}`.
+- **Commit-order caveat (documented transparently):** Although the Gate B red test run was genuinely executed against `491acdb` before writing any production code and recorded in [red.md](checks/pa4/trong/red.md) (`npm.cmd --prefix server test` exit `1`: `21 pass / 13 fail`, all clean HTTP `404` assertions), `b5534ef` (implementation) was accidentally committed before staging and committing the untracked Gate B test files in `e2c4197`. The test assertions remained byte-for-byte unchanged from the red run.
+
+**Corrections verified**
+- **Single-client `pg@9` concurrent query warning:** The first passing run emitted `DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0` because `readSetupAndCatalog` (`repositories/interview-setup.mjs`) and `getSchedule` (`services/scheduling.mjs`) used `Promise.all` on a single `pg.PoolClient` inside `withCampaignTransaction`. Refactored those reads to sequential `await` calls, eliminating all warnings while preserving `34/34` passing tests.
+
+**Validation**
+- On `b5534ef` (2026-12-02, Windows Node `v24.21.0`, local PostgreSQL 17): `npm.cmd --prefix server test` exited `0` (`34 pass / 0 fail / 0 skipped`, `7.88 s`), including two concurrent `Promise.all` `campaign_state FOR UPDATE` confirmation race subtests and recursive `A01` internal note absence checks.
+- Twice-seed idempotency passed on a fresh schema (`5` users/hashes, `3` applications, `2` rooms, `2` interviewers, `demo_now = 2026-10-16T10:00:00+07:00`).
+- Isolated fresh-seed `tools/contract-check.mjs --only` replays passed: `03-interview-setup.md` (`2/2` incl. `--strict-values`), `06-schedules.md` (`10/10` + verified `200 text/csv; charset=utf-8` export without `A01` note), and `07-assessments.md` (`5/5`).
+- Read-only peer review of Phúc's slice ([review-phuc.md](checks/pa4/trong/review-phuc.md)): approved with `0` blocking defects (`10/10` focused server tests, `3/3` client session `401` tests, `git diff dd31c85..HEAD` empty on Phúc's original red tests, `hasInstallScript: []` across all 93 locked packages).
+
+**Rejected** Weakening any committed test assertion, adding an undocumented reset route, or claiming Chromium browser 401 checks were re-run locally when only Phúc's committed `checks/pa4/phuc/browser.json` was inspected.
+
+### PA4 — Trọng (24127311) — December 5, 2026 — Executable standalone setup blocks, `assignmentErrors` fix, and rules/evidence updates
+
+**Tool** Antigravity (Gemini), PowerShell, Git, Node.js `v24.21.0`. [Actual prompts](brief.md#december-5-2026--commit-1-executable-standalone-setup-blocks-in-06-and-07).
+
+**Asked for** Execute four bounded follow-up commits after merging `pa4` (`776f7f0`): (1) convert the `text` setup blocks in `docs/api/06-schedules.md` and `docs/api/07-assessments.md` into executable `http` pairs (`e590a9b`), (2) add a red HTTP test requiring all three field errors on empty `PUT /api/schedule/assignments/A01` (`14be974`), (3) remove the early `return fields;` in `assignmentErrors` (`d9c5eb8`), and (4) add the explicit **Server Never List** to `AGENTS.md`, convert `checks/pa4/trong/backend-contribution.md` to concrete executable `http` checks, and update `AI-LOG.md` and `brief.md`.
+
+**Changed**
+- `e590a9b`: replaced non-executable `text` setup blocks in `docs/api/06-schedules.md` (3 executable `PATCH /api/screening/A01..A03` pairs) and `docs/api/07-assessments.md` (8 executable screening + scheduling + advance + confirm pairs) with dated `## Changes` entries. Static validation confirmed `13` paired `http` blocks and valid JSON bodies in each file.
+- `14be974`: added `R6 empty assignment payload returns all required field errors` to `server/test/scheduling.test.mjs` asserting `400 VALIDATION_ERROR` with `["interviewerId", "roomId", "startsAt"]` and zero DB mutation (`node --check` exit `0`).
+- `d9c5eb8`: updated `assignmentErrors` in `server/src/services/scheduling.mjs` to remove the early `return fields;` when `startsAt` is missing/invalid, gating only `endsAt` and `availableFor` window checks on `validStart` so `interviewerId` and `roomId` are always validated together (`node --check` exit `0`; `git diff -- server/test docs/api` empty).
+- Commit 4 (unstaged pending review): added `### Server Never List` (all 4 PA#4 rubric p.10 prohibitions) to `AGENTS.md`, rewrote `checks/pa4/trong/backend-contribution.md` with concrete executable fresh-seed `http` request/response pairs for `R5–R8`, appended Trọng's PA#4 log to `AI-LOG.md`, and appended Trọng's ordered PA#4 prompts to `brief.md`.
+
+**Corrections verified & Validation limits**
+- **Local PostgreSQL service stopped (`NOT RUN` for live Dec 5 replays):** During verification of `e590a9b`, `14be974`, and `d9c5eb8`, the local Windows service `postgresql-x64-18` was `Stopped` (`StartType: Manual`), causing `ECONNREFUSED 127.0.0.1:5432` and requiring Administrator elevation to start. Consequently, the live `npm --prefix server test` red/green executions and the isolated `06-schedules.md` / `07-assessments.md` contract-check reruns for these three commits are **NOT RUN** on this machine yet and must be executed once `postgresql-x64-18` is started.
+
+**Rejected** Fabricating a passing test count or regenerating `contract-06-isolated.json` / `contract-07-isolated.json` without a live PostgreSQL/Express run.
+

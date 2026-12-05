@@ -1,6 +1,6 @@
 # Trọng (`24127311`) — `BACKEND.md` Contribution
 
-Ready-to-paste English rows for Phúc to merge into `BACKEND.md` (`## Data model` and `## Rules and checks`).
+Ready-to-paste English rows and executable fresh-seed HTTP checks for Phúc to merge into `BACKEND.md` (`## Data model` and `## Rules and checks`). Every rule check below starts from a fresh standard PA#4 seed (`npm --prefix server run seed` while Express is stopped, then `npm --prefix server start` on `http://localhost:3001`). Replace `{{token:<alias>}}` using `POST /api/auth/login` with the corresponding demo account.
 
 ---
 
@@ -17,13 +17,361 @@ Ready-to-paste English rows for Phúc to merge into `BACKEND.md` (`## Data model
 
 ---
 
-## Rules and checks rows (`R5`, `R6`, `R7`, `R8` assessment side, `S1` owned audit, `S4` interviewer/note scope)
+## Rules and checks (`R5`, `R6`, `R7`, `R8` assessment side, `S1` owned audit, `S4` interviewer/note scope)
 
-| ID | Enforcement and check | Local status |
-|---|---|---|
-| R5 | `server/src/services/interview-setup.mjs`, `server/src/services/scheduling.mjs`, `server/src/routes/{interview-setup,scheduling}.mjs`. Run `node --env-file-if-exists=.env --test --test-name-pattern='^R5' test/interview-setup.test.mjs test/scheduling.test.mjs` (from `server/`). **Independent fresh-seed HTTP check:** seed standard DB, start Express, log in as `exec` (`POST /api/auth/login`), verify `GET/PUT /api/interview-setup` (`200`), shortlist `A01`/`A02` and reject `A03` (`PATCH /api/screening/A01..A03`), call `POST /api/schedule/generate` with `{"date":"2026-11-05","startsAt":"09:00","endsAt":"11:00","duration":20}` → `200` with deterministic first-fit proposals for `A01`/`A02` only; narrow window to `09:00–09:20` via `PUT /api/interview-setup` and regenerate to verify `Unassigned` reason without changing `screening_status`. | PASS (`2/2` R5 tests; isolated `03-interview-setup.md` `2/2` incl. `--strict-values`) |
-| R6 | `server/src/services/scheduling.mjs`, `server/src/routes/scheduling.mjs`. Run `node --env-file-if-exists=.env --test --test-name-pattern='^R6' test/scheduling.test.mjs` (from `server/`). **Independent fresh-seed HTTP check:** seed standard DB, start Express, log in as `exec`, shortlist `A01`/`A02`/`A03`, call `POST /api/schedule/generate`, then `PUT /api/schedule/assignments/A02` with `{"interviewerId":"U-COMMS","roomId":"R202","startsAt":"09:00"}` → `200` marking both `A01` and `A02` `Conflict` (`"Overlapping applicant."` + reciprocal `conflictWith`), move `A02` to `"09:20"` → `200` clearing conflict (half-open adjacency), probe interviewer and room overlaps with `A03`, and clear with `{"assignment":null}` → `Unassigned`. | PASS (`1/1` R6 test; isolated `06-schedules.md` `10/10`) |
-| R7 | `server/src/services/scheduling.mjs`, `server/src/routes/scheduling.mjs`, shared `withCampaignTransaction` lock in `server/src/services/campaign-state.mjs`. Run `node --env-file-if-exists=.env --test --test-name-pattern='^R7' test/scheduling.test.mjs` (from `server/`). **Independent fresh-seed HTTP check:** seed standard DB, start Express, log in as `exec`; verify `POST /api/schedule/confirm` returns `409 CONFIRMATION_BLOCKED` while `Open` (`[]`), when `A03` is `Pending` (`["A03"]`), with no draft, with conflict/unassigned rows, and when unsaved; then shortlist `A01`/`A02`, reject `A03`, generate, assign `A02` (`R202`, `09:20`), `POST /api/schedule/save`, `POST /api/demo/advance` (`Open → Closed`), and `POST /api/schedule/confirm` → `200 Confirmed`; verify subsequent `PUT /api/campaign/draft`, `POST /api/campaign/publish`, `PUT /api/interview-setup`, `PATCH /api/screening/A01`, `POST /api/schedule/generate`, `PUT /api/schedule/assignments/A02`, `POST /api/schedule/save`, and repeat `POST /api/schedule/confirm` all return `409 SCHEDULE_LOCKED`. Also verifies concurrent screening/assignment edits racing confirm under `campaign_state FOR UPDATE`. | PASS (`2/2` R7 tests incl. 2 concurrency subtests; isolated `06-schedules.md` `10/10`) |
-| R8 (assessment side) | `server/src/services/assessments.mjs`, `server/src/routes/assessments.mjs`, `server/db/migrations/032-assessments.sql`. Run `node --env-file-if-exists=.env --test --test-name-pattern='^R8' test/assessments.test.mjs` (from `server/`). **Independent fresh-seed HTTP check:** seed standard DB, start Express, log in as `exec`, `int-content`, `int-comms`; before confirm verify `GET /api/interviews/mine` returns `[]` and `GET /api/interviews/A01` returns `404 INTERVIEW_NOT_FOUND`; confirm `A01` (`U-CONTENT`, `R201`, `09:00–09:20`) and `A02` (`U-COMMS`, `R202`, `09:20–09:40`) in `Closed` phase; verify `int-comms` on `A01` returns `403 FORBIDDEN` and `int-content` `POST /api/interviews/A01/assessment` returns `409 INTERVIEW_NOT_FINISHED`; call `POST /api/demo/advance` (`Closed → PostInterview`), submit `{"score":5,"feedback":"Strong preparation."}` as `int-content` → `201`, and repeat submission → `409 ASSESSMENT_EXISTS` without mutating stored row. | PASS for C10 assessments (`1/1` R8 test; isolated `07-assessments.md` `5/5`). C11 results side awaits Trung. |
-| S1 (owned routes SQL & input audit) | `server/src/repositories/{interview-setup,scheduling,assessments}.mjs`, `server/src/services/{interview-setup,scheduling,assessments}.mjs`. Every SQL statement uses parameterized `$1..$n` placeholders; no request string builds SQL identifiers or clauses. Run `node --env-file-if-exists=.env --test --test-name-pattern='^S1' test/interview-setup.test.mjs test/scheduling.test.mjs test/assessments.test.mjs` (from `server/`). Probes SQLi strings, malformed percent-encoded paths (`400 INVALID_PATH`), and object-valued inputs alongside valid positive controls. | PASS (`3/3` owned S1 tests) |
-| S4 (Interviewer & Executive schedule/setup scope + `A01` note omission) | `server/src/routes/{interview-setup,scheduling,assessments}.mjs`, `server/src/repositories/{scheduling,assessments}.mjs` (structurally never select `applications.internal_note`). Run `node --env-file-if-exists=.env --test --test-name-pattern='^S4|^S1 and S4' test/interview-setup.test.mjs test/scheduling.test.mjs test/assessments.test.mjs` (from `server/`). Verifies `401`/`403` role enforcement, cross-interviewer `403` isolation, positive controls, and recursive absence of `A01`'s seeded note (`"Executive only: review Student A's writing sample."`) across `GET /api/schedule`, `GET /api/schedule/export`, `GET /api/interviews/mine`, `GET /api/interviews/:id`, and `POST /api/interviews/:id/assessment` before and after assessment. | PASS for setup, scheduling, and assessments (`3/3` owned S4 tests). CV download & C11 projections await Trung. |
+### R5 — Deterministic eligible scheduling and distinct `Unassigned` reasons
+
+Enforced in `server/src/services/interview-setup.mjs`, `server/src/services/scheduling.mjs`, `server/src/routes/interview-setup.mjs`, `server/src/routes/scheduling.mjs`.
+
+- Test `R5 interview setup persists window, duration, qualifications, and rooms and syncs interview date` in `server/test/interview-setup.test.mjs`.
+- Test `R5 schedule uses only eligible feasible assignments and reports distinct Unassigned reasons` in `server/test/scheduling.test.mjs`.
+
+**Independent fresh-seed HTTP check:** Start from a fresh standard seed and sign in as `exec`. Shortlist `A01` and `A02`, reject `A03`, generate a valid draft (positive control: only shortlisted `A01` and `A02` appear, deterministically assigned), then narrow the setup window to a single 20-minute slot (`09:00–09:20`) and regenerate to observe `A02` marked `Unassigned` with `"All valid assignments overlap another interview."` while staying `Shortlisted`.
+
+Prerequisite 1 — Shortlist `A01`
+
+```http
+PATCH /api/screening/A01 HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"decision":"Shortlisted"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"application":{"id":"A01","positionId":"content","screeningStatus":"Shortlisted","internalNote":"Executive only: review Student A's writing sample.","positionTitle":"Content","student":{"name":"Nguyen Minh Student A","studentId":"DEMO-001","email":"student-a@example.test"},"submittedAt":"2026-10-15T09:00:00+07:00","motivation":"I want to write stories about student activities.","availabilityIds":["morning"],"cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600},"interview":null,"result":null}}
+```
+
+Prerequisite 2 — Shortlist `A02`
+
+```http
+PATCH /api/screening/A02 HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"decision":"Shortlisted"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"application":{"id":"A02","positionId":"communications","screeningStatus":"Shortlisted","positionTitle":"Communications","student":{"name":"Nguyen Minh Student A","studentId":"DEMO-001","email":"student-a@example.test"},"submittedAt":"2026-10-15T09:20:00+07:00","motivation":"I want to coordinate outreach for SAB.","availabilityIds":["morning"],"cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600},"interview":null,"result":null,"internalNote":""}}
+```
+
+Prerequisite 3 — Reject `A03`
+
+```http
+PATCH /api/screening/A03 HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"decision":"Rejected"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"application":{"id":"A03","positionId":"content","screeningStatus":"Rejected","positionTitle":"Content","student":{"name":"Nguyen Minh Student B","studentId":"DEMO-002","email":"student-b@example.test"},"submittedAt":"2026-10-15T09:40:00+07:00","motivation":"I want to contribute interviews to the SAB newsletter.","availabilityIds":["morning"],"cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600},"interview":null,"result":null,"internalNote":""}}
+```
+
+Positive control — Generate deterministic first-fit draft for `A01` and `A02` only
+
+```http
+POST /api/schedule/generate HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"date":"2026-11-05","startsAt":"09:00","endsAt":"11:00","duration":20}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"schedule":{"date":"2026-11-05","startsAt":"09:00","endsAt":"11:00","duration":20,"status":"Draft","saved":false,"counts":{"proposed":2,"conflict":0,"unassigned":0,"total":2},"rows":[{"applicationId":"A01","interviewerId":"U-CONTENT","roomId":"R201","startsAt":"09:00","endsAt":"09:20","status":"Proposed","applicantName":"Nguyen Minh Student A","positionId":"content","positionTitle":"Content","interviewerName":"Trần Bảo Ngọc","roomName":"Room 201","reason":null,"conflictWith":[]},{"applicationId":"A02","interviewerId":"U-COMMS","roomId":"R201","startsAt":"09:20","endsAt":"09:40","status":"Proposed","applicantName":"Nguyen Minh Student A","positionId":"communications","positionTitle":"Communications","interviewerName":"Phạm Đức Tùng","roomName":"Room 201","reason":null,"conflictWith":[]}]}}
+```
+
+Unassigned-reason probe — Narrow setup window to `09:00–09:20` and regenerate
+
+```http
+PUT /api/interview-setup HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"date":"2026-11-05","startsAt":"09:00","endsAt":"09:20","duration":20,"interviewers":[{"id":"U-CONTENT","positionIds":["content","events"],"availabilityIds":["morning"]},{"id":"U-COMMS","positionIds":["communications"],"availabilityIds":["morning"]}],"roomIds":["R201","R202"]}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"setup":{"date":"2026-11-05","startsAt":"09:00","endsAt":"09:20","duration":20,"interviewers":[{"id":"U-CONTENT","positionIds":["content","events"],"availabilityIds":["morning"]},{"id":"U-COMMS","positionIds":["communications"],"availabilityIds":["morning"]}],"roomIds":["R201","R202"]},"catalog":{"windows":[{"id":"morning","startsAt":"09:00","endsAt":"11:00"},{"id":"afternoon","startsAt":"13:00","endsAt":"15:00"}],"rooms":[{"id":"R201","name":"Room 201","availabilityIds":["morning","afternoon"]},{"id":"R202","name":"Room 202","availabilityIds":["morning"]}],"interviewers":[{"id":"U-CONTENT","name":"Trần Bảo Ngọc"},{"id":"U-COMMS","name":"Phạm Đức Tùng"}]}}
+```
+
+```http
+POST /api/schedule/generate HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"date":"2026-11-05","startsAt":"09:00","endsAt":"09:20","duration":20}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"schedule":{"date":"2026-11-05","startsAt":"09:00","endsAt":"09:20","duration":20,"status":"Draft","saved":false,"counts":{"proposed":1,"conflict":0,"unassigned":1,"total":2},"rows":[{"applicationId":"A01","interviewerId":"U-CONTENT","roomId":"R201","startsAt":"09:00","endsAt":"09:20","status":"Proposed","applicantName":"Nguyen Minh Student A","positionId":"content","positionTitle":"Content","interviewerName":"Trần Bảo Ngọc","roomName":"Room 201","reason":null,"conflictWith":[]},{"applicationId":"A02","interviewerId":null,"roomId":null,"startsAt":null,"endsAt":null,"status":"Unassigned","applicantName":"Nguyen Minh Student A","positionId":"communications","positionTitle":"Communications","interviewerName":null,"roomName":null,"reason":"All valid assignments overlap another interview.","conflictWith":[]}]}}
+```
+
+---
+
+### R6 — Pairwise overlap detection, half-open adjacency, and complete field validation
+
+Enforced in `server/src/services/scheduling.mjs`, `server/src/routes/scheduling.mjs`.
+
+- Test `R6 edits mark both overlapping applications Conflict and half-open adjacency clears conflict` in `server/test/scheduling.test.mjs`.
+- Test `R6 empty assignment payload returns all required field errors` in `server/test/scheduling.test.mjs`.
+
+**Independent fresh-seed HTTP check:** Start from a fresh standard seed, sign in as `exec`, run R5 Prerequisites 1–3 (`PATCH /api/screening/A01` & `A02` Shortlisted, `A03` Rejected) and `POST /api/schedule/generate` (`09:00–11:00`, `20` min). Then force an applicant overlap (`A02` at `09:00` in `R202`), restore half-open adjacency (`09:20` in `R202`), and submit `{}` to verify all three required field errors are returned together.
+
+Step 1 — Force applicant overlap on `A02` (`09:00–09:20` overlaps `A01`)
+
+```http
+PUT /api/schedule/assignments/A02 HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"interviewerId":"U-COMMS","roomId":"R202","startsAt":"09:00"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"schedule":{"date":"2026-11-05","startsAt":"09:00","endsAt":"11:00","duration":20,"status":"Draft","saved":false,"counts":{"proposed":0,"conflict":2,"unassigned":0,"total":2},"rows":[{"applicationId":"A01","interviewerId":"U-CONTENT","roomId":"R201","startsAt":"09:00","endsAt":"09:20","status":"Conflict","conflictWith":["A02"],"applicantName":"Nguyen Minh Student A","positionId":"content","positionTitle":"Content","interviewerName":"Trần Bảo Ngọc","roomName":"Room 201","reason":"Overlapping applicant."},{"applicationId":"A02","interviewerId":"U-COMMS","roomId":"R202","startsAt":"09:00","endsAt":"09:20","status":"Conflict","conflictWith":["A01"],"applicantName":"Nguyen Minh Student A","positionId":"communications","positionTitle":"Communications","interviewerName":"Phạm Đức Tùng","roomName":"Room 202","reason":"Overlapping applicant."}]}}
+```
+
+Step 2 — Move `A02` to adjacent slot `09:20–09:40` (clears conflict)
+
+```http
+PUT /api/schedule/assignments/A02 HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"interviewerId":"U-COMMS","roomId":"R202","startsAt":"09:20"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"schedule":{"date":"2026-11-05","startsAt":"09:00","endsAt":"11:00","duration":20,"status":"Draft","saved":false,"counts":{"proposed":2,"conflict":0,"unassigned":0,"total":2},"rows":[{"applicationId":"A01","interviewerId":"U-CONTENT","roomId":"R201","startsAt":"09:00","endsAt":"09:20","status":"Proposed","applicantName":"Nguyen Minh Student A","positionId":"content","positionTitle":"Content","interviewerName":"Trần Bảo Ngọc","roomName":"Room 201","reason":null,"conflictWith":[]},{"applicationId":"A02","interviewerId":"U-COMMS","roomId":"R202","startsAt":"09:20","endsAt":"09:40","status":"Proposed","applicantName":"Nguyen Minh Student A","positionId":"communications","positionTitle":"Communications","interviewerName":"Phạm Đức Tùng","roomName":"Room 202","reason":null,"conflictWith":[]}]}}
+```
+
+Step 3 — Empty payload `{}` reports all three required assignment fields
+
+```http
+PUT /api/schedule/assignments/A01 HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; charset=utf-8
+
+{"error":{"code":"VALIDATION_ERROR","message":"Check the submitted fields.","fields":{"startsAt":"Choose a full slot within the draft window.","interviewerId":"Choose an interviewer qualified for this position.","roomId":"Choose a selected room available at this time."}}}
+```
+
+---
+
+### R7 — Atomic confirmation gates and post-confirmation write locks
+
+Enforced in `server/src/services/scheduling.mjs`, `server/src/routes/scheduling.mjs`, and shared `withCampaignTransaction` (`campaign_state ... FOR UPDATE`) in `server/src/services/campaign-state.mjs`.
+
+- Test `R7 confirm blocks invalid state and locks mutations across all domains` in `server/test/scheduling.test.mjs`.
+- Test `R7 concurrent screening or schedule edit racing confirm never commits an invalid confirmed schedule` in `server/test/scheduling.test.mjs`.
+
+**Independent fresh-seed HTTP check:** Start from a fresh standard seed and sign in as `exec`. Shortlist `A01` and `A02`, reject `A03`, generate draft, assign `A02` to `U-COMMS`/`R202`/`09:20`, and save (`POST /api/schedule/save`). Verify confirm fails while `Open`, then advance `Open → Closed`, confirm successfully, and verify subsequent screening/setup/schedule mutations return `409 SCHEDULE_LOCKED`.
+
+Step 1 — Confirm while `Open` is blocked (`409 CONFIRMATION_BLOCKED`)
+
+```http
+POST /api/schedule/confirm HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json; charset=utf-8
+
+{"error":{"applicationIds":[],"code":"CONFIRMATION_BLOCKED","message":"Applications must be closed before confirmation.","fields":{}}}
+```
+
+Step 2 — Advance `Open → Closed` (`POST /api/demo/advance`)
+
+```http
+POST /api/demo/advance HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"phase":"Closed","now":"2026-10-31T00:00:00+07:00","canAdvance":false}
+```
+
+Step 3 — Confirm valid saved draft while `Closed` (`200 Confirmed`)
+
+```http
+POST /api/schedule/confirm HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"schedule":{"date":"2026-11-05","startsAt":"09:00","endsAt":"11:00","duration":20,"status":"Confirmed","saved":true,"counts":{"proposed":2,"conflict":0,"unassigned":0,"total":2},"rows":[{"applicationId":"A01","interviewerId":"U-CONTENT","roomId":"R201","startsAt":"09:00","endsAt":"09:20","status":"Proposed","applicantName":"Nguyen Minh Student A","positionId":"content","positionTitle":"Content","interviewerName":"Trần Bảo Ngọc","roomName":"Room 201","reason":null,"conflictWith":[]},{"applicationId":"A02","interviewerId":"U-COMMS","roomId":"R202","startsAt":"09:20","endsAt":"09:40","status":"Proposed","applicantName":"Nguyen Minh Student A","positionId":"communications","positionTitle":"Communications","interviewerName":"Phạm Đức Tùng","roomName":"Room 202","reason":null,"conflictWith":[]}]}}
+```
+
+Step 4 — Post-confirm write lock (`409 SCHEDULE_LOCKED` on screening, setup, campaign, and schedule edits)
+
+```http
+PATCH /api/screening/A01 HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"decision":"Rejected"}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json; charset=utf-8
+
+{"error":{"code":"SCHEDULE_LOCKED","message":"The confirmed interview schedule is read-only.","fields":{}}}
+```
+
+---
+
+### R8 (assessment side) — Assigned interviewer timing gate and single immutable submission
+
+Enforced in `server/src/services/assessments.mjs`, `server/src/routes/assessments.mjs`, `server/db/migrations/032-assessments.sql`.
+
+- Test `R8 assigned interviewer assesses a confirmed completed interview once and rejects wrong, early, or duplicate submissions` in `server/test/assessments.test.mjs`.
+
+**Independent fresh-seed HTTP check:** Start from a fresh standard seed, sign in as `exec`, `int-content`, and `int-comms`. Complete the R7 confirmation steps above so `A01` (`U-CONTENT`, `R201`, `09:00–09:20`) and `A02` (`U-COMMS`, `R202`, `09:20–09:40`) are confirmed in `Closed` phase (`2026-10-31`). Verify wrong-interviewer (`403`) and early-submission (`409 INTERVIEW_NOT_FINISHED`) guards, advance `Closed → PostInterview`, submit once (`201`), and verify repeat submission returns `409 ASSESSMENT_EXISTS` without mutating the first record.
+
+Step 1 — Wrong interviewer (`int-comms` on `A01`) returns `403 FORBIDDEN`
+
+```http
+GET /api/interviews/A01 HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:int-comms}}
+```
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/json; charset=utf-8
+
+{"error":{"code":"FORBIDDEN","message":"This interview is assigned to someone else.","fields":{}}}
+```
+
+Step 2 — Early submission before interview end (`Closed`, `2026-10-31`) returns `409 INTERVIEW_NOT_FINISHED`
+
+```http
+POST /api/interviews/A01/assessment HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:int-content}}
+Content-Type: application/json
+
+{"score":5,"feedback":"Strong preparation."}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json; charset=utf-8
+
+{"error":{"code":"INTERVIEW_NOT_FINISHED","message":"Wait until the interview has finished.","fields":{}}}
+```
+
+Step 3 — Advance `Closed → PostInterview` (`2026-11-06T00:00:00+07:00`)
+
+```http
+POST /api/demo/advance HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"phase":"PostInterview","now":"2026-11-06T00:00:00+07:00","canAdvance":false}
+```
+
+Step 4 — Assigned interviewer submits once (`201 Created`)
+
+```http
+POST /api/interviews/A01/assessment HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:int-content}}
+Content-Type: application/json
+
+{"score":5,"feedback":"Strong preparation."}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+
+{"interview":{"id":"A01","applicationId":"A01","positionId":"content","positionTitle":"Content","applicantName":"Nguyen Minh Student A","date":"2026-11-05","startsAt":"09:00","endsAt":"09:20","roomId":"R201","roomName":"Room 201","cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600},"assessment":{"score":5,"feedback":"Strong preparation.","submittedAt":"2026-11-06T00:00:00+07:00"}}}
+```
+
+Step 5 — Second submission returns `409 ASSESSMENT_EXISTS` without mutating the first assessment
+
+```http
+POST /api/interviews/A01/assessment HTTP/1.1
+Host: localhost:3001
+Authorization: Bearer {{token:int-content}}
+Content-Type: application/json
+
+{"score":1,"feedback":"Overwrite attempt."}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json; charset=utf-8
+
+{"error":{"code":"ASSESSMENT_EXISTS","message":"An assessment has already been submitted.","fields":{}}}
+```
+
+---
+
+### S1 (owned routes SQL & input audit) & S4 (Interviewer/Executive scope + `A01` internal note omission)
+
+- **S1 enforcement:** `server/src/repositories/{interview-setup,scheduling,assessments}.mjs`, `server/src/services/{interview-setup,scheduling,assessments}.mjs` — 100% parameterized `$1..$n` SQL; zero string concatenation of request input.
+  - Tests: `S1 interview setup rejects malformed and injection payloads without 500 or schema mutation` (`test/interview-setup.test.mjs`), `S1 and S4 schedule endpoints reject injection/malformed inputs and enforce Executive-only access` (`test/scheduling.test.mjs`), `S1 assessment route rejects injection payloads and malformed paths safely` (`test/assessments.test.mjs`).
+- **S4 enforcement:** `server/src/routes/{interview-setup,scheduling,assessments}.mjs` (`requireRole("Executive")` / `requireRole("Interviewer")`) and `server/src/repositories/{scheduling,assessments}.mjs` (structurally never select `applications.internal_note`).
+  - Tests: `S4 only Executive can read or edit interview setup` (`test/interview-setup.test.mjs`), `S1 and S4 schedule endpoints reject injection/malformed inputs and enforce Executive-only access` (`test/scheduling.test.mjs`), `S4 interviewer endpoints enforce assignment scope and never leak A01 internal note` (`test/assessments.test.mjs`). Verifies recursively that `A01`'s seeded note (`"Executive only: review Student A's writing sample."`) never appears in `/api/schedule`, `/api/schedule/export`, `/api/interviews/mine`, `/api/interviews/:id`, or `POST /api/interviews/:id/assessment` before or after assessment.

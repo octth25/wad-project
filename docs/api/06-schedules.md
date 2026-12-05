@@ -4,27 +4,76 @@ Schedule contains `status` (NotGenerated, Draft or Confirmed), `date,startsAt,en
 
 ## PA4 example setup
 
-### Standalone replay on a fresh PA4 seed
+Start from a fresh standard PA4 seed (`Open` phase at `2026-10-16T10:00:00+07:00`, `A01` and `A02` owned by Student A, `A03` owned by Student B, all `Pending`, with `A01` carrying `"Executive only: review Student A's writing sample."`). The executable screening requests below prepare the shortlist (`A01`, `A02`) and reject `A03` (required so `A03` does not remain `Pending` and block confirmation) so `06-schedules.md` replays cleanly on its own with `node tools/contract-check.mjs --base http://localhost:3001 --repo . --only 06-schedules.md`.
 
-Start a fresh isolated PostgreSQL database with the standard PA4 seed (`Open` phase at `2026-10-16T10:00:00+07:00`, `A01` and `A02` owned by Student A, `A03` owned by Student B, all `Pending`, with `A01` carrying `"Executive only: review Student A's writing sample."`). Execute the screening prerequisites below as Executive before running `06-schedules.md` alone. The summary below uses a non-executable `text` block so `tools/contract-check.mjs` does not send it during aggregate runs; recognized `http` examples begin at `GET /api/schedule`.
+### Setup: PATCH /api/screening/A01
 
-| Order | Real contract request and caller | Required effect |
-|---|---|---|
-| 1 | `POST /api/auth/login` as `exec` | Capture the Executive Bearer token from [Authentication](01-auth.md). |
-| 2 | `PATCH /api/screening/A01`, `A02`, `A03` (and `A04` if present) as `exec` | Shortlist `A01` (preserving its nonempty internal note) and `A02`; reject `A03` (required so `A03` does not remain `Pending` and block confirmation) and reject `A04` if it exists. |
+Shortlist `A01` while preserving its seeded internal note.
 
-Screening requests from [Screening](05-screening.md), with Executive Bearer auth and `Content-Type: application/json`:
+Request
 
-```text
-PATCH /api/screening/A01    {"decision":"Shortlisted"}
-PATCH /api/screening/A02    {"decision":"Shortlisted"}
-PATCH /api/screening/A03    {"decision":"Rejected"}
-PATCH /api/screening/A04    {"decision":"Rejected"}  (only if A04 exists)
+```http
+PATCH /api/screening/A01
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"decision":"Shortlisted"}
 ```
 
-### Continuing after files 04–05
+Response
 
-Skip the standalone setup above when replaying sequentially after [Applications](04-applications.md) and [Screening](05-screening.md) in the same process. Those files already created `A04`, shortlisted `A01` and `A02`, and rejected `A03` and `A04`, leaving the campaign `Open` with zero `Pending` applications and exactly two shortlisted rows (`A01`, `A02`).
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"application":{"id":"A01","positionId":"content","screeningStatus":"Shortlisted","internalNote":"Executive only: review Student A's writing sample.","positionTitle":"Content","student":{"name":"Nguyen Minh Student A","studentId":"DEMO-001","email":"student-a@example.test"},"submittedAt":"2026-10-15T09:00:00+07:00","motivation":"I want to write stories about student activities.","availabilityIds":["morning"],"cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600},"interview":null,"result":null}}
+```
+
+### Setup: PATCH /api/screening/A02
+
+Shortlist `A02`.
+
+Request
+
+```http
+PATCH /api/screening/A02
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"decision":"Shortlisted"}
+```
+
+Response
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"application":{"id":"A02","positionId":"communications","screeningStatus":"Shortlisted","positionTitle":"Communications","student":{"name":"Nguyen Minh Student A","studentId":"DEMO-001","email":"student-a@example.test"},"submittedAt":"2026-10-15T09:20:00+07:00","motivation":"I want to coordinate outreach for SAB.","availabilityIds":["morning"],"cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600},"interview":null,"result":null,"internalNote":""}}
+```
+
+### Setup: PATCH /api/screening/A03
+
+Reject Student B's seeded `A03` application so no `Pending` application blocks schedule confirmation.
+
+Request
+
+```http
+PATCH /api/screening/A03
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"decision":"Rejected"}
+```
+
+Response
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"application":{"id":"A03","positionId":"content","screeningStatus":"Rejected","positionTitle":"Content","student":{"name":"Nguyen Minh Student B","studentId":"DEMO-002","email":"student-b@example.test"},"submittedAt":"2026-10-15T09:40:00+07:00","motivation":"I want to contribute interviews to the SAB newsletter.","availabilityIds":["morning"],"cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600},"interview":null,"result":null,"internalNote":""}}
+```
 
 ## GET /api/schedule
 
@@ -245,6 +294,7 @@ Content-Type: text/csv; charset=utf-8
 
 ## Changes
 
+- 2026-12-05 — Converted the top `## PA4 example setup` prerequisites (`PATCH /api/screening/A01`, `A02`, `A03`) from a non-executable `text` block into executable `http` request/response pairs so isolated fresh-seed replay (`--only 06-schedules.md`) runs end-to-end without manual setup.
 - 2026-12-02 — Added PA4 standalone fresh-seed setup prerequisites (including rejecting seeded `A03`), aggregate continuation notes, persisted PostgreSQL `POST /api/demo/advance` behavior, confirmation guard precedence, and explicit omission of `internalNote` without changing request or response shapes.
 - 2026-11-26 — Documented that the demo clock is blocked before the first campaign publication.
 

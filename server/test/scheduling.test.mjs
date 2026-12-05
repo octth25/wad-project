@@ -666,3 +666,44 @@ test("S1 and S4 schedule endpoints reject injection/malformed inputs and enforce
     assert.deepEqual(stillIntact.data.schedule, draft.data.schedule);
   });
 });
+
+test("R6 empty assignment payload returns all required field errors", async (t) => {
+  await withHttpApp(t, scheduleFixture, async ({ request, pool }) => {
+    const exec = await tokenFor(request, demoEmails.exec);
+    await screen(request, exec, "A01", "Shortlisted");
+    await screen(request, exec, "A02", "Shortlisted");
+    await screen(request, exec, "A03", "Rejected");
+
+    const generated = await request("/schedule/generate", {
+      method: "POST", token: exec, body: defaultGenerate,
+    });
+    assert.equal(generated.status, 200);
+
+    // Positive control: valid assignment succeeds
+    const valid = await request("/schedule/assignments/A01", {
+      method: "PUT", token: exec, body: { interviewerId: "U-CONTENT", roomId: "R201", startsAt: "09:00" },
+    });
+    assert.equal(valid.status, 200);
+    assert.equal(valid.data.schedule.rows.find((row) => row.applicationId === "A01").status, "Proposed");
+
+    const before = (await pool.query("SELECT * FROM schedule_assignments ORDER BY application_id")).rows;
+
+    const empty = await request("/schedule/assignments/A01", {
+      method: "PUT", token: exec, body: {},
+    });
+    t.diagnostic(`R6 empty PUT /schedule/assignments/A01: HTTP ${empty.status}, fields=${JSON.stringify(empty.data.error?.fields)}`);
+    assert.equal(empty.status, 400);
+    assert.equal(empty.data.error.code, "VALIDATION_ERROR");
+    assert.deepEqual(Object.keys(empty.data.error.fields).sort(), ["interviewerId", "roomId", "startsAt"]);
+    for (const key of ["interviewerId", "roomId", "startsAt"]) {
+      assert.equal(typeof empty.data.error.fields[key], "string");
+      assert.ok(empty.data.error.fields[key].trim().length > 0);
+    }
+
+    assert.deepEqual(
+      (await pool.query("SELECT * FROM schedule_assignments ORDER BY application_id")).rows,
+      before,
+      "Empty assignment payload must not mutate persisted draft assignments",
+    );
+  });
+});

@@ -259,6 +259,7 @@ Content-Type: application/json; charset=utf-8
 Enforced in `server/src/services/scheduling.mjs`, `server/src/routes/scheduling.mjs`.
 
 - Test `R6 edits mark both overlapping applications Conflict and half-open adjacency clears conflict` in `server/test/scheduling.test.mjs`.
+- Test `R6 empty assignment payload returns all required field errors` in `server/test/scheduling.test.mjs`.
 
 As `exec`, shortlist A01 and A02 using the screening PATCH for each and generate for `2026-11-05`, `09:00–11:00`, with `duration: 20`. Assign A02 to the time shown below. The response identifies both applications because Student A owns both. The same PUT with `startsAt: 09:20` clears the conflict.
 

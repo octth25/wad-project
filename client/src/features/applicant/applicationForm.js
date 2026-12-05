@@ -21,6 +21,7 @@ export function validateApplication({ student, motivation, availabilityIds }, fi
   else if (
     !/\.pdf$/iu.test(file.name.trim()) ||
     file.name.trim().length > 120 ||
+    // eslint-disable-next-line no-control-regex -- Reject ASCII control characters in CV filenames.
     /[\\/\u0000-\u001f\u007f\uD800-\uDFFF]/u.test(file.name) ||
     (file.type && file.type !== "application/pdf")
   ) {

@@ -64,6 +64,7 @@ function checkAccess(state, user, app, allowAssigned = false) {
 function decodeCv(cv, fields) {
   if (
     !isText(cv?.name, 120) ||
+    // eslint-disable-next-line no-control-regex -- Reject ASCII control characters in CV filenames.
     /[\\/\u0000-\u001f\u007f\uD800-\uDFFF]/u.test(cv.name) ||
     !/\.pdf$/i.test(cv.name.trim())
   ) {

@@ -35,6 +35,7 @@ export function validateSubmission(body, user, windows) {
     typeof cv?.name !== "string" ||
     !cvName ||
     cv.name.trim().length > 120 ||
+    // eslint-disable-next-line no-control-regex -- Reject ASCII control characters in CV filenames.
     /[\u0000-\u001f\u007f]/u.test(cv.name) ||
     !cv.name.isWellFormed()
   ) {

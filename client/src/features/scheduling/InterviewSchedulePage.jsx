@@ -215,7 +215,6 @@ export default function InterviewSchedulePage() {
   const isConfirmed = status === "Confirmed";
   const isSaved = Boolean(schedule?.saved);
   const conflictRows = rows.filter((row) => row.status === "Conflict");
-  const unassignedRows = rows.filter((row) => row.status === "Unassigned");
   const unresolvedRows = rows.filter((row) => row.status !== "Proposed");
 
   const filteredRows = rows.filter((row) => {

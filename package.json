@@ -8,12 +8,17 @@
   "scripts": {
     "dev": "concurrently -k -n api,web -c blue,green \"npm:dev --workspace @clubflow/api\" \"npm:dev --workspace @clubflow/web\"",
     "build": "npm run build --workspace @clubflow/api && npm run build --workspace @clubflow/web",
-    "format:check": "prettier --check .prettierrc.json package.json client server mock .github/workflows BACKEND.md FRONTEND.md",
+    "format:check": "prettier --check .prettierrc.json eslint.config.mjs package.json client server mock .github/workflows BACKEND.md FRONTEND.md",
+    "lint": "eslint --max-warnings=0 eslint.config.mjs client mock server",
     "db:generate": "npm run db:generate --workspace @clubflow/api",
     "db:migrate": "npm run db:migrate --workspace @clubflow/api"
   },
   "devDependencies": {
+    "@eslint/js": "9.39.5",
     "concurrently": "^9.1.2",
+    "eslint": "9.39.5",
+    "eslint-plugin-react": "7.37.5",
+    "globals": "16.5.0",
     "prettier": "3.10.2"
   }
 }

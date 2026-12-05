@@ -27,7 +27,6 @@ export function validateSubmission(body, user, windows) {
       /[\u0000-\u001f\u007f]/u.test(cv.name) || !cv.name.isWellFormed()) {
     fields["cv.name"] = "Use a PDF filename up to 120 characters.";
   }
-  if (cv?.mediaType !== "application/pdf") fields["cv.mediaType"] = "Upload a PDF.";
   let bytes;
   if (typeof cv?.base64 !== "string" || cv.base64.length < 8 || cv.base64.length > maxBase64Length) {
     fields["cv.base64"] = "Upload a PDF up to 5 MiB.";
@@ -46,6 +45,6 @@ export function validateSubmission(body, user, windows) {
   return {
     student: { name: student.name.trim(), studentId: student.studentId.trim(), email: user.email },
     motivation: motivation.trim(), availabilityIds,
-    cv: { name: publicName + suffix, mediaType: cv.mediaType, bytes },
+    cv: { name: publicName + suffix, mediaType: "application/pdf", bytes },
   };
 }

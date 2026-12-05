@@ -649,3 +649,24 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 
 **Rejected** Fabricating a passing test count or regenerating `contract-06-isolated.json` / `contract-07-isolated.json` without a live PostgreSQL/Express run.
 
+### PA4 — Trọng (24127311) — December 5, 2026 — Stage 2 integrated verification, Chromium C1–C11 walkthrough & PA#4 self-assessment (`e2e6c03`)
+
+**Tool** Antigravity (Gemini), PowerShell, Node.js `v24.21.0`, PostgreSQL `18.4`, headless Google Chrome `158.0.8127.108` (CDP, external requests blocked). [Actual prompt](brief.md#december-5-2026--stage-2-integrated-verification-browser-walkthrough--pa4-release-documentation).
+
+**Asked for** Run full integrated verification on `e2e6c03` after starting local PostgreSQL (`npm --prefix server test`, twice-seed idempotency, isolated `01`–`08` and aggregate `tools/contract-check.mjs` replays), execute the built `client/dist/` vs. real Express C1–C11 browser walkthrough with restart-without-seed persistence and `360/768/1280px` checks, capture `screenshots/pa4/`, write `checks/pa4/release/browser-walkthrough.md`, verify `BACKEND.md`, rewrite `SELF_ASSESSMENT_REPORT.md` for all 10 PA#4 rubric criteria, and prepare a pre-review handoff summary for Trung.
+
+**Changed**
+- Verified and recorded Phase 1 automated outputs (`checks/pa4/release/contract-01..08-isolated.json`, `checks/pa4/release/contract-aggregate.json`, synced `checks/pa4/trong/contract-06-isolated.json` & `contract-07-isolated.json`, with runtime JWT values redacted in `01-auth` notes).
+- Executed full default-seed C1–C11 Chrome walkthrough + Express restart-without-seed persistence + 12 responsive checks (`360/768/1280px`), saving [browser-walkthrough.md](checks/pa4/release/browser-walkthrough.md), [browser-walkthrough.json](checks/pa4/release/browser-walkthrough.json), and 9 screenshots under `screenshots/pa4/`.
+- Added the new `R6 empty assignment payload returns all required field errors` test reference to `BACKEND.md` (preserving all of Phúc's and Trung's sections).
+- Rewrote `SELF_ASSESSMENT_REPORT.md` for all 10 PA#4 criteria (`98/100` proposed, deducting 1 pt for the `07-assessments.md` isolated-vs-aggregate conflict and 1 pt for the `b5534ef`/`e2c4197` commit-order caveat) and appended this entry and prompt to `AI-LOG.md` and `brief.md`.
+
+**Validation**
+- `npm.cmd --prefix server test`: **PASS** (`76/76`, `0` fail, `0` skipped, `15.01 s`, including `R6 empty assignment payload returns all required field errors` from `14be974`/`d9c5eb8`).
+- `npm.cmd --prefix client test`: **PASS** (`28/28`, `0` fail, `0` skipped); `npm.cmd --prefix client run build`: **PASS** (`92` modules, `1.10 s`).
+- Twice-seed idempotency (`npm --prefix server run seed` ×2): **PASS** (`5` users, `A01–A03`, `A01` note, `2026-10-16` clock, `next_number=4`).
+- Isolated `tools/contract-check.mjs --only` (`01`–`08`): **8/8 PASS** (`0` FAIL; `06` 13/13 direct, `07` 13/13 direct). Aggregate run: `53/61` (`8` FAIL exclusively on `07-assessments.md`'s 8 executable setup blocks hitting `409 SCHEDULE_LOCKED` after `06` confirmed; `30/30` endpoints covered).
+- Headless Chrome `158.0.8127.108` C1–C11 walkthrough + restart-without-seed persistence: **PASS** (`0` uncaught errors, `0` external requests, `0` horizontal overflows across `12` viewport checks; `A04` uploaded PDF `200 application/pdf` `600` bytes `%PDF-` persisted after restart without seed).
+
+**Rejected** Weakening `409 SCHEDULE_LOCKED` to force the aggregate checker green over `07-assessments.md`'s standalone setup blocks, or claiming unexecuted checks (Linux Node 22-slim container, full Nu rerun, final extracted ZIP rehearsal) as complete.
+

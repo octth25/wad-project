@@ -524,3 +524,14 @@ Add the explicit Server Never List (4 PA#4 rubric p.10 items) to AGENTS.md, conv
 
 *(Provenance note: The ten prompt blocks above condense only repetitive formatting headers from Trọng's actual Antigravity session on December 2 and December 5, 2026 while preserving the real instructions and constraints verbatim. If Trọng sent any additional PA#4 prompt in a separate chat session—such as initial Dec 1 team-sync or release-checklist prompts—paste it verbatim here before finalizing the submission.)*
 
+### December 5, 2026 — Stage 2: Integrated verification, browser walkthrough & PA#4 release documentation
+
+```text
+Complete Stage 2 (Integrated Verification, Browser Walkthrough & PA#4 Release Documentation) for Nguyễn Hải Trọng (24127311) on the latest merged PA#4 branch so the full PA#4 submission is ready for Trung's final review.
+Do NOT edit docs/api/, tools/contract-check.mjs, server/test/, mock/, or teammates' source/evidence files. Do NOT run any git write operations. Zero secrets and zero fabricated PASS claims.
+Phase 1: Record branch/HEAD, run npm --prefix server test, run twice-seed idempotency, run isolated fresh-seed contract replays (01–08) and separate aggregate replay saving JSON under checks/pa4/release/.
+Phase 2: Rebuild client/dist/, run default-seed C1–C11 walkthrough against real Express with external network blocked (including C8/C9 Unassigned reason, Conflict pair, confirm blocking applicationIds, read-only lock, C10 early 409 and 403, C11 results/notifications), verify restart-without-seed persistence (including uploaded A04 PDF bytes), check 360/768/1280px, save checks/pa4/release/browser-walkthrough.md and screenshots/pa4/.
+Phase 3: Verify BACKEND.md, audit all checks/pa4/ evidence and AGENTS.md, rewrite SELF_ASSESSMENT_REPORT.md for all 10 PA#4 rubric criteria with verified clickable links and honest Not done items, and update AI-LOG.md and brief.md.
+Phase 4: Return a 10-criterion readiness table, exact test/contract/browser results, and git status --short / git diff --stat for review before committing.
+```
+

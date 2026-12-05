@@ -437,3 +437,28 @@ Implement the three approved PA4 validation fixes on the existing Trung checkout
 Only these three production files may change. Do not edit docs, client, tests, migrations, seed or other owners' work. Run the complete applications, results and uploads HTTP tests and the server suite on isolated PostgreSQL 17. Record actual commands, exits, counts, and exact changed files, including any failures or first runs. Verify syntax and git diff --check. Leave production files unstaged for Lead review. Do not commit, stage, push, merge, switch branches or create a worktree.
 ```
 
+## PA5 — Phúc’s local gates and handoff
+
+The supplied request repeated the same three sections. The quoted prompt below records them once, with the Markdown transport escapes removed.
+
+> ## Local-only workflow and commit authorization
+>
+> These instructions take precedence over any earlier instruction to push, publish a branch, trigger GitHub Actions, or collect new CI runs.
+>
+> You may fetch from GitHub and update local pa4 from origin/pa4 with git pull --ff-only. After that, do all implementation, staging, committing, and testing locally. I authorize local commits for Phúc's approved PA5 scope. Preserve my existing files and commits. Stage only the files you changed for this task, and use my configured Git identity.
+>
+> Do not push any refs, publish branches, open or update PRs, trigger GitHub Actions, or create or move the final tag. I will review the local work and push it myself.
+>
+> ## Create reviewable local commits
+>
+> - Preserve existing PA5 commits and work on the local member branch.
+> - Create focused commits for formatter setup, ESLint, the test runner, CI wiring, and evidence and handoff documentation. Keep any approved bulk formatting in its own commit. Adapt this split to the work that already exists and skip empty commits.
+> - Before each commit, inspect the staged diff and run the relevant checks. Where a PA4 behavior change is in scope, follow AGENTS.md and commit the failing regression before the implementation.
+> - Once the three gates pass, use separate local evidence branches for deliberate formatter, lint, and test failures. On each branch, commit the targeted failing state, record the actual command, output, and nonzero exit, then commit the correction and verify it passes. Keep deliberate failures out of the implementation branch.
+> - Return to the implementation branch and run all three gates there. Use the isolated PostgreSQL 17 test database for the PA4 HTTP suite.
+>
+> ## Hand back the work for my review
+>
+> Report the implementation branch, its base and HEAD SHAs, and the local commits in review order. Give me the red and green SHAs and local results for each gate. Prepare the exact commands I can run after review to publish each red SHA first, wait for the Actions result, and then publish its green correction to the same branch. Do not execute those commands.
+>
+> Complete Phúc's HARNESS handoff for Trọng with verified local results. Mark new GitHub Actions runs, the screenshot that depends on those runs, and final-tag verification as pending where applicable.

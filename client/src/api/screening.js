@@ -16,7 +16,9 @@ export const screeningStatuses = {
 
 function positiveInteger(raw, fallback, max = Number.MAX_SAFE_INTEGER) {
   const value = Number(raw);
-  return /^\d+$/.test(raw ?? "") && Number.isSafeInteger(value) && value > 0 && value <= max ? value : fallback;
+  return /^\d+$/.test(raw ?? "") && Number.isSafeInteger(value) && value > 0 && value <= max
+    ? value
+    : fallback;
 }
 
 export function readScreeningQuery(search) {
@@ -49,7 +51,10 @@ export function getScreening(query, signal) {
 }
 
 export function exportScreening(query, signal) {
-  return request("/api/screening/export?" + screeningParams(query, false), { responseType: "text", signal });
+  return request("/api/screening/export?" + screeningParams(query, false), {
+    responseType: "text",
+    signal,
+  });
 }
 
 export function getScreeningSchedule(signal) {

@@ -48,16 +48,21 @@ function csvCell(value) {
 }
 
 function csvBody({ headers, rows }, empty) {
-  return [headers, ...(empty ? [] : rows)].map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
+  return (
+    [headers, ...(empty ? [] : rows)].map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n"
+  );
 }
 
 const emptyCounts = new Set(["counts", "stats"]);
 function stripLists(value, key) {
   if (Array.isArray(value)) return [];
   if (value && typeof value === "object") {
-    return Object.fromEntries(Object.entries(value).map(([name, item]) => [
-      name, emptyCounts.has(key) || name === "total" ? 0 : stripLists(item, name),
-    ]));
+    return Object.fromEntries(
+      Object.entries(value).map(([name, item]) => [
+        name,
+        emptyCounts.has(key) || name === "total" ? 0 : stripLists(item, name),
+      ]),
+    );
   }
   return value;
 }
@@ -110,5 +115,6 @@ export async function readBody(req) {
 }
 
 export function requireUnlocked(state) {
-  if (state.schedule?.confirmed) fail(409, "SCHEDULE_LOCKED", "The confirmed schedule is read-only.");
+  if (state.schedule?.confirmed)
+    fail(409, "SCHEDULE_LOCKED", "The confirmed schedule is read-only.");
 }

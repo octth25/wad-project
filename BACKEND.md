@@ -4,11 +4,11 @@ The PA4 Express service serves auth, campaigns, applications, authorized CV down
 
 ## Team
 
-| Member | Student ID | Responsibility |
-|---|---|---|
-| Phúc Lê Đức | 24127107 | Platform, C1–C3, auth and session recovery |
-| Hoàng Quang Trung | 24127576 | Applications, CV, screening and results |
-| Nguyễn Hải Trọng | 24127311 | Interview setup, scheduling, assessments and release |
+| Member            | Student ID | Responsibility                                       |
+| ----------------- | ---------- | ---------------------------------------------------- |
+| Phúc Lê Đức       | 24127107   | Platform, C1–C3, auth and session recovery           |
+| Hoàng Quang Trung | 24127576   | Applications, CV, screening and results              |
+| Nguyễn Hải Trọng  | 24127311   | Interview setup, scheduling, assessments and release |
 
 ## How to run it
 
@@ -33,15 +33,15 @@ In a second terminal, enter `server/`, set `TEST_DATABASE_URL` to the dedicated 
 npm test
 ```
 
-| Variable | Meaning and default |
-|---|---|
-| `PORT` | HTTP listener port, `3001`. |
-| `DATABASE_URL` | Required PostgreSQL URL. Use a database dedicated to ClubFlow. |
-| `JWT_SECRET` | Required nonblank HS256 signing secret. The value supplied by the environment or `.env` is used as-is. Rotating it requires users to sign in again. |
-| `UPLOAD_DIR` | Private storage path for the CV integration. Defaults to `server/.local/uploads`. Relative paths are resolved from `server/`. |
-| `APP_TODAY` | Local calendar day for an explicit demo reset, `2026-10-16`. Seed sets 10:00 UTC+07:00 on this day. |
-| `DEMO_ADVANCE_ENABLED` | `true` by default for marking. Set `false` to disable the existing advance action. The persisted clock remains the same. |
-| `TEST_DATABASE_URL` | Optional URL used only by the HTTP tests. Set it to a separate dedicated database. The tests fall back to `DATABASE_URL` and create isolated schemas and upload directories. The DB role must be able to create schemas. |
+| Variable               | Meaning and default                                                                                                                                                                                                      |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `PORT`                 | HTTP listener port, `3001`.                                                                                                                                                                                              |
+| `DATABASE_URL`         | Required PostgreSQL URL. Use a database dedicated to ClubFlow.                                                                                                                                                           |
+| `JWT_SECRET`           | Required nonblank HS256 signing secret. The value supplied by the environment or `.env` is used as-is. Rotating it requires users to sign in again.                                                                      |
+| `UPLOAD_DIR`           | Private storage path for the CV integration. Defaults to `server/.local/uploads`. Relative paths are resolved from `server/`.                                                                                            |
+| `APP_TODAY`            | Local calendar day for an explicit demo reset, `2026-10-16`. Seed sets 10:00 UTC+07:00 on this day.                                                                                                                      |
+| `DEMO_ADVANCE_ENABLED` | `true` by default for marking. Set `false` to disable the existing advance action. The persisted clock remains the same.                                                                                                 |
+| `TEST_DATABASE_URL`    | Optional URL used only by the HTTP tests. Set it to a separate dedicated database. The tests fall back to `DATABASE_URL` and create isolated schemas and upload directories. The DB role must be able to create schemas. |
 
 `server/src/config.mjs` reads `server/.env` from the server directory regardless of where Node is invoked. Exported environment values take precedence. From `server/`, `npm run migrate` applies pending migrations. `npm run seed` applies migrations and **resets the demo data selected by `DATABASE_URL`**. The standard profile restores the published campaign, the default clock, five accounts and qualifications, pending A01–A03 and the next ID A04. It clears drafts, user-created applications, screening changes, schedules, assessments and results. The reset retires registered CV files after the database transaction commits. Use the same upload directory across seed and start. The transaction preserves the old data if fixture insertion fails. The migration ledger, unrelated tables and unrelated files survive the reset. Password salts and CV storage keys can differ between runs.
 
@@ -63,30 +63,30 @@ The [verification script](checks/pa4/phuc/verify.mjs) can run real-process seed,
 
 These are fictional credentials for the local course fixture. PostgreSQL stores salted scrypt hashes.
 
-| Name in examples | Role | E-mail | Password |
-|---|---|---|---|
-| exec | Executive | executive@example.test | wad-hcmus2026 |
-| studentA | Applicant | student-a@example.test | wad-hcmus2026 |
-| studentB | Applicant | student-b@example.test | wad-hcmus2026 |
-| int-content | Interviewer | interviewer-content@example.test | wad-hcmus2026 |
-| int-comms | Interviewer | interviewer-comms@example.test | wad-hcmus2026 |
+| Name in examples | Role        | E-mail                           | Password      |
+| ---------------- | ----------- | -------------------------------- | ------------- |
+| exec             | Executive   | executive@example.test           | wad-hcmus2026 |
+| studentA         | Applicant   | student-a@example.test           | wad-hcmus2026 |
+| studentB         | Applicant   | student-b@example.test           | wad-hcmus2026 |
+| int-content      | Interviewer | interviewer-content@example.test | wad-hcmus2026 |
+| int-comms        | Interviewer | interviewer-comms@example.test   | wad-hcmus2026 |
 
 The standard manifest uses `sab-2026`, dates October 15–30, 2026 and November 5, 2026 for interviews, positions `content`, `communications`, `events`, windows `morning` and `afternoon`, rooms `R201` and `R202`, and interviewers `U-CONTENT` and `U-COMMS`. A01 is Student A Content at `2026-10-15T09:00:00+07:00`, A02 Student A Communications at `2026-10-15T09:20:00+07:00`, and A03 Student B Content at `2026-10-15T09:40:00+07:00`. They start Pending. A01's internal note is `Executive only: review Student A's writing sample.` The first new Student A Events submission uses A04. The first-run manifest begins at A01. The seed manifest is `server/db/demo-data.mjs`; the registered domain components write its application rows, qualification data and CV metadata.
 
 ## Data model
 
-| PostgreSQL object | Data and constraints |
-|---|---|
-| `schema_migrations` | Applied migration names, updated in the migration transaction. |
-| `seed_profiles` | Selected profile and completed components for the current seeded state. Explicit CLI reset rebuilds this ledger; programmatic fixture calls can add missing components without resetting a test setup. |
-| `users` | Stable ID, canonical unique email, role enum check, display name and password hash. |
-| `campaign_state` | One `sab-2026` row with separate JSONB working and published snapshots, demo time, interview date and confirmation marker. |
-| `campaign_positions` | Published, stable `(campaign_id, id)` keys and department IDs. Republish updates retained keys. Application rows can reference the composite key. |
-| `applications`, `application_counters`, `application_cvs` | Unique applicant/campaign/position submissions, per-campaign next number and one private PDF record per application. |
-| `interview_windows`, `interview_rooms`, `interview_room_windows` | Ordered club windows and normalized room availability. |
-| `interview_setups` and `interview_setup_*` | Campaign interview window, allowed duration, selected rooms, interviewer qualifications and availability. |
-| `interview_schedules`, `schedule_assignments` | Saved or confirmed schedule and slot choices with nullable-together assignment columns. |
-| `confirmed_interviews`, `interview_assessments` | Immutable confirmed snapshot per application and one score/feedback submission for the assigned Interviewer, enforced by a composite foreign key. |
+| PostgreSQL object                                                             | Data and constraints                                                                                                                                                                                                                                       |
+| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `schema_migrations`                                                           | Applied migration names, updated in the migration transaction.                                                                                                                                                                                             |
+| `seed_profiles`                                                               | Selected profile and completed components for the current seeded state. Explicit CLI reset rebuilds this ledger; programmatic fixture calls can add missing components without resetting a test setup.                                                     |
+| `users`                                                                       | Stable ID, canonical unique email, role enum check, display name and password hash.                                                                                                                                                                        |
+| `campaign_state`                                                              | One `sab-2026` row with separate JSONB working and published snapshots, demo time, interview date and confirmation marker.                                                                                                                                 |
+| `campaign_positions`                                                          | Published, stable `(campaign_id, id)` keys and department IDs. Republish updates retained keys. Application rows can reference the composite key.                                                                                                          |
+| `applications`, `application_counters`, `application_cvs`                     | Unique applicant/campaign/position submissions, per-campaign next number and one private PDF record per application.                                                                                                                                       |
+| `interview_windows`, `interview_rooms`, `interview_room_windows`              | Ordered club windows and normalized room availability.                                                                                                                                                                                                     |
+| `interview_setups` and `interview_setup_*`                                    | Campaign interview window, allowed duration, selected rooms, interviewer qualifications and availability.                                                                                                                                                  |
+| `interview_schedules`, `schedule_assignments`                                 | Saved or confirmed schedule and slot choices with nullable-together assignment columns.                                                                                                                                                                    |
+| `confirmed_interviews`, `interview_assessments`                               | Immutable confirmed snapshot per application and one score/feedback submission for the assigned Interviewer, enforced by a composite foreign key.                                                                                                          |
 | `application_results` ([migration 033](server/db/migrations/033-results.sql)) | One row per assessed application. `application_id` is the primary key and references `interview_assessments`. `decision` is `Pass` or `Fail`. A null `published_at` is a draft. Published rows supply owner notifications with stable IDs such as `N-A01`. |
 
 Every campaign-dependent write acquires the campaign row lock before touching domain rows. The publication transaction checks application references, saves the snapshot and catalog, runs the publication hook and clears the draft. All changes roll back together if a check or hook fails. The demo phase advances from Upcoming to opening, Open to the day after close, and Closed to the day after interviews after confirmation. [Transaction and hook signatures](docs/superpowers/plans/2026-12-01-pa4-phuc-interfaces.md).
@@ -130,7 +130,6 @@ Content-Type: application/json; charset=utf-8
 {"error":{"code":"VALIDATION_ERROR","message":"Check the submitted fields.","fields":{"closesOn":"Close applications before the interview date."}}}
 ```
 
-
 ### R2 — Invalid submission leaves the database and upload directory intact
 
 Enforced in `server/src/routes/applications.mjs`, `server/src/services/application-submission.mjs`.
@@ -162,7 +161,6 @@ Content-Type: application/json; charset=utf-8
 {"error":{"code":"VALIDATION_ERROR","message":"Check the submitted fields.","fields":{"cv.base64":"Upload valid base64 PDF data up to 5 MiB."}}}
 ```
 
-
 ### R3 — Duplicate lookup returns the caller's existing application
 
 Enforced in `server/src/routes/applications.mjs`.
@@ -193,7 +191,6 @@ Content-Type: application/json; charset=utf-8
 {"error":{"existingApplicationId":"A01","code":"APPLICATION_ALREADY_EXISTS","message":"An application already exists for this position.","fields":{}}}
 ```
 
-
 ### R4 — Screening changes only the selected application
 
 Enforced in `server/src/routes/screening.mjs`, `server/src/services/screening-query.mjs`.
@@ -222,7 +219,6 @@ Content-Type: application/json; charset=utf-8
 
 {"application":{"id":"A01","positionId":"content","positionTitle":"Content","student":{"name":"Nguyen Minh Student A","studentId":"DEMO-001","email":"student-a@example.test"},"submittedAt":"2026-10-15T09:00:00+07:00","motivation":"I want to write stories about student activities.","availabilityIds":["morning"],"screeningStatus":"Shortlisted","cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600},"interview":null,"result":null,"internalNote":"Review portfolio."}}
 ```
-
 
 ### R5 — Generate a qualified and available interview proposal
 
@@ -253,7 +249,6 @@ Content-Type: application/json; charset=utf-8
 {"schedule":{"date":"2026-11-05","startsAt":"09:00","endsAt":"11:00","duration":20,"status":"Draft","saved":false,"rows":[{"applicationId":"A01","applicantName":"Nguyen Minh Student A","positionId":"content","positionTitle":"Content","interviewerId":"U-CONTENT","interviewerName":"Trần Bảo Ngọc","roomId":"R201","roomName":"Room 201","startsAt":"09:00","endsAt":"09:20","status":"Proposed","reason":null,"conflictWith":[]}],"counts":{"proposed":1,"conflict":0,"unassigned":0,"total":1}}}
 ```
 
-
 ### R6 — Mark both overlapping applications and clear adjacent slots
 
 Enforced in `server/src/services/scheduling.mjs`, `server/src/routes/scheduling.mjs`.
@@ -283,7 +278,6 @@ Content-Type: application/json; charset=utf-8
 {"schedule":{"date":"2026-11-05","startsAt":"09:00","endsAt":"11:00","duration":20,"status":"Draft","saved":false,"rows":[{"applicationId":"A01","applicantName":"Nguyen Minh Student A","positionId":"content","positionTitle":"Content","interviewerId":"U-CONTENT","interviewerName":"Trần Bảo Ngọc","roomId":"R201","roomName":"Room 201","startsAt":"09:00","endsAt":"09:20","status":"Conflict","reason":"Overlapping applicant.","conflictWith":["A02"]},{"applicationId":"A02","applicantName":"Nguyen Minh Student A","positionId":"communications","positionTitle":"Communications","interviewerId":"U-COMMS","interviewerName":"Phạm Đức Tùng","roomId":"R202","roomName":"Room 202","startsAt":"09:00","endsAt":"09:20","status":"Conflict","reason":"Overlapping applicant.","conflictWith":["A01"]}],"counts":{"proposed":0,"conflict":2,"unassigned":0,"total":2}}}
 ```
 
-
 ### R7 — Block invalid confirmation and lock confirmed records
 
 Enforced in `server/src/services/scheduling.mjs`, `server/src/services/campaign-state.mjs`, `server/src/routes/scheduling.mjs`.
@@ -310,7 +304,6 @@ Content-Type: application/json; charset=utf-8
 {"error":{"applicationIds":["A03"],"code":"CONFIRMATION_BLOCKED","message":"Review every application before confirmation.","fields":{}}}
 ```
 
-
 Request
 
 ```http
@@ -331,7 +324,6 @@ Content-Type: application/json; charset=utf-8
 
 {"error":{"code":"SCHEDULE_LOCKED","message":"The confirmed interview schedule is read-only.","fields":{}}}
 ```
-
 
 ### R8 — Submit one assessment and publish one application result
 
@@ -364,7 +356,6 @@ Content-Type: application/json; charset=utf-8
 {"interview":{"id":"A01","applicationId":"A01","positionId":"content","positionTitle":"Content","applicantName":"Nguyen Minh Student A","date":"2026-11-05","startsAt":"09:00","endsAt":"09:20","roomId":"R201","roomName":"Room 201","cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600},"assessment":{"score":5,"feedback":"Strong preparation.","submittedAt":"2026-11-06T00:00:00+07:00"}}}
 ```
 
-
 Request
 
 ```http
@@ -381,7 +372,6 @@ Content-Type: application/json; charset=utf-8
 
 {"result":{"applicationId":"A01","positionTitle":"Content","applicantName":"Nguyen Minh Student A","assessment":{"score":5,"feedback":"Strong preparation.","submittedAt":"2026-11-06T00:00:00+07:00"},"decision":"Pass","publishedAt":"2026-11-06T00:00:00+07:00"}}
 ```
-
 
 ### S1 — Parameterized login and query inputs
 
@@ -411,7 +401,6 @@ Content-Type: application/json; charset=utf-8
 
 {"error":{"code":"INVALID_CREDENTIALS","message":"Check the email and password.","fields":{}}}
 ```
-
 
 ### S2 — Reject an unconfigured signing secret
 
@@ -448,7 +437,6 @@ JWT_SECRET is required.
 
 Exit code was `1`, with no listening message. With the grader's three overrides in `server/.env` and an 18-character signing secret, starting `node server/src/index.mjs` from the repo root served the public campaign, login and authenticated profile with `200`.
 
-
 ### S3 — The attacker origin receives no CORS grant
 
 Enforced in `server/src/app.mjs`, `server/src/routes/auth.mjs`.
@@ -478,7 +466,6 @@ Content-Type: application/json; charset=utf-8
 {"token":"{{redacted:issued-jwt}}","user":{"id":"U-EXEC","name":"Nguyễn Minh Anh","email":"executive@example.test","role":"Executive"}}
 ```
 
-
 ### S4 — Enforce ownership, assignments and note visibility
 
 Enforced in `server/src/middleware/auth.mjs`, `server/src/routes/applications.mjs`, `server/src/services/application-records.mjs`, `server/src/services/assessments.mjs`.
@@ -505,7 +492,6 @@ Content-Type: application/json; charset=utf-8
 
 {"error":{"code":"FORBIDDEN","message":"You do not have permission to download this CV.","fields":{}}}
 ```
-
 
 ### S5 — Validate PDF bytes and keep storage keys private
 

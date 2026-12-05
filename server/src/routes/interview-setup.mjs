@@ -15,7 +15,8 @@ export function createInterviewSetupRouter({ pool, config }) {
 
   router.put("/interview-setup", executive, async (req, res) => {
     const result = await withCampaignTransaction(pool, (db, state) =>
-      updateInterviewSetup(db, state, req.body ?? {}));
+      updateInterviewSetup(db, state, req.body ?? {}),
+    );
     res.json(result);
   });
 

@@ -1,7 +1,11 @@
 import pg from "pg";
 
 export function createPool(config, overrides = {}) {
-  return new pg.Pool({ connectionString: config.databaseUrl, connectionTimeoutMillis: 5000, ...overrides });
+  return new pg.Pool({
+    connectionString: config.databaseUrl,
+    connectionTimeoutMillis: 5000,
+    ...overrides,
+  });
 }
 
 export async function withTransaction(pool, callback) {

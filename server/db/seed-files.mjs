@@ -26,7 +26,10 @@ export function createSeedFiles(uploadDir) {
     let kept;
     let root;
     try {
-      const { rows } = await pool.query("SELECT storage_key FROM application_cvs WHERE storage_key = ANY($1::text[])", [keys]);
+      const { rows } = await pool.query(
+        "SELECT storage_key FROM application_cvs WHERE storage_key = ANY($1::text[])",
+        [keys],
+      );
       kept = new Set(rows.map(({ storage_key: key }) => key));
       root = await realpath(uploadDir);
     } catch (error) {

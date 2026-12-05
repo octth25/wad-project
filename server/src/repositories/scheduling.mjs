@@ -1,5 +1,7 @@
 export async function readScheduleRow(db, campaignId) {
-  const { rows: [row] } = await db.query(
+  const {
+    rows: [row],
+  } = await db.query(
     `SELECT campaign_id AS "campaignId", status,
             to_char(interview_date, 'YYYY-MM-DD') AS date,
             starts_at AS "startsAt", ends_at AS "endsAt",
@@ -95,7 +97,14 @@ export async function upsertDraftAssignment(db, campaignId, applicationId, assig
            starts_at = EXCLUDED.starts_at,
            ends_at = EXCLUDED.ends_at,
            unassigned_reason = NULL`,
-    [campaignId, applicationId, assignment.interviewerId, assignment.roomId, assignment.startsAt, assignment.endsAt],
+    [
+      campaignId,
+      applicationId,
+      assignment.interviewerId,
+      assignment.roomId,
+      assignment.startsAt,
+      assignment.endsAt,
+    ],
   );
   await db.query(
     "UPDATE interview_schedules SET saved = false WHERE campaign_id = $1 AND status = 'Draft'",
@@ -165,10 +174,7 @@ export async function commitConfirmedSchedule(db, campaignId, confirmedAt, inter
      WHERE campaign_id = $1`,
     [campaignId, confirmedAt],
   );
-  await db.query(
-    "UPDATE campaign_state SET schedule_confirmed = true WHERE id = $1",
-    [campaignId],
-  );
+  await db.query("UPDATE campaign_state SET schedule_confirmed = true WHERE id = $1", [campaignId]);
 }
 
 export async function readConfirmedInterviews(db, campaignId) {
@@ -187,5 +193,7 @@ export async function readConfirmedInterviews(db, campaignId) {
      WHERE campaign_id = $1`,
     [campaignId],
   );
-  return rows.sort((a, b) => a.applicationId.localeCompare(b.applicationId, "en", { numeric: true }));
+  return rows.sort((a, b) =>
+    a.applicationId.localeCompare(b.applicationId, "en", { numeric: true }),
+  );
 }

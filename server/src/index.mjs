@@ -11,16 +11,25 @@ async function start() {
   let server;
   try {
     await readCampaign(pool);
-    server = createApp({ pool, config, campaignHooks, routerFactories: domainRouterFactories }).listen(config.port, "0.0.0.0");
+    server = createApp({
+      pool,
+      config,
+      campaignHooks,
+      routerFactories: domainRouterFactories,
+    }).listen(config.port, "0.0.0.0");
     await once(server, "listening");
   } catch {
     await pool.end();
-    throw new Error("Could not start ClubFlow. Check DATABASE_URL, run npm run seed, and verify PORT is available.");
+    throw new Error(
+      "Could not start ClubFlow. Check DATABASE_URL, run npm run seed, and verify PORT is available.",
+    );
   }
   pool.on("error", () => console.error("An idle PostgreSQL connection failed."));
   console.log(`ClubFlow API listening on port ${config.port}.`);
   function close() {
-    server.close(async () => { await pool.end(); });
+    server.close(async () => {
+      await pool.end();
+    });
   }
   process.once("SIGINT", close);
   process.once("SIGTERM", close);

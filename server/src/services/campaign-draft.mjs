@@ -34,7 +34,8 @@ export function buildDraft(body) {
   requiredText(fields, body, "instructions", 2000);
   if (!isDate(opensOn)) fields.opensOn = "Use a valid opening date.";
   if (!isDate(closesOn)) fields.closesOn = "Use a valid closing date.";
-  else if (isDate(opensOn) && opensOn > closesOn) fields.closesOn = "Close on or after the opening date.";
+  else if (isDate(opensOn) && opensOn > closesOn)
+    fields.closesOn = "Close on or after the opening date.";
   if (!Array.isArray(departments) || !departments.length || departments.length > 30) {
     fields.departments = "Add 1–30 departments.";
   } else {
@@ -49,11 +50,23 @@ export function buildDraft(body) {
   }
   invalid(fields);
   return {
-    id: campaignId, club, title: title.trim(), description: description.trim(), instructions: instructions.trim(),
-    opensOn, closesOn, status: "Draft",
+    id: campaignId,
+    club,
+    title: title.trim(),
+    description: description.trim(),
+    instructions: instructions.trim(),
+    opensOn,
+    closesOn,
+    status: "Draft",
     departments: departments.map(({ id, name, positions }) => ({
-      id, name: name.trim(), positions: positions.map(({ id, title, description, requirements, quota }) => ({
-        id, title: title.trim(), description: description.trim(), requirements: requirements.trim(), quota,
+      id,
+      name: name.trim(),
+      positions: positions.map(({ id, title, description, requirements, quota }) => ({
+        id,
+        title: title.trim(),
+        description: description.trim(),
+        requirements: requirements.trim(),
+        quota,
       })),
     })),
   };

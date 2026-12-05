@@ -121,7 +121,10 @@ export async function replaceInterviewSetup(db, campaignId, setup) {
     [campaignId, setup.date, setup.startsAt, setup.endsAt, setup.duration],
   );
 
-  await db.query("UPDATE campaign_state SET interview_date = $2 WHERE id = $1", [campaignId, setup.date]);
+  await db.query("UPDATE campaign_state SET interview_date = $2 WHERE id = $1", [
+    campaignId,
+    setup.date,
+  ]);
 
   await db.query("DELETE FROM interview_setup_rooms WHERE campaign_id = $1", [campaignId]);
   for (const [index, roomId] of setup.roomIds.entries()) {

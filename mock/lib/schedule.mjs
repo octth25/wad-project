@@ -2,7 +2,8 @@ import { positions } from "./state.mjs";
 import { isTime, minutes, timeOf } from "./validation.mjs";
 
 export function shortlist(state) {
-  return state.applications.filter(({ screeningStatus }) => screeningStatus === "Shortlisted")
+  return state.applications
+    .filter(({ screeningStatus }) => screeningStatus === "Shortlisted")
     .sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));
 }
 
@@ -10,23 +11,36 @@ export function windowErrors(settings, setup) {
   const fields = {};
   const { date, startsAt, endsAt, duration } = settings;
   if (date !== setup.date) fields.date = "Use the configured interview date.";
-  if (duration !== setup.duration) fields.duration = "Use the campaign's common interview duration.";
-  if (!isTime(startsAt) || startsAt < setup.startsAt || startsAt >= setup.endsAt) fields.startsAt = "Start within the configured window.";
-  if (!isTime(endsAt) || endsAt > setup.endsAt || endsAt <= setup.startsAt ||
-      (isTime(startsAt) && minutes(endsAt) - minutes(startsAt) < setup.duration)) {
+  if (duration !== setup.duration)
+    fields.duration = "Use the campaign's common interview duration.";
+  if (!isTime(startsAt) || startsAt < setup.startsAt || startsAt >= setup.endsAt)
+    fields.startsAt = "Start within the configured window.";
+  if (
+    !isTime(endsAt) ||
+    endsAt > setup.endsAt ||
+    endsAt <= setup.startsAt ||
+    (isTime(startsAt) && minutes(endsAt) - minutes(startsAt) < setup.duration)
+  ) {
     fields.endsAt = "Leave a full slot inside the configured window.";
   }
   return fields;
 }
 
 function availableFor(state, availabilityIds, startsAt, endsAt) {
-  return state.windows.some((window) => availabilityIds.includes(window.id) && startsAt >= window.startsAt && endsAt <= window.endsAt);
+  return state.windows.some(
+    (window) =>
+      availabilityIds.includes(window.id) && startsAt >= window.startsAt && endsAt <= window.endsAt,
+  );
 }
 
 export function assignmentErrors(state, app, draft, assignment) {
   const fields = windowErrors(draft, state.setup);
   const { startsAt, interviewerId, roomId } = assignment;
-  if (!isTime(startsAt) || startsAt < draft.startsAt || minutes(startsAt) + draft.duration > minutes(draft.endsAt)) {
+  if (
+    !isTime(startsAt) ||
+    startsAt < draft.startsAt ||
+    minutes(startsAt) + draft.duration > minutes(draft.endsAt)
+  ) {
     fields.startsAt = "Choose a full slot within the draft window.";
     return fields;
   }
@@ -34,12 +48,18 @@ export function assignmentErrors(state, app, draft, assignment) {
   const interviewer = state.setup.interviewers.find(({ id }) => id === interviewerId);
   if (!interviewer?.positionIds.includes(app.positionId)) {
     fields.interviewerId = "Choose an interviewer qualified for this position.";
-  } else if (!availableFor(state, app.availabilityIds, startsAt, endsAt) ||
-      !availableFor(state, interviewer.availabilityIds, startsAt, endsAt)) {
+  } else if (
+    !availableFor(state, app.availabilityIds, startsAt, endsAt) ||
+    !availableFor(state, interviewer.availabilityIds, startsAt, endsAt)
+  ) {
     fields.startsAt = "Choose a time shared by the applicant and interviewer.";
   }
   const room = state.rooms.find(({ id }) => id === roomId);
-  if (!state.setup.roomIds.includes(roomId) || !room || !availableFor(state, room.availabilityIds, startsAt, endsAt)) {
+  if (
+    !state.setup.roomIds.includes(roomId) ||
+    !room ||
+    !availableFor(state, room.availabilityIds, startsAt, endsAt)
+  ) {
     fields.roomId = "Choose a selected room available at this time.";
   }
   return fields;
@@ -55,7 +75,8 @@ function collision(a, b) {
 }
 
 function firstAvailable(state, app, draft, assigned) {
-  const qualified = state.setup.interviewers.filter((person) => person.positionIds.includes(app.positionId))
+  const qualified = state.setup.interviewers
+    .filter((person) => person.positionIds.includes(app.positionId))
     .sort((a, b) => a.id.localeCompare(b.id));
   if (!qualified.length) return { reason: "No qualified interviewer." };
 
@@ -63,7 +84,11 @@ function firstAvailable(state, app, draft, assigned) {
   let roomFound = false;
   const roomIds = [...state.setup.roomIds].sort();
   const endLimit = minutes(draft.endsAt);
-  for (let time = minutes(draft.startsAt); time + draft.duration <= endLimit; time += draft.duration) {
+  for (
+    let time = minutes(draft.startsAt);
+    time + draft.duration <= endLimit;
+    time += draft.duration
+  ) {
     const startsAt = timeOf(time);
     const endsAt = timeOf(time + draft.duration);
     if (!availableFor(state, app.availabilityIds, startsAt, endsAt)) continue;
@@ -74,7 +99,13 @@ function firstAvailable(state, app, draft, assigned) {
         const room = state.rooms.find(({ id }) => id === roomId);
         if (!availableFor(state, room.availabilityIds, startsAt, endsAt)) continue;
         roomFound = true;
-        const candidate = { interviewerId: interviewer.id, roomId, startsAt, endsAt, applicantId: app.applicantId };
+        const candidate = {
+          interviewerId: interviewer.id,
+          roomId,
+          startsAt,
+          endsAt,
+          applicantId: app.applicantId,
+        };
         if (!assigned.some((row) => collision(row, candidate).length)) return { candidate };
       }
     }
@@ -114,14 +145,22 @@ function makeRow(state, app, draft, positionNames) {
   };
   if (!assignment?.startsAt) return base;
   if (Object.keys(assignmentErrors(state, app, draft, assignment)).length) {
-    return { ...base, reason: "The assignment no longer fits the interview setup or availability." };
+    return {
+      ...base,
+      reason: "The assignment no longer fits the interview setup or availability.",
+    };
   }
   const { interviewerId, roomId, startsAt } = assignment;
   return {
-    ...base, interviewerId, roomId, startsAt, endsAt: timeOf(minutes(startsAt) + draft.duration),
+    ...base,
+    interviewerId,
+    roomId,
+    startsAt,
+    endsAt: timeOf(minutes(startsAt) + draft.duration),
     interviewerName: state.accounts.find(({ id }) => id === interviewerId).name,
     roomName: state.rooms.find(({ id }) => id === roomId).name,
-    status: "Proposed", reason: null,
+    status: "Proposed",
+    reason: null,
   };
 }
 

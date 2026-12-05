@@ -6,8 +6,10 @@ export function wordCount(value) {
 
 export function validateApplication({ student, motivation, availabilityIds }, file, accountEmail) {
   const fields = {};
-  if (!student.name.trim() || student.name.trim().length > 120) fields["student.name"] = "Nhập họ và tên, tối đa 120 ký tự.";
-  if (!student.studentId.trim() || student.studentId.trim().length > 30) fields["student.studentId"] = "Nhập mã sinh viên, tối đa 30 ký tự.";
+  if (!student.name.trim() || student.name.trim().length > 120)
+    fields["student.name"] = "Nhập họ và tên, tối đa 120 ký tự.";
+  if (!student.studentId.trim() || student.studentId.trim().length > 30)
+    fields["student.studentId"] = "Nhập mã sinh viên, tối đa 30 ký tự.";
   if (student.email.trim().toLowerCase() !== accountEmail.toLowerCase()) {
     fields["student.email"] = "Dùng địa chỉ email của tài khoản đang đăng nhập.";
   }
@@ -16,9 +18,12 @@ export function validateApplication({ student, motivation, availabilityIds }, fi
   if (!availabilityIds.length) fields.availabilityIds = "Chọn ít nhất một khung giờ.";
   if (!file?.size) fields.cv = "Chọn tệp CV PDF.";
   else if (file.size > pdfLimit) fields.cv = "Tệp CV phải có dung lượng tối đa 5 MiB.";
-  else if (!/\.pdf$/iu.test(file.name.trim()) || file.name.trim().length > 120 ||
-           /[\\/\u0000-\u001f\u007f\uD800-\uDFFF]/u.test(file.name) ||
-           (file.type && file.type !== "application/pdf")) {
+  else if (
+    !/\.pdf$/iu.test(file.name.trim()) ||
+    file.name.trim().length > 120 ||
+    /[\\/\u0000-\u001f\u007f\uD800-\uDFFF]/u.test(file.name) ||
+    (file.type && file.type !== "application/pdf")
+  ) {
     fields.cv = "Chọn tệp PDF có tên hợp lệ, tối đa 120 ký tự.";
   }
   return fields;
@@ -31,8 +36,10 @@ export function fieldError(fields, name) {
 export async function encodePdf(file) {
   const bytes = new Uint8Array(await file.arrayBuffer());
   const decoder = new TextDecoder("ascii");
-  if (decoder.decode(bytes.subarray(0, 5)) !== "%PDF-" ||
-      !decoder.decode(bytes.subarray(-1024)).includes("%%EOF")) {
+  if (
+    decoder.decode(bytes.subarray(0, 5)) !== "%PDF-" ||
+    !decoder.decode(bytes.subarray(-1024)).includes("%%EOF")
+  ) {
     throw new Error("Tệp đã chọn không phải là PDF hợp lệ.");
   }
   const chunks = [];

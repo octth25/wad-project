@@ -9,7 +9,12 @@ import "./interviewSetup.css";
 const ALLOWED_DURATIONS = [15, 20, 30];
 
 function isCalendarDate(value) {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value < "0001-01-01" || value >= "9999-12-31") {
+  if (
+    typeof value !== "string" ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
+    value < "0001-01-01" ||
+    value >= "9999-12-31"
+  ) {
     return false;
   }
   const time = Date.parse(`${value}T00:00:00Z`);
@@ -84,7 +89,11 @@ export function validateSetupForm(form, catalog, positionOptions) {
   if (!isCalendarDate(form.date)) {
     fields.date = "Vui lòng chọn ngày phỏng vấn hợp lệ (YYYY-MM-DD).";
   }
-  if (!form.duration || !Number.isInteger(durationNum) || !ALLOWED_DURATIONS.includes(durationNum)) {
+  if (
+    !form.duration ||
+    !Number.isInteger(durationNum) ||
+    !ALLOWED_DURATIONS.includes(durationNum)
+  ) {
     fields.duration = "Vui lòng chọn thời lượng 15, 20 hoặc 30 phút.";
   }
   if (!isClockTime(form.startsAt)) {
@@ -171,32 +180,38 @@ export default function InterviewSetupPage() {
     const rawCatalog = data?.catalog ?? {};
     const windows = Array.isArray(rawCatalog.windows) ? rawCatalog.windows : [];
     const rooms = Array.isArray(rawCatalog.rooms) ? rawCatalog.rooms : [];
-    const catalogInterviewers = Array.isArray(rawCatalog.interviewers) ? rawCatalog.interviewers : [];
+    const catalogInterviewers = Array.isArray(rawCatalog.interviewers)
+      ? rawCatalog.interviewers
+      : [];
     const setupInterviewers = Array.isArray(rawSetup.interviewers) ? rawSetup.interviewers : [];
 
     const locked = Boolean(
       campaignData?.locked ||
-        data?.confirmed ||
-        data?.locked ||
-        rawSetup.confirmed ||
-        rawSetup.locked ||
-        rawSetup.status === "Confirmed" ||
-        rawCatalog.confirmed ||
-        rawCatalog.locked,
+      data?.confirmed ||
+      data?.locked ||
+      rawSetup.confirmed ||
+      rawSetup.locked ||
+      rawSetup.status === "Confirmed" ||
+      rawCatalog.confirmed ||
+      rawCatalog.locked,
     );
     if (locked) {
       setIsConfirmed(true);
     }
 
     setCatalog({ windows, rooms, interviewers: catalogInterviewers });
-    setPositionOptions((prev) => extractPositionOptions(data, prev, campaignData?.published ?? null));
+    setPositionOptions((prev) =>
+      extractPositionOptions(data, prev, campaignData?.published ?? null),
+    );
 
     const normalizedInterviewers = catalogInterviewers.map((person) => {
       const existing = setupInterviewers.find((entry) => entry?.id === person.id);
       return {
         id: person.id,
         positionIds: Array.isArray(existing?.positionIds) ? [...existing.positionIds] : [],
-        availabilityIds: Array.isArray(existing?.availabilityIds) ? [...existing.availabilityIds] : [],
+        availabilityIds: Array.isArray(existing?.availabilityIds)
+          ? [...existing.availabilityIds]
+          : [],
       };
     });
 
@@ -205,7 +220,9 @@ export default function InterviewSetupPage() {
       startsAt: rawSetup.startsAt ?? "",
       endsAt: rawSetup.endsAt ?? "",
       duration:
-        rawSetup.duration !== undefined && rawSetup.duration !== null ? String(rawSetup.duration) : "",
+        rawSetup.duration !== undefined && rawSetup.duration !== null
+          ? String(rawSetup.duration)
+          : "",
       interviewers: normalizedInterviewers,
       roomIds: Array.isArray(rawSetup.roomIds) ? [...rawSetup.roomIds] : [],
     });
@@ -264,9 +281,7 @@ export default function InterviewSetupPage() {
         const exists = currentList.includes(itemId);
         return {
           ...entry,
-          [listKey]: exists
-            ? currentList.filter((id) => id !== itemId)
-            : [...currentList, itemId],
+          [listKey]: exists ? currentList.filter((id) => id !== itemId) : [...currentList, itemId],
         };
       }),
     }));
@@ -343,9 +358,7 @@ export default function InterviewSetupPage() {
     (entry) => entry.positionIds.length > 0,
   ).length;
   const isCatalogEmpty =
-    catalog.interviewers.length === 0 &&
-    catalog.rooms.length === 0 &&
-    catalog.windows.length === 0;
+    catalog.interviewers.length === 0 && catalog.rooms.length === 0 && catalog.windows.length === 0;
 
   return (
     <section className="panel interview-setup">
@@ -362,9 +375,7 @@ export default function InterviewSetupPage() {
         </p>
       </div>
 
-      {loadStatus === "loading" && (
-        <LoadingState message="Đang tải thiết lập phỏng vấn…" />
-      )}
+      {loadStatus === "loading" && <LoadingState message="Đang tải thiết lập phỏng vấn…" />}
 
       {loadStatus === "error" && (
         <ErrorState
@@ -378,9 +389,8 @@ export default function InterviewSetupPage() {
           {isConfirmed && (
             <div className="interview-setup__banner" role="status">
               <p>
-                <strong>Chế độ chỉ xem (Đã xác nhận lịch):</strong> Lịch phỏng vấn của chiến dịch
-                đã được xác nhận. Mọi thông số thiết lập phỏng vấn đều bị khóa và không thể chỉnh
-                sửa.
+                <strong>Chế độ chỉ xem (Đã xác nhận lịch):</strong> Lịch phỏng vấn của chiến dịch đã
+                được xác nhận. Mọi thông số thiết lập phỏng vấn đều bị khóa và không thể chỉnh sửa.
               </p>
             </div>
           )}
@@ -431,8 +441,8 @@ export default function InterviewSetupPage() {
                 1. Ngày, khung giờ và thời lượng phỏng vấn
               </h2>
               <p className="interview-setup__hint">
-                Mọi ca phỏng vấn trong chiến dịch dùng chung một ngày và một thời lượng (15, 20
-                hoặc 30 phút). Ca phỏng vấn phải nằm trọn trong khung giờ đã chọn.
+                Mọi ca phỏng vấn trong chiến dịch dùng chung một ngày và một thời lượng (15, 20 hoặc
+                30 phút). Ca phỏng vấn phải nằm trọn trong khung giờ đã chọn.
               </p>
 
               <div className="interview-setup__fields-grid">
@@ -529,8 +539,8 @@ export default function InterviewSetupPage() {
                 2. Phân công người phỏng vấn và khung giờ rảnh ({catalog.interviewers.length})
               </h2>
               <p className="interview-setup__hint">
-                Chỉ các tài khoản vai trò Người phỏng vấn (Interviewer) trong danh mục mới được
-                phân công chấm phỏng vấn. Ứng viên không thể được gán làm người phỏng vấn.
+                Chỉ các tài khoản vai trò Người phỏng vấn (Interviewer) trong danh mục mới được phân
+                công chấm phỏng vấn. Ứng viên không thể được gán làm người phỏng vấn.
               </p>
 
               {fieldErrors.interviewers && (
@@ -723,11 +733,7 @@ export default function InterviewSetupPage() {
             </div>
 
             <div className="interview-setup__actions">
-              <button
-                className="button"
-                type="submit"
-                disabled={pending || isConfirmed}
-              >
+              <button className="button" type="submit" disabled={pending || isConfirmed}>
                 {isConfirmed
                   ? "Đã khóa thiết lập phỏng vấn"
                   : pending

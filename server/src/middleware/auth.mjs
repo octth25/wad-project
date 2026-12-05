@@ -6,7 +6,9 @@ const roles = ["Executive", "Applicant", "Interviewer"];
 
 export function issueToken(user, config) {
   return jwt.sign({ role: user.role }, config.jwtSecret, {
-    algorithm, subject: user.id, expiresIn: "24h",
+    algorithm,
+    subject: user.id,
+    expiresIn: "24h",
   });
 }
 
@@ -21,18 +23,29 @@ export function createAuth({ pool, config }) {
     } catch {
       throw invalid();
     }
-    if (typeof claims.sub !== "string" || !roles.includes(claims.role) || !Number.isInteger(claims.exp)) throw invalid();
-    const { rows: [user] } = await pool.query("SELECT id, name, email, role FROM users WHERE id = $1", [claims.sub]);
+    if (
+      typeof claims.sub !== "string" ||
+      !roles.includes(claims.role) ||
+      !Number.isInteger(claims.exp)
+    )
+      throw invalid();
+    const {
+      rows: [user],
+    } = await pool.query("SELECT id, name, email, role FROM users WHERE id = $1", [claims.sub]);
     if (!user || user.role !== claims.role) throw invalid();
     req.user = user;
     next();
   }
 
   function requireRole(...allowed) {
-    return [authenticate, (req, _res, next) => {
-      if (!allowed.includes(req.user.role)) throw new HttpError(403, "FORBIDDEN", "You do not have permission to do that.");
-      next();
-    }];
+    return [
+      authenticate,
+      (req, _res, next) => {
+        if (!allowed.includes(req.user.role))
+          throw new HttpError(403, "FORBIDDEN", "You do not have permission to do that.");
+        next();
+      },
+    ];
   }
 
   return { authenticate, requireRole };

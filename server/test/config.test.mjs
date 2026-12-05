@@ -59,12 +59,16 @@ test("config reads server/.env from the project root and honors environment over
 
   const isolatedCwd = join(root, "isolated");
   await mkdir(isolatedCwd);
-  const isolated = spawnSync(process.execPath, ["--input-type=module", "--eval", probe, configUrl], {
-    cwd: isolatedCwd,
-    env: { ...env, DATABASE_URL: database },
-    encoding: "utf8",
-    timeout: 5000,
-  });
+  const isolated = spawnSync(
+    process.execPath,
+    ["--input-type=module", "--eval", probe, configUrl],
+    {
+      cwd: isolatedCwd,
+      env: { ...env, DATABASE_URL: database },
+      encoding: "utf8",
+      timeout: 5000,
+    },
+  );
   assert.equal(isolated.status, 1, isolated.stderr);
   assert.match(isolated.stderr, /JWT_SECRET is required/);
 });

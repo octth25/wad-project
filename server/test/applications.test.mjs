@@ -582,3 +582,30 @@ test("S5 a genuine PDF with a different filename suffix is stored and downloaded
     assert.deepEqual(Buffer.from(await downloaded.arrayBuffer()), bytes);
   });
 });
+
+test("S5 accepts genuine PDF bytes with a generic declared media type", async (t) => {
+  await withHttpApp(t, applicationFixture, async (fixture) => {
+    const { token, bytes } = await ready(t, fixture);
+    const body = eventsRequest(bytes);
+    body.cv.mediaType = "application/octet-stream";
+
+    const response = await fixture.request("/applications", { method: "POST", token, body });
+    t.diagnostic("POST /api/applications: HTTP " + response.status + " " +
+      (response.data.error?.code ?? "") + " fields " + JSON.stringify(Object.keys(response.data.error?.fields ?? {})));
+    assert.equal(response.status, 201);
+    assert.equal(response.data.application.id, "A04");
+    assert.equal(response.data.application.cv.mediaType, "application/pdf");
+
+    const { rows: [stored] } = await fixture.pool.query(
+      "SELECT media_type, size FROM application_cvs WHERE application_id = $1", ["A04"],
+    );
+    assert.deepEqual(stored, { media_type: "application/pdf", size: bytes.length });
+
+    const downloaded = await fetch(fixture.baseUrl + "/api/applications/A04/cv", {
+      headers: { Authorization: "Bearer " + token },
+    });
+    assert.equal(downloaded.status, 200);
+    assert.equal(downloaded.headers.get("content-type"), "application/pdf");
+    assert.deepEqual(Buffer.from(await downloaded.arrayBuffer()), bytes);
+  });
+});

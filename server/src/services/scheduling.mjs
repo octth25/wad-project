@@ -44,20 +44,22 @@ function availableFor(windows, availabilityIds, startsAt, endsAt) {
 function assignmentErrors(setup, catalog, app, draft, assignment) {
   const fields = windowErrors(draft, setup);
   const { startsAt, interviewerId, roomId } = assignment;
-  if (!isTime(startsAt) || startsAt < draft.startsAt || minutes(startsAt) + draft.duration > minutes(draft.endsAt)) {
+  const validStart = isTime(startsAt) && startsAt >= draft.startsAt &&
+    minutes(startsAt) + draft.duration <= minutes(draft.endsAt);
+  if (!validStart) {
     fields.startsAt = "Choose a full slot within the draft window.";
-    return fields;
   }
-  const endsAt = timeOf(minutes(startsAt) + draft.duration);
+  const endsAt = validStart ? timeOf(minutes(startsAt) + draft.duration) : null;
   const interviewer = setup.interviewers.find(({ id }) => id === interviewerId);
   if (!interviewer?.positionIds.includes(app.positionId)) {
     fields.interviewerId = "Choose an interviewer qualified for this position.";
-  } else if (!availableFor(catalog.windows, app.availabilityIds, startsAt, endsAt) ||
-      !availableFor(catalog.windows, interviewer.availabilityIds, startsAt, endsAt)) {
+  } else if (validStart && (!availableFor(catalog.windows, app.availabilityIds, startsAt, endsAt) ||
+      !availableFor(catalog.windows, interviewer.availabilityIds, startsAt, endsAt))) {
     fields.startsAt = "Choose a time shared by the applicant and interviewer.";
   }
   const room = catalog.rooms.find(({ id }) => id === roomId);
-  if (!setup.roomIds.includes(roomId) || !room || !availableFor(catalog.windows, room.availabilityIds, startsAt, endsAt)) {
+  if (!setup.roomIds.includes(roomId) || !room ||
+      (validStart && !availableFor(catalog.windows, room.availabilityIds, startsAt, endsAt))) {
     fields.roomId = "Choose a selected room available at this time.";
   }
   return fields;

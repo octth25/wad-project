@@ -4,9 +4,30 @@ Screening and internal notes affect a single application. Shortlisting is eligib
 
 ## PA4 example setup
 
-Start from the standard Open seed with A01 and A02 owned by Student A and A03 owned by Student B. Sign in as Student A and run the first [application submission example](04-applications.md#post-apiapplications) once to create A04 (Events). If A04 already exists from that example in the same run, continue without resubmitting. Sign in as Executive for the examples below.
+On a fresh standard Open seed, A01 and A02 belong to Student A and A03 belongs to Student B. The executable preparation below creates Student A's Events application A04. Run `node tools/contract-check.mjs --base http://localhost:3001 --only 05-screening.md` against the fresh seed.
 
-For a standalone replay, verify that the preparation request returns `201` with `application.id: "A04"`, then run `node tools/contract-check.mjs --base http://localhost:3001 --only 05-screening.md` against the same Express process. The aggregate replay creates A04 in resource 04 before reaching this file.
+When manually replaying after [Applications](04-applications.md), skip this preparation if A04 already exists. The stock checker executes every pair in an aggregate run, so replaying this successful submission immediately after resource 04 returns `409 APPLICATION_ALREADY_EXISTS` there.
+
+### Setup: POST /api/applications
+
+Request
+
+```http
+POST /api/applications
+Authorization: Bearer {{token:studentA}}
+Content-Type: application/json
+
+{"positionId":"events","student":{"name":"Nguyen Minh Student A","studentId":"DEMO-001","email":"student-a@example.test"},"motivation":"I would like to help organize campus events.","availabilityIds":["morning"],"cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","base64":"JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCAzMDAgMTAwXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA1IDAgUiA+PiA+PiAvQ29udGVudHMgNCAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCA1NiA+PgpzdHJlYW0KQlQgL0YxIDEyIFRmIDI0IDYwIFRkIChDbHViRmxvdyBmaWN0aW9uYWwgZGVtbyBDVikgVGogRVQKZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8IC9UeXBlIC9Gb250IC9TdWJ0eXBlIC9UeXBlMSAvQmFzZUZvbnQgL0hlbHZldGljYSA+PgplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDAzNDcgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo0MTcKJSVFT0YK"}}
+```
+
+Response
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"application":{"id":"A04","positionId":"events","screeningStatus":"Pending","student":{"name":"Nguyen Minh Student A","studentId":"DEMO-001","email":"student-a@example.test"},"cv":{"name":"demo-cv.pdf","mediaType":"application/pdf","size":600},"interview":null,"result":null,"positionTitle":"Chuyên viên Điều phối Truyền thông và Hoạt động Sinh viên","submittedAt":"2026-10-16T10:00:00+07:00","motivation":"I would like to help organize campus events.","availabilityIds":["morning"]},"existing":false}
+```
 
 The confirmed fixture in server/db/demo-data.mjs gives A01 the initial internal note "Executive only: review Student A's writing sample." and A03 the motivation "I want to contribute interviews to the SAB newsletter.". A03 uses Student B's Content application, the submission time shown below, morning availability and the demo PDF.
 
@@ -142,6 +163,7 @@ Content-Type: text/csv; charset=utf-8
 
 ## Changes
 
+- 2026-12-05 — Make the A04 preparation executable for standalone fresh-seed replay.
 - 2026-12-04 — Clarify the standalone A04 preflight and the checker invocation without adding a second aggregate submission.
 - 2026-11-26 — Initial PA#3 contract for team review.
 - 2026-11-26 — Aligned executable examples with the supplied course checker, including full response fields and canonical endpoint paths.

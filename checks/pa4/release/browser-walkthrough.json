@@ -1,0 +1,175 @@
+{
+  "head": "",
+  "steps": [
+    {
+      "step": "C1",
+      "route": "/campaign",
+      "visible": true
+    },
+    {
+      "step": "C2-C3",
+      "publishedTitle": "SAB Recruitment 2026 — PA4 Live",
+      "publicVerified": true
+    },
+    {
+      "step": "C4",
+      "route": "/executive/interview-setup",
+      "savedAndReloaded": true
+    },
+    {
+      "step": "C5-C6-studentA",
+      "duplicatePath": "/applications/A01",
+      "createdPath": "/applications/A04",
+      "noteHidden": true
+    },
+    {
+      "step": "C6-studentB",
+      "a03Readable": true,
+      "a01Denied": true,
+      "noteHidden": true
+    },
+    {
+      "step": "C7",
+      "a01NoteVisibleToExec": true,
+      "screenedA01": "Shortlisted",
+      "screenedA02": "Shortlisted",
+      "screenedA04": "Rejected",
+      "a03LeftPendingForC9Blocker": true
+    },
+    {
+      "step": "C8-C9",
+      "conflictVerified": true,
+      "unassignedVerified": true,
+      "blockerA03Verified": true,
+      "confirmedAndLocked": true
+    },
+    {
+      "step": "C10",
+      "intContentIsolation": true,
+      "cvBlobLoaded": true,
+      "early409Shown": true,
+      "a01Assessed": true,
+      "a02Assessed": true
+    },
+    {
+      "step": "C11",
+      "studentANotifLinks": [
+        "/applications/A01",
+        "/applications/A02"
+      ],
+      "studentBEmpty": true
+    }
+  ],
+  "screenshots": [
+    "screenshots/pa4/c4-interview-setup-1280.png",
+    "screenshots/pa4/c8-schedule-conflict-1280.png",
+    "screenshots/pa4/c8-schedule-unassigned-1280.png",
+    "screenshots/pa4/c9-confirm-blocker-1280.png",
+    "screenshots/pa4/c9-schedule-confirmed-1280.png",
+    "screenshots/pa4/c10-assessment-recorded-1280.png",
+    "screenshots/pa4/c11-results-published-1280.png",
+    "screenshots/pa4/c9-schedule-confirmed-360.png",
+    "screenshots/pa4/c10-assessment-360.png"
+  ],
+  "responsive": [
+    {
+      "route": "/executive/interview-setup",
+      "width": 360,
+      "clientWidth": 360,
+      "scrollWidth": 360,
+      "overflow": false
+    },
+    {
+      "route": "/executive/interview-setup",
+      "width": 768,
+      "clientWidth": 753,
+      "scrollWidth": 753,
+      "overflow": false
+    },
+    {
+      "route": "/executive/interview-setup",
+      "width": 1280,
+      "clientWidth": 1265,
+      "scrollWidth": 1265,
+      "overflow": false
+    },
+    {
+      "route": "/executive/schedule",
+      "width": 360,
+      "clientWidth": 360,
+      "scrollWidth": 360,
+      "overflow": false
+    },
+    {
+      "route": "/executive/schedule",
+      "width": 768,
+      "clientWidth": 753,
+      "scrollWidth": 753,
+      "overflow": false
+    },
+    {
+      "route": "/executive/schedule",
+      "width": 1280,
+      "clientWidth": 1265,
+      "scrollWidth": 1265,
+      "overflow": false
+    },
+    {
+      "route": "/executive/results",
+      "width": 360,
+      "clientWidth": 360,
+      "scrollWidth": 360,
+      "overflow": false
+    },
+    {
+      "route": "/executive/results",
+      "width": 768,
+      "clientWidth": 768,
+      "scrollWidth": 768,
+      "overflow": false
+    },
+    {
+      "route": "/executive/results",
+      "width": 1280,
+      "clientWidth": 1280,
+      "scrollWidth": 1280,
+      "overflow": false
+    },
+    {
+      "route": "/interviewer/interviews/A01",
+      "width": 360,
+      "clientWidth": 360,
+      "scrollWidth": 360,
+      "overflow": false
+    },
+    {
+      "route": "/interviewer/interviews/A01",
+      "width": 768,
+      "clientWidth": 753,
+      "scrollWidth": 753,
+      "overflow": false
+    },
+    {
+      "route": "/interviewer/interviews/A01",
+      "width": 1280,
+      "clientWidth": 1265,
+      "scrollWidth": 1265,
+      "overflow": false
+    }
+  ],
+  "blockedExternalRequests": [],
+  "uncaughtErrors": [],
+  "restartPersistence": {
+    "status": "PASS",
+    "campaignPostInterviewAndTitleRetained": true,
+    "confirmedScheduleRetained": true,
+    "publishedResultsAndNotificationsRetained": true,
+    "uploadedA04CvPersisted": {
+      "status": 200,
+      "type": "application/pdf",
+      "size": 600,
+      "header": "%PDF-"
+    },
+    "recordedAssessmentRetained": true
+  }
+}

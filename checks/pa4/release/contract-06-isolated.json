@@ -1,0 +1,167 @@
+{
+ "base": "http://localhost:3001",
+ "examples": [
+  {
+   "where": "06-schedules.md:15",
+   "request": "PATCH /api/screening/A01",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-schedules.md:38",
+   "request": "PATCH /api/screening/A02",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-schedules.md:61",
+   "request": "PATCH /api/screening/A03",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-schedules.md:84",
+   "request": "GET /api/schedule",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-schedules.md:104",
+   "request": "POST /api/schedule/generate",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-schedules.md:127",
+   "request": "PUT /api/schedule/assignments/A02",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-schedules.md:150",
+   "request": "PUT /api/schedule/assignments/A02",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-schedules.md:173",
+   "request": "PUT /api/schedule/assignments/A02",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-schedules.md:196",
+   "request": "POST /api/schedule/save",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-schedules.md:223",
+   "request": "POST /api/schedule/confirm",
+   "expected": 409,
+   "status": 409,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-schedules.md:243",
+   "request": "POST /api/demo/advance",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-schedules.md:263",
+   "request": "POST /api/schedule/confirm",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": []
+  },
+  {
+   "where": "06-schedules.md:283",
+   "request": "GET /api/schedule/export",
+   "expected": 200,
+   "status": 200,
+   "ok": true,
+   "problems": [],
+   "notes": [
+    "the example shows no body, the answer has \"Application ID\",\"Applicant\",\"Position\",\"Interviewer\",\"Room\""
+   ]
+  }
+ ],
+ "endpoints": [
+  "POST /api/auth/login",
+  "GET /api/auth/me",
+  "GET /api/campaign/public",
+  "GET /api/campaign",
+  "PUT /api/campaign/draft",
+  "POST /api/campaign/publish",
+  "POST /api/demo/advance",
+  "GET /api/interview-setup",
+  "PUT /api/interview-setup",
+  "GET /api/application-options",
+  "POST /api/applications",
+  "GET /api/applications/mine",
+  "GET /api/applications/:id",
+  "GET /api/applications/:id/cv",
+  "GET /api/screening",
+  "PATCH /api/screening/:id",
+  "GET /api/screening/export",
+  "GET /api/schedule",
+  "POST /api/schedule/generate",
+  "PUT /api/schedule/assignments/:id",
+  "POST /api/schedule/save",
+  "POST /api/schedule/confirm",
+  "GET /api/schedule/export",
+  "GET /api/interviews/mine",
+  "GET /api/interviews/:id",
+  "POST /api/interviews/:id/assessment",
+  "GET /api/results",
+  "PUT /api/results/:id",
+  "POST /api/applications/:id/result/publish",
+  "GET /api/notifications"
+ ],
+ "covered": [
+  "PATCH /api/screening/:id",
+  "GET /api/schedule",
+  "POST /api/schedule/generate",
+  "PUT /api/schedule/assignments/:id",
+  "POST /api/schedule/save",
+  "POST /api/schedule/confirm",
+  "POST /api/demo/advance",
+  "GET /api/schedule/export"
+ ],
+ "fails": 0
+}

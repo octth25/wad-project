@@ -515,6 +515,8 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 
 ### December 2, 2026 — Seed reset and integrated review
 
+**Tool** Codex, Git, PowerShell, Node 22.23.5, PostgreSQL 17.12, and Playwright Chromium.
+
 **Asked for** Pull the current PA4, address Phúc's team feedback, review against the PA4 plan and prepare a clean-build review archive. [Actual prompt and attachment context](brief.md#december-2-2026--integrated-pa4-follow-up-on-phúc).
 
 **Changed** Fast-forwarded local `Phúc` to `b776f81`. Red checkpoint `f9d6641` showed CLI seed skipped mutated rows. Green `6b19863` made CLI reset transactional, restored the standard and first-run profiles, and retired DB-registered PDFs only after commit. An injected seed write failure now preserves prior rows and PDF bytes and removes the new unreferenced file. Startup and the programmatic fixture helper keep their distinct persistence behavior. Updated the Express rules, shared API guidance, backend handoff and review tooling.
@@ -525,7 +527,11 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 
 **Kept** Original HTTP and React assertions, PA2 prototype, PA3 mock, scaffold and original course checker. The package uses a portable Git configuration while keeping the checkout's actual tracked files, distribution build and Git history. The team's pending release and rubric scoring are recorded separately from the review copy.
 
+**Rejected** Treating the December 2 review archive as a final scored PA#4 submission or masking the checker's exit 1 (`38/50`) while owner routes in resources 04 and 08 and per-file prerequisites in 05–08 were still absent.
+
 ### December 4, 2026 — Grader configuration and live BACKEND.md examples
+
+**Tool** Codex, Git, PowerShell, Node 22.23.5, PostgreSQL 17.12, and Playwright Chromium.
 
 **Asked for** Finish the configuration and backend documentation items in the supplied review image. [Actual prompt and attachment context](brief.md#december-4-2026--grader-configuration-and-nine-part-backendmd)
 
@@ -534,6 +540,8 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 **Corrections verified** The first S5 replay expected a positive result for the plan's `../../index.js` sample. The real server returned `400 VALIDATION_ERROR` on `cv.name`. The recorded replay now checks that refusal and the separate successful `.pdf` basename control required by the current application contract. Kept the course checker and peer contract files intact.
 
 **Validation** Both new configuration tests passed unchanged after the fix. A clean copy with an 18-character generated secret started from the repository root and returned three HTTP 200 controls. The actual missing secret startup exited 1 before listening. Clean suites passed 67/67 server, 28/28 client and 15/15 Chromium, with 12/12 independent BACKEND HTTP replays. The original aggregate checker passed 50/50 and touched 30/30 operations. Separate file replays still exposed state prerequisites in 05–08. [December 4 evidence](checks/pa4/phuc/2026-12-04/review.md)
+
+**Rejected** Weakening the existing `.pdf` basename rule or modifying peer contract files to force the initial `../../index.js` S5 sample to return 201; kept the real 400 refusal and paired it with the approved `.pdf` basename control instead.
 
 ### PA4 — Trung — Application submission, CV boundaries and screening
 
@@ -609,6 +617,121 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 
 **Final check** On `06a5c97`, Node 24.22.1 with PostgreSQL 17 passed all 48 focused HTTP tests, the eight independently seeded prepared resources and all 50 aggregate examples. Chromium completed C1–C11 through Express and verified persistence after restart without reseeding. The [review closeout](checks/pa4/trung-review-closeout.md) records the findings and the remaining shared S5 documentation update.
 
+### PA4 — Trọng (24127311) — Interview setup, scheduling, confirmation lock & assessments (`C4`, `C8–C10`, `R5–R8`, `S1`, `S4`)
+
+**Tool** Antigravity (Gemini), PowerShell, Git, Node.js `v24.21.0`, and PostgreSQL 17. [Actual prompts](brief.md#pa4--nguyễn-hải-trọng-24127311).
+
+**Asked for** Plan Trọng's PA#4 slice (`C4`, `C8–C10`, `R5–R8`, `S1`/`S4`), apply Gate A contract deltas (`03-interview-setup.md`, `06-schedules.md`, `07-assessments.md`), write red-first HTTP tests (`interview-setup`, `scheduling`, `assessments`), implement migrations `030–032`, seed component, repositories/services/routes, run independent fresh-seed contract replays and twice-seed verification, and perform an independent read-only peer review of Phúc's PA#4 slice.
+
+**Changed**
+- Gate A (`491acdb`): updated `docs/api/{03-interview-setup,06-schedules,07-assessments}.md` with PA#4 standalone fresh-seed setup instructions, persisted demo clock behavior, confirmation/assessment error precedence, and explicit S4 note omission without changing request or response shapes.
+- Step 3 (`b5534ef`): added `server/db/migrations/030-interview-setup.sql`, `031-schedules.sql`, `032-assessments.sql`, `server/db/demo-interview-setup.mjs`, `server/src/{repositories,services,routes}/{interview-setup,scheduling,assessments}.mjs`, and minimal wiring in `server/src/domains.mjs` (including `campaignHooks.afterPublish`, `invalidateScheduleDraft` into `createScreeningRouter`, and read helpers for Trung's C6/C11 integration).
+- Gate B tests & evidence (`e2c4197`, merged in PR #34 `6c13311`): added `server/test/{interview-setup,scheduling,assessments}.test.mjs` and `checks/pa4/trong/{red.md,review.md,backend-contribution.md,contract-03-isolated.json,contract-06-isolated.json,contract-07-isolated.json,review-phuc.md}`.
+- **Commit-order caveat (documented transparently):** Although the Gate B red test run was genuinely executed against `491acdb` before writing any production code and recorded in [red.md](checks/pa4/trong/red.md) (`npm.cmd --prefix server test` exit `1`: `21 pass / 13 fail`, all clean HTTP `404` assertions), `b5534ef` (implementation) was accidentally committed before staging and committing the untracked Gate B test files in `e2c4197`. The test assertions remained byte-for-byte unchanged from the red run.
+
+**Corrections verified**
+- **Single-client `pg@9` concurrent query warning:** The first passing run emitted `DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0` because `readSetupAndCatalog` (`repositories/interview-setup.mjs`) and `getSchedule` (`services/scheduling.mjs`) used `Promise.all` on a single `pg.PoolClient` inside `withCampaignTransaction`. Refactored those reads to sequential `await` calls, eliminating all warnings while preserving `34/34` passing tests.
+
+**Validation**
+- On `b5534ef` (2026-12-02, Windows Node `v24.21.0`, local PostgreSQL 17): `npm.cmd --prefix server test` exited `0` (`34 pass / 0 fail / 0 skipped`, `7.88 s`), including two concurrent `Promise.all` `campaign_state FOR UPDATE` confirmation race subtests and recursive `A01` internal note absence checks.
+- Twice-seed idempotency passed on a fresh schema (`5` users/hashes, `3` applications, `2` rooms, `2` interviewers, `demo_now = 2026-10-16T10:00:00+07:00`).
+- Isolated fresh-seed `tools/contract-check.mjs --only` replays passed: `03-interview-setup.md` (`2/2` incl. `--strict-values`), `06-schedules.md` (`10/10` + verified `200 text/csv; charset=utf-8` export without `A01` note), and `07-assessments.md` (`5/5`).
+- Read-only peer review of Phúc's slice ([review-phuc.md](checks/pa4/trong/review-phuc.md)): approved with `0` blocking defects (`10/10` focused server tests, `3/3` client session `401` tests, `git diff dd31c85..HEAD` empty on Phúc's original red tests, `hasInstallScript: []` across all 93 locked packages).
+
+**Rejected** Weakening any committed test assertion, adding an undocumented reset route, or claiming Chromium browser 401 checks were re-run locally when only Phúc's committed `checks/pa4/phuc/browser.json` was inspected.
+
+### PA4 — Trọng (24127311) — December 5, 2026 — Executable standalone setup blocks, `assignmentErrors` fix, and rules/evidence updates
+
+**Tool** Antigravity (Gemini), PowerShell, Git, Node.js `v24.21.0`. [Actual prompts](brief.md#december-5-2026--commit-1-executable-standalone-setup-blocks-in-06-and-07).
+
+**Asked for** Execute four bounded follow-up commits after merging `pa4` (`776f7f0`): (1) convert the `text` setup blocks in `docs/api/06-schedules.md` and `docs/api/07-assessments.md` into executable `http` pairs (`e590a9b`), (2) add a red HTTP test requiring all three field errors on empty `PUT /api/schedule/assignments/A01` (`14be974`), (3) remove the early `return fields;` in `assignmentErrors` (`d9c5eb8`), and (4) add the explicit **Server Never List** to `AGENTS.md`, convert `checks/pa4/trong/backend-contribution.md` to concrete executable `http` checks, and update `AI-LOG.md` and `brief.md`.
+
+**Changed**
+- `e590a9b`: replaced non-executable `text` setup blocks in `docs/api/06-schedules.md` (3 executable `PATCH /api/screening/A01..A03` pairs) and `docs/api/07-assessments.md` (8 executable screening + scheduling + advance + confirm pairs) with dated `## Changes` entries. Static validation confirmed `13` paired `http` blocks and valid JSON bodies in each file.
+- `14be974`: added `R6 empty assignment payload returns all required field errors` to `server/test/scheduling.test.mjs` asserting `400 VALIDATION_ERROR` with `["interviewerId", "roomId", "startsAt"]` and zero DB mutation (`node --check` exit `0`).
+- `d9c5eb8`: updated `assignmentErrors` in `server/src/services/scheduling.mjs` to remove the early `return fields;` when `startsAt` is missing/invalid, gating only `endsAt` and `availableFor` window checks on `validStart` so `interviewerId` and `roomId` are always validated together (`node --check` exit `0`; `git diff -- server/test docs/api` empty).
+- `e2e6c03`: added `### Server Never List` (all 4 PA#4 rubric p.10 prohibitions) to `AGENTS.md`, rewrote `checks/pa4/trong/backend-contribution.md` with concrete executable fresh-seed `http` request/response pairs for `R5–R8`, appended Trọng's PA#4 log to `AI-LOG.md`, and appended Trọng's ordered PA#4 prompts to `brief.md`.
+
+**Corrections verified & Validation limits**
+- **Local PostgreSQL service stopped (`NOT RUN` for live Dec 5 replays):** During verification of `e590a9b`, `14be974`, and `d9c5eb8`, the local Windows service `postgresql-x64-18` was `Stopped` (`StartType: Manual`), causing `ECONNREFUSED 127.0.0.1:5432` and requiring Administrator elevation to start. Consequently, the live `npm --prefix server test` red/green executions and the isolated `06-schedules.md` / `07-assessments.md` contract-check reruns for these three commits are **NOT RUN** on this machine yet and must be executed once `postgresql-x64-18` is started.
+
+**Rejected** Fabricating a passing test count or regenerating `contract-06-isolated.json` / `contract-07-isolated.json` without a live PostgreSQL/Express run.
+
+### PA4 — Trọng (24127311) — December 5, 2026 — Stage 2 integrated verification, Chromium C1–C11 walkthrough & PA#4 self-assessment (`e2e6c03`)
+
+**Tool** Antigravity (Gemini), PowerShell, Node.js `v24.21.0`, PostgreSQL `18.4`, headless Google Chrome `158.0.8127.108` (CDP, external requests blocked). [Actual prompt](brief.md#december-5-2026--stage-2-integrated-verification-browser-walkthrough--pa4-release-documentation).
+
+**Asked for** Run full integrated verification on `e2e6c03` after starting local PostgreSQL (`npm --prefix server test`, twice-seed idempotency, isolated `01`–`08` and aggregate `tools/contract-check.mjs` replays), execute the built `client/dist/` vs. real Express C1–C11 browser walkthrough with restart-without-seed persistence and `360/768/1280px` checks, capture `screenshots/pa4/`, write `checks/pa4/release/browser-walkthrough.md`, verify `BACKEND.md`, rewrite `SELF_ASSESSMENT_REPORT.md` for all 10 PA#4 rubric criteria, and prepare a pre-review handoff summary for Trung.
+
+**Changed**
+- Verified and recorded Phase 1 automated outputs (`checks/pa4/release/contract-01..08-isolated.json`, `checks/pa4/release/contract-aggregate.json`, synced `checks/pa4/trong/contract-06-isolated.json` & `contract-07-isolated.json`, with runtime JWT values redacted in `01-auth` notes).
+- Executed full default-seed C1–C11 Chrome walkthrough + Express restart-without-seed persistence + 12 responsive checks (`360/768/1280px`), saving [browser-walkthrough.md](checks/pa4/release/browser-walkthrough.md), [browser-walkthrough.json](checks/pa4/release/browser-walkthrough.json), and 9 screenshots under `screenshots/pa4/`.
+- Added the new `R6 empty assignment payload returns all required field errors` test reference to `BACKEND.md` (preserving all of Phúc's and Trung's sections).
+- Rewrote `SELF_ASSESSMENT_REPORT.md` for all 10 PA#4 criteria (`98/100` proposed, deducting 1 pt for the `07-assessments.md` isolated-vs-aggregate conflict and 1 pt for the `b5534ef`/`e2c4197` commit-order caveat) and appended this entry and prompt to `AI-LOG.md` and `brief.md`.
+
+**Validation**
+- `npm.cmd --prefix server test`: **PASS** (`76/76`, `0` fail, `0` skipped, `15.01 s`, including `R6 empty assignment payload returns all required field errors` from `14be974`/`d9c5eb8`).
+- `npm.cmd --prefix client test`: **PASS** (`28/28`, `0` fail, `0` skipped); `npm.cmd --prefix client run build`: **PASS** (`92` modules, `1.10 s`).
+- Twice-seed idempotency (`npm --prefix server run seed` ×2): **PASS** (`5` users, `A01–A03`, `A01` note, `2026-10-16` clock, `next_number=4`).
+- Isolated `tools/contract-check.mjs --only` (`01`–`08`): **8/8 PASS** (`0` FAIL; `06` 13/13 direct, `07` 13/13 direct). Aggregate run: `53/61` (`8` FAIL exclusively on `07-assessments.md`'s 8 executable setup blocks hitting `409 SCHEDULE_LOCKED` after `06` confirmed; `30/30` endpoints covered).
+- Headless Chrome `158.0.8127.108` C1–C11 walkthrough + restart-without-seed persistence: **PASS** (`0` uncaught errors, `0` external requests, `0` horizontal overflows across `12` viewport checks; `A04` uploaded PDF `200 application/pdf` `600` bytes `%PDF-` persisted after restart without seed).
+
+**Rejected** Weakening `409 SCHEDULE_LOCKED` to force the aggregate checker green over `07-assessments.md`'s standalone setup blocks, or claiming unexecuted checks (Linux Node 22-slim container, full Nu rerun, final extracted ZIP rehearsal) as complete.
+
+### 2026-12-05 — Phúc — Local formatter, ESLint and test gates
+
+**Tool** Codex, Git, PowerShell, Node 22.23.5, npm 11.19.0 and PostgreSQL 17.12. [Actual prompt](brief.md#december-5-2026--phúcs-local-formatter-lint-and-test-gates).
+
+**Asked for** Focused local commits for the formatter, ESLint, and combined test gates with every-push CI wiring, separate red/green evidence branches, and local gate verification before PA#4 integration. Publication and final-tag decisions were reserved for the user.
+
+**Changed** Added pinned Prettier and ESLint with a separate format-only baseline commit. The combined test runner requires an explicit dedicated database and reports each suite’s exit. The Actions workflow uses the same three commands in independent jobs. A local GitHub workflow-parser check reproduced an invalid job-context expression from the initial CI revision. Commit `32af11e` moves the expression to step scope. The demonstration branches were replayed on that revision and verified again.
+
+**Kept** The format-only commit preserved the prior AI-LOG bytes. The lint commit preserved the control-character validation expressions, the existing test assertions and the endpoint behavior.
+
+**Validation** All three gates passed on `Phúc` after the evidence branches. The test gate ran 28 client, 3 mock and 75 PA4 HTTP/server tests with zero failures. Each deliberate probe exited 1 on its own gate and its correction exited 0. An earlier sandbox-only HTTP attempt hit a loopback permission error. The authorized local rerun against the dedicated PostgreSQL 17 instance passed. [Commands and captured output](checks/pa5/phuc/local-gates.txt).
+
+**Rejected** Mixing bulk formatting changes into functional commits, keeping an invalid job-context workflow expression, or altering existing PA#4 test assertions to satisfy lint/formatting rules.
+
+### 2026-12-05 — Phúc — Backend review follow-up
+
+**Tool** Codex, Git, PowerShell, Node 22.23.5 and PostgreSQL 17.12. [Actual request](brief.md#phúcs-backend-review-follow-up).
+
+**Changed** Restored `server/test/auth.test.mjs` to the original Git blob from `dd31c85`. Added a file-specific Prettier exemption to preserve those bytes. Regression commit `cfe8999` reproduced configuration leaking into an isolated working directory, and `1b0729a` fixed it. Updated the S5 replay and backend handoff to match PR #42, redacted the S3 token with `…`, and recorded the HTTP prerequisites for the independent examples.
+
+**Validation** The restored S2 test failed before the fix and passed after it in a disposable checkout with a fictional `server/.env`. The original S5 replay failed at `POST /api/applications` with 201 against the stale expectation of 400. The updated runner passed 12/12 with independent standard seeds. An additional run replayed 56 exchanges directly from the eight updated HTTP sections. Formatter, lint and all 106 client, mock and server tests passed. [Commands and results](checks/pa4/phuc/2026-12-05-review/verification.md).
+
+### 2026-12-05 — Phúc — PA4 merge conflict resolution
+
+**Tool** Codex, Git, PowerShell, Node 22.23.5 and PostgreSQL 17.12. [Actual request](brief.md#phúcs-pa4-merge-conflict-resolution).
+
+**Changed** Merged the PA4 base of PR #49 into local `Phúc`. Preserved the appended log and prompt entries from both branches. Kept the PA4 fixes for normalized PDF media type and complete schedule assignment validation, along with their existing assertions. Kept Phúc’s earlier startup fix, the original auth test blob, and the standalone backend examples.
+
+**Validation** Formatter and lint passed. The isolated combined test gate passed 28 client, 3 mock and 77 server tests. The independent standard-seed backend replay passed 12/12. [Merge commands and results](checks/pa4/phuc/merge-pa4-review.md).
+
+### 2026-12-05 — Trung — S5 CV media type normalization (PR #48)
+
+**Date** 2026-12-05
+
+**Tool** Codex, Git, PowerShell, Node, and isolated PostgreSQL 17. [Actual prompt](brief.md#december-5-2026--s5-cv-media-type-normalization-pr-48).
+
+**Request** Clarify `docs/api/04-applications.md` and update CV submission validation so genuine PDFs uploaded with a missing or generic declared `cv.mediaType` (such as `application/octet-stream`) are validated by actual `%PDF-` bytes and size limit and normalized to `application/pdf` in storage, responses, and downloads.
+
+**Changed** Contract commit `65d64ac` updated `docs/api/04-applications.md` to treat `cv.mediaType` as optional metadata normalized to `application/pdf`. Red test commit `283df57` added `S5 accepts genuine PDF bytes with a generic declared media type` to `server/test/applications.test.mjs`. Fix commit `57807f0` removed the rigid declared-type rejection in `server/src/services/application-submission.mjs` and persisted `mediaType: "application/pdf"` for accepted PDFs (merged in PR #48 `8fd37b4`; verified in PR #49's `77/77` server suite run in [merge-pa4-review.md](checks/pa4/phuc/merge-pa4-review.md)).
+
+**Rejected** Skipping `%PDF-` magic-byte or 5 MiB size validation based on declared `cv.mediaType`, or persisting untrusted client-declared media types in `application_cvs`.
+
+### 2026-12-05 — Trung — Standalone fresh-seed contract replay for screening and results (PR #50)
+
+**Date** 2026-12-05
+
+**Tool** Codex, Git, PowerShell, Node 24.22.3, and isolated PostgreSQL 17. [Provenance note](brief.md#december-5-2026--standalone-contract-replay-for-screening-and-results-pr-50).
+
+**Request** Make `docs/api/05-screening.md` and `docs/api/08-results.md` replay directly via `tools/contract-check.mjs --only` on a fresh standard seed without external preparation scripts, and record the observed isolated and aggregate replay results.
+
+**Changed** Commit `b806cab` (merged in PR #50 `7a7e5bd`) added executable HTTP setup blocks to `docs/api/05-screening.md` and `docs/api/08-results.md` and recorded full replay evidence in [trung-standalone-contract-replay.md](checks/pa4/trung-standalone-contract-replay.md). All 8/8 isolated fresh-seed runs exited 0 totaling 73/73 passed (`01` 5/5, `02` 6/6, `03` 2/2, `04` 6/6, `05` 7/7, `06` 13/13, `07` 13/13, `08` 21/21). The single-seed aggregate run exited 1 with 53/73 passed (`30/30` endpoints covered), failing only on standalone setup blocks in `05`, `07`, and `08` encountering already-created or locked state from earlier files.
+
+**Rejected** Modifying `tools/contract-check.mjs`, weakening `409` duplicate or `409 SCHEDULE_LOCKED` server guards, or citing an earlier Node 25.1.0 run that crashed on libuv shutdown instead of the clean Node 24.22.3 rerun.
+
 ### 2026-12-05 — PA5 — Phúc — Local formatter, ESLint and test gates
 
 **Tool** Codex, Git, PowerShell, Node 22.23.5, npm 11.19.0 and PostgreSQL 17.12. [Actual prompt](brief.md#pa5--phúcs-local-gates-and-handoff).
@@ -622,3 +745,15 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 **Validation** All three gates passed on `Phúc` after the evidence branches. The test gate ran 28 client, 3 mock and 75 PA4 HTTP/server tests with zero failures. Each deliberate probe exited 1 on its own gate and its correction exited 0. An earlier sandbox-only HTTP attempt hit a loopback permission error. The authorized local rerun against the dedicated PostgreSQL 17 instance passed. [Commands and captured output](checks/pa5/phuc/local-gates.txt).
 
 **Pending** New GitHub Actions runs, their screenshot and fresh final-tag verification. The [HARNESS handoff](checks/pa5/phuc/HARNESS-handoff.md) contains the run instructions and exact publication commands for review.
+
+### 2026-12-06 — PA5 — Phúc — Published gate evidence and release rehearsal
+
+**Tool** Codex, Git, GitHub Actions, Chrome, PowerShell, Node 22.23.5 and dedicated PostgreSQL 17.12. [Actual request](brief.md#pa5--phúcs-ci-evidence-closeout).
+
+**Changed** Published the three deliberate probe branches and read each failed job log before pushing its green correction. Formatter run #40, ESLint run #41 and Tests run #42 each exited 1 on their intended checks. The other three jobs passed for each red run. Corrections #43–45 each passed all four jobs. Captured GitHub's Actions page after all six runs completed and updated the corresponding HARNESS rows. [Runs, SHAs and job logs](checks/pa5/phuc/ci-runs.md).
+
+**Kept** Local `pa5` fast-forwarded to Trọng's integrated `fe912ce`. The original PA5 log and prompt from `5a98267` had been dropped from the integrated files and were restored by appending them. The PA4 file prefixes were verified. `HARNESS.md` remains outside the formatter's scope for this release.
+
+**Validation** From a separate clean copy of `fe912ce`, all three installs and all gates exited 0. Tests passed 28/28 client, 3/3 mock and 77/77 PA4 server. [Fresh-copy rehearsal](checks/pa5/phuc/final-copy-rehearsal.txt).
+
+**Pending** The approved `final` tag and its fresh-copy transcript. Publishing local `pa5` is reserved for the user.

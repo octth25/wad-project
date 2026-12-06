@@ -10,6 +10,13 @@
 - For final checks, run `npm ci --ignore-scripts` in `server/` and `client/`, run both test suites using an isolated test database, rebuild `client/dist/` and run Chromium against built React and real Express. Run the original contract checker on each fresh seeded resource and once in aggregate. Record actual FAIL and NOT RUN results, their first failing endpoint or prerequisite, and the execution environment.
 - Package the actual repo with `.git`, source, lockfiles, `.env.example`, reports and rebuilt `client/dist/`. Exclude local env files, credentials, dependency directories, database files and runtime uploads. Extract the candidate to a separate directory and verify install, startup, reset/restart, tests, contract replay and browser behavior there. Use the PA4 submission name only once the team has agreed the final self-assessment score.
 
+### Server Never List
+
+- **Never commit `.env`** (or any real secrets, database credentials, API keys, or private keys).
+- **Never use `cors()` with no options** (do not emit wildcard or reflected `Access-Control-Allow-Origin` headers; rely on the same-origin `/api` proxy or an explicitly configured origin allowlist).
+- **Never build a SQL query from concatenated or interpolated request strings** (always pass user values through parameterized `$1..$n` placeholders and map any dynamic identifiers/sort columns from strict allowlists).
+- **Never edit a test to make code pass** (preserve committed red-test assertions unchanged; if an approved contract change requires updating expectations, update the contract and record the reason in `## Changes` and `AI-LOG.md` first).
+
 ## PA#3 Application
 
 - Use the ClubFlow final project brief and the PA#3 rubric for the Visitor, Executive, Applicant and Interviewer flow C1–C11. The PA#2 rules below apply to the root prototype. Preserve the root HTML/CSS and the existing `apps/web` and `apps/api` scaffold.

@@ -31,8 +31,11 @@ export function readConfig(env) {
 }
 
 export function loadConfig() {
+  const workingDirectory = resolve(".");
+  const envDirectory =
+    workingDirectory === resolve(serverDirectory, "..") ? serverDirectory : workingDirectory;
   try {
-    loadEnvFile(resolve(serverDirectory, ".env"));
+    loadEnvFile(resolve(envDirectory, ".env"));
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
   }

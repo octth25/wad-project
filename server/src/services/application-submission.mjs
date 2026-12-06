@@ -41,7 +41,6 @@ export function validateSubmission(body, user, windows) {
   ) {
     fields["cv.name"] = "Use a PDF filename up to 120 characters.";
   }
-  if (cv?.mediaType !== "application/pdf") fields["cv.mediaType"] = "Upload a PDF.";
   let bytes;
   if (
     typeof cv?.base64 !== "string" ||
@@ -68,6 +67,6 @@ export function validateSubmission(body, user, windows) {
     student: { name: student.name.trim(), studentId: student.studentId.trim(), email: user.email },
     motivation: motivation.trim(),
     availabilityIds,
-    cv: { name: publicName + suffix, mediaType: cv.mediaType, bytes },
+    cv: { name: publicName + suffix, mediaType: "application/pdf", bytes },
   };
 }

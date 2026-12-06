@@ -732,6 +732,8 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 
 **Rejected** Modifying `tools/contract-check.mjs`, weakening `409` duplicate or `409 SCHEDULE_LOCKED` server guards, or citing an earlier Node 25.1.0 run that crashed on libuv shutdown instead of the clean Node 24.22.3 rerun.
 
+## PA#5
+
 ### 2026-12-05 — PA5 — Phúc — Local formatter, ESLint and test gates
 
 **Tool** Codex, Git, PowerShell, Node 22.23.5, npm 11.19.0 and PostgreSQL 17.12. [Actual prompt](brief.md#pa5--phúcs-local-gates-and-handoff).
@@ -769,8 +771,6 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 **Changed** Added the [PA5 evidence packet](checks/pa5/trung-dossier-evidence.md) for the PA2 Nu warnings, PA3 C7 Retry defect and PA4 attachment header mismatch. Verified the PA4 test's original failing output and fix linkage. Compared both local PA3 ZIPs with their packed Git revisions and the current log, and recorded the Phase 2 wording difference.
 
 **Rejected** Counting the planned missing-route TDD run as an assistant mistake, treating C7's reproduction as its original detection, or claiming a local ZIP matches Classroom without submission evidence.
-
-## PA#5
 
 ### 2026-12-05 — PA5 — Trọng (24127311) — Rules timeline audit, secret-history scan, and initial `HARNESS.md` assembly (`cf8cbf4`)
 
@@ -831,3 +831,15 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 **Changed** Finalized all 7 sections of `HARNESS.md` (integrating CI runs `#40`–`#45`, `checks/ci-runs.png`, `I-01`–`I-04`, Phúc's peer review of Trung, and the `Tool: none` human-gate record), added `## Post-Merge Verification` to `checks/pa5/trong/review-phuc-gates.md` resolving both blocking CI items and recording the decision to keep `HARNESS.md` outside `format:check`, appended `## PA#5` entries to `AI-LOG.md`, and wrote the calibrated 6-row PA#5 `SELF_ASSESSMENT_REPORT.md` (`90 / 100`).
 
 **Rejected** Rewriting historical `AI-LOG.md` lines to insert `95917fd` mid-file, overclaiming full `100 / 100` where real deductions exist (e.g., mixed harness commits and deliberate vs organic CI failures), or executing `git commit`/`git tag final` automatically.
+
+### 2026-12-06 — PA5 — Trung (24127576) — Final PA5 harness polish, root `.env.example`, and 91/100 self-assessment
+
+**Tool** Antigravity (Gemini), PowerShell, Git, Node.js, and npm.
+
+**Asked for** Finalize the remaining PA5 polish items on `pa5` (starting from `origin/pa5` `25e8c18`) while keeping `server/`, `client/src/`, `mock/`, `docs/api/`, `tools/`, and all tests untouched, without pushing or creating `git tag final`.
+
+**Kept** Preserved `AI-LOG.md` lines 1–733 byte-for-byte identical to `f437e82`, `server/.env.example`, and all application source and test files.
+
+**Changed** Anchored the three green CI probe commits (`96f4be3`, `f979b65`, `a277fc6`) under `refs/evidence/` so all six probe SHAs resolve offline; tightened `AGENTS.md` in a dedicated commit (`a841a37`, 610 words) mirroring `npm run format:check`, `npm run lint`, and `npm run test:all` verbatim from `HARNESS.md` plus explicit migrations-only and no-real-student-data Never List rules; updated root `.env.example` to list all required variables without values; synced the two `origin/pa4` (`95917fd`) doc fixes into `BACKEND.md` and `checks/pa4/trung-review-closeout.md`; aligned the `## PA#5` heading at line 735 of `AI-LOG.md`; updated `HARNESS.md` (§4 8-commit timeline and §6 line citations) and `SELF_ASSESSMENT_REPORT.md` (`91 / 100`); and verified `format:check`, `lint`, `git diff --check`, and `client` production build.
+
+**Rejected** Pushing to `origin`, merging to `main`, creating `git tag final`, or altering any `AI-LOG.md` bytes in lines 1–733.

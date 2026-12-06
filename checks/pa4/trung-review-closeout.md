@@ -35,7 +35,7 @@ Each standalone file ran against a newly seeded standard profile in its own sche
 | `08-results.md` | Configure, screen and confirm, advance to PostInterview, submit both assessments. Verify no saved decisions or notifications before replay. | 10/10 |
 | Aggregate | A separate standard seed, using the checker without `--only` | 50/50 |
 
-Each checker process exited 0. Aggregate uses the state established by the earlier resource examples. Standalone runs use the preparation steps documented in [screening](../../docs/api/05-screening.md#pa4-example-setup), [schedules](../../docs/api/06-schedules.md#standalone-replay-on-a-fresh-pa4-seed), [assessments](../../docs/api/07-assessments.md#standalone-replay-on-a-fresh-pa4-seed) and [results](../../docs/api/08-results.md#standalone-replay-on-a-fresh-pa4-seed).
+Each checker process exited 0. Aggregate uses the state established by the earlier resource examples. Standalone runs use the preparation steps documented in [screening](../../docs/api/05-screening.md#pa4-example-setup), [schedules](../../docs/api/06-schedules.md#pa4-example-setup), [assessments](../../docs/api/07-assessments.md#pa4-example-setup) and [results](../../docs/api/08-results.md#standalone-replay-on-a-fresh-pa4-seed).
 
 ## Chromium
 

@@ -34,6 +34,26 @@ The input did not match the regular expression /^attachment;\s*filename="demo-cv
 'attachment; filename=demo-cv.pdf'
 ```
 
+### I-04 — PA4 C5 submission still validated against the demo catalog
+
+- **Assistant output.** The [R3 application implementation](https://github.com/octth25/wad-project/commit/20298f32cb50a4b345bb1b178e5d2e4a8267c83a) used the demo availability list as a temporary source. The submission handler still used that list after Interview Setup supplied the PostgreSQL catalog, so it refused a valid catalog entry. The [C5 implementation prompt](../../brief.md#c5-application-options-implementation) and [PA4 C5 log](../../AI-LOG.md#pa4--trung--c5-persisted-availability) record the defect and handoff.
+- **Automated detector.** The HTTP regression at [`4d78fc5`](https://github.com/octth25/wad-project/commit/4d78fc5bd8d658fa98d676013ce5500a642ebda7) inserted and read back an `evening` window in the isolated catalog. An authenticated Applicant then submitted a valid Events application using it. `POST /api/applications` returned `400 VALIDATION_ERROR` on `availabilityIds` instead of `201`, independently of the missing options GET examples in the same commit.
+- **Fix and rule outcome.** [`c431fce`](https://github.com/octth25/wad-project/commit/c431fcec1e569d70890e9c231af980f0039d6a86) made submission validation read the persisted catalog inside the existing transaction. The unchanged test confirmed `201`, `A04` and `availabilityIds: ["evening"]` in both the response and database. The existing requirement to use the PA4 database and preserve the contract covered the defect. The repair needed no rule change.
+
+On 2026-12-05, the exact test was rerun from separate Git exports on Windows, Node 24.22.3 and PostgreSQL 17, with an isolated schema and upload directory per run:
+
+```sh
+node --test --test-reporter=tap --test-name-pattern="^R2 C5 submission accepts a persisted evening catalog window" server/test/applications.test.mjs
+git diff --exit-code 4d78fc5 c431fce -- server/test/applications.test.mjs
+```
+
+| Git export | Observed request | TAP outcome | Exit |
+|---|---|---|---:|
+| `4d78fc5` | `400 VALIDATION_ERROR`, `fields.availabilityIds` | 0 passed, 1 failed (`400 !== 201`) | 1 |
+| `c431fce` | `201 Created` | 1 passed, 0 failed, 0 skipped | 0 |
+
+The Git diff command exited 0 with no changes to the test file. These runs reproduce the historical HTTP failure and repair locally.
+
 ## Trung's contribution for HARNESS.md
 
 **Team row.** Hoàng Quang Trung (24127576) — PA2 Application Review prototype and responsive verification. PA3 Applicant submission and application history, Executive screening and final results (C5/C6/C7/C11). PA4 Express applications, CVs, screening and results. PA5 incident evidence and peer review of the rules timeline and release evidence.
@@ -45,6 +65,9 @@ The input did not match the regular expression /^attachment;\s*filename="demo-cv
 | PA2 | The Application Review prototype used five headingless `article` elements for statistic cards. W3C Nu reported five warnings. The recorded rerun had zero errors and warnings. | The first Screen 2 commit `4527b0a` contains the fix using five `div` cards. The pre-fix warnings are recorded in the verification report. The existing semantic HTML and Nu verification rules already covered the issue. [Verification record](checks/review-verification.md#html-validation) |
 | PA3 | C7 handled Retry separately for each read. A browser reproduction recovered only the schedule, leaving the screening list and A01 detail failed. The original detector is unverified. | `c76fe47` coordinates failed reads so any Retry button recovers all three without a page reload. The change was local to screen recovery and needed no new rule. [Before-and-after output](checks/pa5/c7-retry-evidence.md) |
 | PA4 | The first Express CV handler returned HTTP 200 with an unquoted attachment filename. The already committed automated HTTP test detected the mismatch during implementation and exited 1. | `123faa6` restored the quoted form while preserving Unicode handling. The unchanged focused tests passed 10/10 and the full suite passed 53/53 on rerun. The existing response-compatibility and regression rule was sufficient. [Original assertion output](checks/pa5/trung-dossier-evidence.md#original-pa4-header-assertion-output) |
+| PA4 | Submission validation still used the demo availability list when PostgreSQL supplied the catalog. The `4d78fc5` HTTP regression caught a valid persisted window being rejected as `400 VALIDATION_ERROR`. | `c431fce` reads the persisted catalog for submission validation. An unchanged rerun returned `201` and verified the application's stored availability. The database and contract rules already covered the issue. [Historical reproduction](checks/pa5/trung-dossier-evidence.md#i-04--pa4-c5-submission-still-validated-against-the-demo-catalog) |
+
+Use the PA2 validator, PA4 CV header and PA4 C5 catalog rows as the three incidents with identified detectors. The PA3 C7 row adds independent browser reproduction and post-fix verification. Its original detector remains unverified.
 
 **7. What we would change.** Establish the test gate first, with a small end-to-end test for each shared response contract. The CV test detected a header mismatch despite successful HTTP status codes. The C7 rerun shows why the browser check should assert recovery of every affected read after a single click. Make those checks part of the regular test command as soon as the corresponding flows exist.
 
@@ -78,7 +101,47 @@ Downloaded the PA2 and PA3 ZIPs from the team's shared Drive, hashed each archiv
 | [PA2 ZIP, self-assessed 91](https://drive.google.com/file/d/1DVM4LtbMV2LU6tsspZPFNhYlUbxYnQZN/view) | `1d5d1cea908a96ff4665f501ab7bf383254d553e` | `775c71def2a35f9c8307e8dae72cbeba9a434a977fee881ae1ec3d39c097a9fd` | 38,212 · `2f4817da5260cca496d167f6568d5d3646c081bb1dfc432ef03b5ce33ec23e29` |
 | [PA3 ZIP, self-assessed 95](https://drive.google.com/file/d/1CzXQ5TJueRlVGqtKPEhVWkWJQdNw2Ru2/view) | `6c2731435aa61fda8003320471a6a0dfb162958e` | `57e34ef335dded4d305cf5a7ee9cb0e6469ff4867f8aa653151a8b89538e0ea6` | 80,262 · `63900f6cb2507b69632d7a9c0976667b80c4910d831d1c47086f22113847ed92` |
 
-The PA3 Drive ZIP has the same SHA-256 as the Project-folder copy. The earlier `844b55a` ZIP is the distinct local backup. Confirm the Drive copies against the original Classroom attachments or the submitter's records before treating them as submitted copies. The [PA4 Drive folder](https://drive.google.com/drive/folders/1DTvPY4XB0qNfLhSI8d81V94NGo_TKG3V) contained the plan, rubric, project brief and checker materials on December 4. PA4 archive comparison remains pending.
+The PA3 Drive ZIP has the same SHA-256 as the Project-folder copy. The earlier `844b55a` ZIP is the distinct local backup. Classroom attachment identity requires the original Classroom attachment or the submitter's records. The PA4 Drive ZIP became available on December 6, and its comparison is recorded below.
+
+### Integrated-branch recheck — 2026-12-05
+
+On `Trung` at `4b5ad9e`, after integrating `origin/pa5` at `b304f07`, the first 38,212 and 80,262 bytes of the working-copy log matched the recorded PA2 and PA3 Drive-entry SHA-256 values above. The 108,625-byte Git blob from `git show 7a7e5bd:AI-LOG.md` (the integrated PA4 Git snapshot) was also an exact prefix of `git show HEAD:AI-LOG.md`. Its SHA-256 was `498e1d49e12fecaf68ae09c4db6f8ef1236348b216f8eeec5e219cd57662b7aa`.
+
+On December 5, the available PA4 comparison was against the integrated Git snapshot. The December 6 check adds the archive evidence.
+
+### Release-branch recheck — 2026-12-06
+
+After integrating PR #52 and the PA4 release documentation on `Trung` at `3bca9a0`, the first 38,212 and 80,262 working-copy bytes still match the PA2 and PA3 Drive log hashes above. The 112,070-byte Git log from the PA4 release-documentation commit `f437e82` is an exact prefix of the merged Git log. Its SHA-256 is `d81f0456acd048db6ad03338c3a52822001145d025080c15ea55abc1180f78be`. The earlier PA4 snapshot `7a7e5bd` differs after the `f437e82` documentation edits.
+
+### PA4 Drive ZIP verification — 2026-12-06
+
+| Check | Observed result |
+|---|---|
+| Archive | `24127107-24127311-24127576_98.zip`, 45,455,382 bytes. The downloaded Drive copy and the local `pa4_zip` copy each have SHA-256 `a8eb9b9de8bc5928d4fb6b19ed3acfe19bcd8cae01855ec3d156fafb951a4028`. |
+| Packed revision | The ZIP's `wad-project/.git/HEAD` points to `refs/heads/pa4`, which resolves inside the archive to `95917fd62562f83d4bea823d45a3b671cd1b1f2e`. |
+| Archived log | `wad-project/AI-LOG.md` is 114,187 bytes with SHA-256 `44346beb6d554fc7cfa90206a7b1bca0ffb2aeaa61efa867b645a1e1a572fc68`. It matches the CRLF checkout form of the 113,442-byte Git blob at `95917fd`. |
+| Earlier milestone prefixes | The first 38,212 and 80,262 bytes of the PA4 ZIP log have the exact PA2 and PA3 Drive log hashes above. |
+| Current `Trung` log | `3bca9a0` retains the two earlier prefixes. It lacks the last PA4 entry from `95917fd`, so the complete PA4 ZIP log is not yet a prefix. |
+
+Sources: [PA4 Drive ZIP](https://drive.google.com/file/d/1bNwRsJb6PvT_gPlUDkpp3rwiVw5Jh_bU/view) and [packed Git revision](https://github.com/octth25/wad-project/commit/95917fd62562f83d4bea823d45a3b671cd1b1f2e). These checks identify the Drive archive and its local counterpart. The Classroom attachment was not inspected.
+
+For PA5 integration, keep the complete PA4 log through “2026-12-06 — Trung — PA4 documentation alignment and client build,” then add `## PA#5` and retain the PA5 entries in date order without rewriting their contents. An in-memory assembly using the archived log followed by the existing Trung PA5 entry preserved all 114,187 archived bytes and that entry. No merge was performed in this check. Verify the same prefix hash in the eventual PA5 ZIP, since the Git blob uses LF and the archived checkout uses CRLF.
+
+### Trung's PA5 log entry for integration
+
+#### December 6, 2026 — PA5 — Trung — C5 evidence and PA4 archive verification
+
+**Tool** Codex, Git, Google Drive and Python `zipfile`/`hashlib`.
+
+**Asked for** Review the PA5 closeout feedback, verify the newly uploaded PA4 ZIP and complete Trung's evidence packet.
+
+**Kept** The committed C5 HTTP regression and the earlier PA2–PA4 log entries.
+
+**Changed** Documented the C5 persisted-availability regression from `4d78fc5` to `c431fce`, its unchanged test and the observed December 5 red/green reruns. Verified that the PA4 Drive ZIP matches the local archive, that its log matches the packed revision after line-ending normalization and that it contains the exact PA2 and PA3 Drive log prefixes. Recorded the missing final PA4 entry on `Trung` and verified the proposed append order in memory. [Evidence packet](checks/pa5/trung-dossier-evidence.md#pa4-drive-zip-verification--2026-12-06)
+
+**Rejected** Treating the older `f437e82` log as the full PA4 archive or using the Drive upload alone as confirmation of Classroom submission.
+
+**By hand** No manual archive check was recorded for this entry. Codex performed the comparisons.
 
 ### Rule links for the timeline reviewer
 

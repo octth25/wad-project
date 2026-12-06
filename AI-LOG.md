@@ -745,3 +745,15 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 **Validation** All three gates passed on `Phúc` after the evidence branches. The test gate ran 28 client, 3 mock and 75 PA4 HTTP/server tests with zero failures. Each deliberate probe exited 1 on its own gate and its correction exited 0. An earlier sandbox-only HTTP attempt hit a loopback permission error. The authorized local rerun against the dedicated PostgreSQL 17 instance passed. [Commands and captured output](checks/pa5/phuc/local-gates.txt).
 
 **Pending** New GitHub Actions runs, their screenshot and fresh final-tag verification. The [HARNESS handoff](checks/pa5/phuc/HARNESS-handoff.md) contains the run instructions and exact publication commands for review.
+
+### 2026-12-06 — PA5 — Phúc — Published gate evidence and release rehearsal
+
+**Tool** Codex, Git, GitHub Actions, Chrome, PowerShell, Node 22.23.5 and dedicated PostgreSQL 17.12. [Actual request](brief.md#pa5--phúcs-ci-evidence-closeout).
+
+**Changed** Published the three deliberate probe branches and read each failed job log before pushing its green correction. Formatter run #40, ESLint run #41 and Tests run #42 each exited 1 on their intended checks. The other three jobs passed for each red run. Corrections #43–45 each passed all four jobs. Captured GitHub's Actions page after all six runs completed and updated the corresponding HARNESS rows. [Runs, SHAs and job logs](checks/pa5/phuc/ci-runs.md).
+
+**Kept** Local `pa5` fast-forwarded to Trọng's integrated `fe912ce`. The original PA5 log and prompt from `5a98267` had been dropped from the integrated files and were restored by appending them. The PA4 file prefixes were verified. `HARNESS.md` remains outside the formatter's scope for this release.
+
+**Validation** From a separate clean copy of `fe912ce`, all three installs and all gates exited 0. Tests passed 28/28 client, 3/3 mock and 77/77 PA4 server. [Fresh-copy rehearsal](checks/pa5/phuc/final-copy-rehearsal.txt).
+
+**Pending** The approved `final` tag and its fresh-copy transcript. Publishing local `pa5` is reserved for the user.

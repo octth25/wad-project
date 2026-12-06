@@ -1,6 +1,6 @@
 # Phúc’s PA5 HARNESS handoff for Trọng
 
-The implementation branch is `Phúc`, based on PA4 `ea1af36186a518dbb0f037e3a9e042b0718a742d`. For review order, run `git log --reverse --oneline pa4..Phúc`. The local verification transcript names the checked implementation revision.
+The original gate work was developed on `Phúc` from PA4 base `ea1af36186a518dbb0f037e3a9e042b0718a742d` through `5a98267c37499e7a1413ba33060b30ccb0bb1dc5`. The local verification transcript names the checked implementation revision. The published evidence and integrated rehearsal are recorded below.
 
 ## The gates
 
@@ -40,80 +40,64 @@ The root runner requires `TEST_DATABASE_URL` explicitly and prints each child co
 
 Verified locally on Windows x64 with Node `22.23.5`, npm `11.19.0` and PostgreSQL `17.12`. All three clean installs exited 0. Root npm audit reported five high-severity findings in the existing workspace dependency tree (`@prisma/config`, `deepmerge-ts`, `effect`, `prisma`, and `zod`). Their package versions and integrity hashes match the PA4 base. The client and server installs each reported zero advisories at the time of the check.
 
-## Human publication after review
+## Published GitHub Actions evidence
 
-Run the PowerShell helper below with authenticated Git and GitHub CLI access to `octth25/wad-project`. Execute each red call first. Its output includes the finished run and failing steps. Read that output before invoking the matching green call. The SHA and branch filters identify the push run, and the green push uses the same branch with a fast-forward. [GitHub CLI run filters](https://cli.github.com/manual/gh_run_list), [run watch](https://cli.github.com/manual/gh_run_watch) and [run details](https://cli.github.com/manual/gh_run_view).
+The three evidence branches were published red first on December 6, 2026. Each red run finished before its green correction was pushed to the same branch.
+
+- **Formatter** · **Deliberate CI probe:** [Red #40](https://github.com/octth25/wad-project/actions/runs/47639980915) `6537c67` → [green #43](https://github.com/octth25/wad-project/actions/runs/47640209939) `96f4be3`. `npm run format:check` exited 1 for `client/src/features/auth/paths.js`. All four jobs passed on the green correction.
+- **ESLint** · **Deliberate CI probe:** [Red #41](https://github.com/octth25/wad-project/actions/runs/47639984166) `29fda7e` → [green #44](https://github.com/octth25/wad-project/actions/runs/47640212691) `f979b65`. `npm run lint` exited 1 for `pa5LintProbe` (`no-unused-vars`). All four jobs passed on the green correction.
+- **Tests** · **Deliberate CI probe:** [Red #42](https://github.com/octth25/wad-project/actions/runs/47639987741) `66a3119` → [green #45](https://github.com/octth25/wad-project/actions/runs/47640216058) `a277fc6`. `npm run test:all` exited 1 on the existing Apply link assertion. Mock and PA4 server tests still passed. All four jobs passed on the green correction.
+
+The [Actions evidence index](ci-runs.md) includes the full head SHAs, job conclusions and failing log excerpts. The [full-page Actions capture](../../ci-runs.png) shows PA3, PA4 and PA5, including all six probe runs.
+
+## Final-tag fresh-copy verification
+
+The [fresh-copy rehearsal](final-copy-rehearsal.txt) on `fe912ce3ddc2eb3478e972fcc27e3acf2779c50d` passed all three gates on December 6. Test totals were 28 client, 3 mock and 77 PA4 server with dedicated PostgreSQL 17.12. The green test-probe commit used the earlier 75-server-test baseline.
+
+Keep `HARNESS.md` outside `format:check` for this release. The regular formatter passes on the integration candidate. A separate direct Prettier check of `HARNESS.md` reported formatting changes, so including it now would introduce a new scope and a reformat of the assembled dossier during release review.
+
+**Pending release verification.** GitHub did not have an approved `final` tag as of this handoff. Trọng can run the following from PowerShell 7 once the tag is published. Set `TEST_DATABASE_URL` to a dedicated empty PostgreSQL 17 test database before running. The transcript stays outside the fresh checkout until it is copied into the release folder.
 
 ```powershell
-function Publish-PA5Evidence($Branch, $Sha, $ExpectedConclusion) {
-    $repo = 'octth25/wad-project'
-    git push --no-follow-tags origin "${Sha}:refs/heads/$Branch"
-    if ($LASTEXITCODE -ne 0) { throw "Git push failed for $Branch at $Sha" }
+$verifyCopy = Join-Path ([IO.Path]::GetTempPath()) ('clubflow-final-' + [guid]::NewGuid())
+$transcript = Join-Path (Split-Path -Parent $verifyCopy) ((Split-Path -Leaf $verifyCopy) + '-gates.txt')
+if (-not $env:TEST_DATABASE_URL) { throw 'Set TEST_DATABASE_URL to the dedicated test database.' }
 
-    $run = $null
-    for ($attempt = 1; $attempt -le 40; $attempt++) {
-        $run = gh run list --repo $repo --workflow ci.yml --event push --branch $Branch --commit $Sha --limit 1 --json databaseId --jq '.[0].databaseId // empty'
-        if ($LASTEXITCODE -ne 0) { throw "Could not look up CI for $Sha" }
-        if ($run) { break }
-        Start-Sleep -Seconds 5
-    }
-    if (-not $run) { throw "CI run for $Sha has not appeared. Check Actions before any further push." }
+git clone --no-tags https://github.com/octth25/wad-project.git $verifyCopy
+if ($LASTEXITCODE -ne 0) { throw 'Could not clone the repository.' }
+git -C $verifyCopy fetch origin 'refs/tags/final:refs/tags/final'
+if ($LASTEXITCODE -ne 0) { throw 'The approved final tag is unavailable.' }
+git -C $verifyCopy switch --detach 'refs/tags/final'
+if ($LASTEXITCODE -ne 0) { throw 'Could not check out final.' }
 
-    gh run watch $run --repo $repo
-    if ($LASTEXITCODE -ne 0) { throw "Could not watch run $run" }
-    $runJson = gh run view $run --repo $repo --json headSha,status,conclusion,url,jobs
-    if ($LASTEXITCODE -ne 0) { throw "Could not read run $run" }
-    $result = $runJson | ConvertFrom-Json
-    $result | Select-Object headSha, status, conclusion, url
-    $result.jobs | Select-Object name, conclusion
-    if ($result.headSha -ne $Sha -or $result.status -ne 'completed' -or $result.conclusion -ne $ExpectedConclusion) {
-        throw "Unexpected CI result for $Sha. Inspect the run before proceeding."
+Push-Location $verifyCopy
+try {
+    "Final commit: $(git rev-parse HEAD)" | Set-Content -LiteralPath $transcript -Encoding utf8
+    "Run started: $(Get-Date -Format o)" | Add-Content -LiteralPath $transcript
+    & node --version 2>&1 | Add-Content -LiteralPath $transcript
+    & npm.cmd --version 2>&1 | Add-Content -LiteralPath $transcript
+    $commands = @(
+        @{ ArgList = @('ci', '--ignore-scripts') },
+        @{ ArgList = @('--prefix', 'client', 'ci', '--ignore-scripts') },
+        @{ ArgList = @('--prefix', 'server', 'ci', '--ignore-scripts') },
+        @{ ArgList = @('run', 'format:check') },
+        @{ ArgList = @('run', 'lint') },
+        @{ ArgList = @('run', 'test:all') }
+    )
+    $failed = $false
+    foreach ($command in $commands) {
+        $npmArguments = $command.ArgList
+        ('> npm ' + ($npmArguments -join ' ')) | Add-Content -LiteralPath $transcript
+        & npm.cmd @npmArguments 2>&1 | Tee-Object -FilePath $transcript -Append
+        $code = $LASTEXITCODE
+        "Exit: $code" | Add-Content -LiteralPath $transcript
+        if ($code -ne 0) { $failed = $true }
     }
-    if ($ExpectedConclusion -eq 'failure') {
-        gh run view $run --repo $repo --log-failed
-        if ($LASTEXITCODE -ne 0) { throw "Could not retrieve the failed log for run $run" }
-    }
+    Write-Output $transcript
+    if ($failed) { throw 'At least one command failed. Retain the transcript for review.' }
+} finally {
+    Pop-Location
 }
 ```
 
-### Formatter evidence
-
-```powershell
-Publish-PA5Evidence 'codex/pa5-evidence-format' '6537c6705337e3d2b3fac3f750eb39de061abdca' 'failure'
-```
-
-After the Formatter job reports `client/src/features/auth/paths.js` as unformatted, publish its correction.
-
-```powershell
-Publish-PA5Evidence 'codex/pa5-evidence-format' '96f4be3f9934e5cd185cb1d1d5383a0e72b4a8ed' 'success'
-```
-
-### ESLint evidence
-
-```powershell
-Publish-PA5Evidence 'codex/pa5-evidence-lint' '29fda7ebdc04a744f9fe7ee455760dffde806661' 'failure'
-```
-
-After the ESLint job reports `pa5LintProbe` under `no-unused-vars`, publish its correction.
-
-```powershell
-Publish-PA5Evidence 'codex/pa5-evidence-lint' 'f979b6588378e425a83c46ea0bb662a4091e6774' 'success'
-```
-
-### Test evidence
-
-```powershell
-Publish-PA5Evidence 'codex/pa5-evidence-test' '66a3119090425829134eaa38e05414c7556c98bc' 'failure'
-```
-
-After the Client, mock, and PA4 HTTP tests job reports the Apply link assertion failure, publish its correction.
-
-```powershell
-Publish-PA5Evidence 'codex/pa5-evidence-test' 'a277fc62554b74f68b6181b953564e6b7c862c3c' 'success'
-```
-
-## Pending for HARNESS and release
-
-- **New GitHub Actions runs and URLs** are pending human publication. Save both run URLs, the exact head SHAs and the job outcomes for each pair before adding them to HARNESS.
-- **`checks/ci-runs.png`** is pending those runs. Capture the actual Actions history with the red and corrected runs identifiable alongside verified earlier milestone runs.
-- **Final-tag verification and `checks/gates-final.txt`** are pending the approved `final` revision and a fresh checkout of that tag. The local runs in this handoff verify the member branch and evidence commits. Trọng is the coordinator for root `HARNESS.md` and the release evidence.
+Record the PostgreSQL version used and copy the output into `checks/gates-final.txt` in the release folder. The approved tag should still resolve to the checked commit. Trọng coordinates the final archive and release sign-off.

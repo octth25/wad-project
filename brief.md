@@ -360,3 +360,11 @@ The supplied request repeated the same three sections. The quoted prompt below r
 > Report the implementation branch, its base and HEAD SHAs, and the local commits in review order. Give me the red and green SHAs and local results for each gate. Prepare the exact commands I can run after review to publish each red SHA first, wait for the Actions result, and then publish its green correction to the same branch. Do not execute those commands.
 >
 > Complete Phúc's HARNESS handoff for Trọng with verified local results. Mark new GitHub Actions runs, the screenshot that depends on those runs, and final-tag verification as pending where applicable.
+
+## PA5 — Phúc’s CI evidence closeout
+
+The following request applies to the three action items in the team screenshot. They cover publishing the three red/green Actions pairs, capturing the Actions history, and coordinating a fresh run once the team approves `final`.
+
+```text
+hãy hoàn thành 3 task này, sau đó tổng hợp hết những thứ cần nộp theo yêu cầu của 3 task  (ảnh minh chứng, commit,) vào  folder C:\Users\Legion\Documents\javascript\wad-project>  để tôi push lên branch pa5
+```

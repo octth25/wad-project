@@ -731,3 +731,17 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 **Changed** Commit `b806cab` (merged in PR #50 `7a7e5bd`) added executable HTTP setup blocks to `docs/api/05-screening.md` and `docs/api/08-results.md` and recorded full replay evidence in [trung-standalone-contract-replay.md](checks/pa4/trung-standalone-contract-replay.md). All 8/8 isolated fresh-seed runs exited 0 totaling 73/73 passed (`01` 5/5, `02` 6/6, `03` 2/2, `04` 6/6, `05` 7/7, `06` 13/13, `07` 13/13, `08` 21/21). The single-seed aggregate run exited 1 with 53/73 passed (`30/30` endpoints covered), failing only on standalone setup blocks in `05`, `07`, and `08` encountering already-created or locked state from earlier files.
 
 **Rejected** Modifying `tools/contract-check.mjs`, weakening `409` duplicate or `409 SCHEDULE_LOCKED` server guards, or citing an earlier Node 25.1.0 run that crashed on libuv shutdown instead of the clean Node 24.22.3 rerun.
+
+### 2026-12-05 — PA5 — Phúc — Local formatter, ESLint and test gates
+
+**Tool** Codex, Git, PowerShell, Node 22.23.5, npm 11.19.0 and PostgreSQL 17.12. [Actual prompt](brief.md#pa5--phúcs-local-gates-and-handoff).
+
+**Asked for** Focused local commits for the three PA5 gates and every-push CI, separate red/green evidence branches, and a verified HARNESS contribution for Trọng. Publication and final-tag decisions are reserved for the user.
+
+**Changed** Added pinned Prettier and ESLint with a separate format-only baseline commit. The combined test runner requires an explicit dedicated database and reports each suite’s exit. The Actions workflow uses the same three commands in independent jobs. A local GitHub workflow-parser check reproduced an invalid job-context expression from the initial CI revision. Commit `32af11e` moves the expression to step scope. The demonstration branches were replayed on that revision and verified again.
+
+**Kept** The format-only commit preserved the prior AI-LOG bytes. The lint commit preserved the control-character validation expressions, the existing test assertions and the endpoint behavior.
+
+**Validation** All three gates passed on `Phúc` after the evidence branches. The test gate ran 28 client, 3 mock and 75 PA4 HTTP/server tests with zero failures. Each deliberate probe exited 1 on its own gate and its correction exited 0. An earlier sandbox-only HTTP attempt hit a loopback permission error. The authorized local rerun against the dedicated PostgreSQL 17 instance passed. [Commands and captured output](checks/pa5/phuc/local-gates.txt).
+
+**Pending** New GitHub Actions runs, their screenshot and fresh final-tag verification. The [HARNESS handoff](checks/pa5/phuc/HARNESS-handoff.md) contains the run instructions and exact publication commands for review.

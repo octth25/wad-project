@@ -334,3 +334,37 @@ Phase 2: Rebuild client/dist/, run default-seed C1–C11 walkthrough against rea
 Phase 3: Verify BACKEND.md, audit all checks/pa4/ evidence and AGENTS.md, rewrite SELF_ASSESSMENT_REPORT.md for all 10 PA#4 rubric criteria with verified clickable links and honest Not done items, and update AI-LOG.md and brief.md.
 Phase 4: Return a 10-criterion readiness table, exact test/contract/browser results, and git status --short / git diff --stat for review before committing.
 ```
+
+## PA5 — Phúc’s local gates and handoff
+
+The supplied request repeated the same three sections. The quoted prompt below records them once, with the Markdown transport escapes removed.
+
+> ## Local-only workflow and commit authorization
+>
+> These instructions take precedence over any earlier instruction to push, publish a branch, trigger GitHub Actions, or collect new CI runs.
+>
+> You may fetch from GitHub and update local pa4 from origin/pa4 with git pull --ff-only. After that, do all implementation, staging, committing, and testing locally. I authorize local commits for Phúc's approved PA5 scope. Preserve my existing files and commits. Stage only the files you changed for this task, and use my configured Git identity.
+>
+> Do not push any refs, publish branches, open or update PRs, trigger GitHub Actions, or create or move the final tag. I will review the local work and push it myself.
+>
+> ## Create reviewable local commits
+>
+> - Preserve existing PA5 commits and work on the local member branch.
+> - Create focused commits for formatter setup, ESLint, the test runner, CI wiring, and evidence and handoff documentation. Keep any approved bulk formatting in its own commit. Adapt this split to the work that already exists and skip empty commits.
+> - Before each commit, inspect the staged diff and run the relevant checks. Where a PA4 behavior change is in scope, follow AGENTS.md and commit the failing regression before the implementation.
+> - Once the three gates pass, use separate local evidence branches for deliberate formatter, lint, and test failures. On each branch, commit the targeted failing state, record the actual command, output, and nonzero exit, then commit the correction and verify it passes. Keep deliberate failures out of the implementation branch.
+> - Return to the implementation branch and run all three gates there. Use the isolated PostgreSQL 17 test database for the PA4 HTTP suite.
+>
+> ## Hand back the work for my review
+>
+> Report the implementation branch, its base and HEAD SHAs, and the local commits in review order. Give me the red and green SHAs and local results for each gate. Prepare the exact commands I can run after review to publish each red SHA first, wait for the Actions result, and then publish its green correction to the same branch. Do not execute those commands.
+>
+> Complete Phúc's HARNESS handoff for Trọng with verified local results. Mark new GitHub Actions runs, the screenshot that depends on those runs, and final-tag verification as pending where applicable.
+
+## PA5 — Phúc’s CI evidence closeout
+
+The following request applies to the three action items in the team screenshot. They cover publishing the three red/green Actions pairs, capturing the Actions history, and coordinating a fresh run once the team approves `final`.
+
+```text
+hãy hoàn thành 3 task này, sau đó tổng hợp hết những thứ cần nộp theo yêu cầu của 3 task  (ảnh minh chứng, commit,) vào  folder C:\Users\Legion\Documents\javascript\wad-project>  để tôi push lên branch pa5
+```

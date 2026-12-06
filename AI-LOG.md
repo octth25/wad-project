@@ -731,3 +731,41 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 **Changed** Commit `b806cab` (merged in PR #50 `7a7e5bd`) added executable HTTP setup blocks to `docs/api/05-screening.md` and `docs/api/08-results.md` and recorded full replay evidence in [trung-standalone-contract-replay.md](checks/pa4/trung-standalone-contract-replay.md). All 8/8 isolated fresh-seed runs exited 0 totaling 73/73 passed (`01` 5/5, `02` 6/6, `03` 2/2, `04` 6/6, `05` 7/7, `06` 13/13, `07` 13/13, `08` 21/21). The single-seed aggregate run exited 1 with 53/73 passed (`30/30` endpoints covered), failing only on standalone setup blocks in `05`, `07`, and `08` encountering already-created or locked state from earlier files.
 
 **Rejected** Modifying `tools/contract-check.mjs`, weakening `409` duplicate or `409 SCHEDULE_LOCKED` server guards, or citing an earlier Node 25.1.0 run that crashed on libuv shutdown instead of the clean Node 24.22.3 rerun.
+
+### 2026-12-05 — PA5 — Phúc — Local formatter, ESLint and test gates
+
+**Tool** Codex, Git, PowerShell, Node 22.23.5, npm 11.19.0 and PostgreSQL 17.12. [Actual prompt](brief.md#pa5--phúcs-local-gates-and-handoff).
+
+**Asked for** Focused local commits for the three PA5 gates and every-push CI, separate red/green evidence branches, and a verified HARNESS contribution for Trọng. Publication and final-tag decisions are reserved for the user.
+
+**Changed** Added pinned Prettier and ESLint with a separate format-only baseline commit. The combined test runner requires an explicit dedicated database and reports each suite’s exit. The Actions workflow uses the same three commands in independent jobs. A local GitHub workflow-parser check reproduced an invalid job-context expression from the initial CI revision. Commit `32af11e` moves the expression to step scope. The demonstration branches were replayed on that revision and verified again.
+
+**Kept** The format-only commit preserved the prior AI-LOG bytes. The lint commit preserved the control-character validation expressions, the existing test assertions and the endpoint behavior.
+
+**Validation** All three gates passed on `Phúc` after the evidence branches. The test gate ran 28 client, 3 mock and 75 PA4 HTTP/server tests with zero failures. Each deliberate probe exited 1 on its own gate and its correction exited 0. An earlier sandbox-only HTTP attempt hit a loopback permission error. The authorized local rerun against the dedicated PostgreSQL 17 instance passed. [Commands and captured output](checks/pa5/phuc/local-gates.txt).
+
+**Pending** New GitHub Actions runs, their screenshot and fresh final-tag verification. The [HARNESS handoff](checks/pa5/phuc/HARNESS-handoff.md) contains the run instructions and exact publication commands for review.
+
+### 2026-12-06 — PA5 — Phúc — Published gate evidence and release rehearsal
+
+**Tool** Codex, Git, GitHub Actions, Chrome, PowerShell, Node 22.23.5 and dedicated PostgreSQL 17.12. [Actual request](brief.md#pa5--phúcs-ci-evidence-closeout).
+
+**Changed** Published the three deliberate probe branches and read each failed job log before pushing its green correction. Formatter run #40, ESLint run #41 and Tests run #42 each exited 1 on their intended checks. The other three jobs passed for each red run. Corrections #43–45 each passed all four jobs. Captured GitHub's Actions page after all six runs completed and updated the corresponding HARNESS rows. [Runs, SHAs and job logs](checks/pa5/phuc/ci-runs.md).
+
+**Kept** Local `pa5` fast-forwarded to Trọng's integrated `fe912ce`. The original PA5 log and prompt from `5a98267` had been dropped from the integrated files and were restored by appending them. The PA4 file prefixes were verified. `HARNESS.md` remains outside the formatter's scope for this release.
+
+**Validation** From a separate clean copy of `fe912ce`, all three installs and all gates exited 0. Tests passed 28/28 client, 3/3 mock and 77/77 PA4 server. [Fresh-copy rehearsal](checks/pa5/phuc/final-copy-rehearsal.txt).
+
+**Pending** The approved `final` tag and its fresh-copy transcript. Publishing local `pa5` is reserved for the user.
+
+### December 4, 2026 — PA5 — Trung — Incident and AI log provenance review
+
+**Tool** Codex, PowerShell, Git, .NET ZIP inspection and the existing Agent Code execution record.
+
+**Asked for** Check Trung's remaining PA5 work and continue on branch `Trung` locally without pushing.
+
+**Kept** All earlier AI log bytes and the original C7 Retry evidence.
+
+**Changed** Added the [PA5 evidence packet](checks/pa5/trung-dossier-evidence.md) for the PA2 Nu warnings, PA3 C7 Retry defect and PA4 attachment header mismatch. Verified the PA4 test's original failing output and fix linkage. Compared both local PA3 ZIPs with their packed Git revisions and the current log, and recorded the Phase 2 wording difference.
+
+**Rejected** Counting the planned missing-route TDD run as an assistant mistake, treating C7's reproduction as its original detection, or claiming a local ZIP matches Classroom without submission evidence.

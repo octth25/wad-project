@@ -855,3 +855,15 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 **Changed** Replaced the stale November 6 `README.md` scaffold text with an accurate PA#2–PA#5 Final Build overview; updated `FRONTEND.md` line 102 to link `[PA#3 verification summary](checks/pa3/README.md)` (noting `6c27314:SELF_ASSESSMENT_REPORT.md`); updated `HARNESS.md` (`AGENTS.md (Never List)` and `.git/refs/evidence/` note) and `SELF_ASSESSMENT_REPORT.md` (Criterion 2 `.git/refs/evidence/` note); and appended `## PA5 — Hoàng Quang Trung (24127576)` to `brief.md`.
 
 **Rejected** Modifying any code/test directories, rewriting `AI-LOG.md` lines 1–733, or pushing / creating `git tag final`.
+
+### 2026-12-07 — PA5 — Trung (24127576) — Fresh-copy `checks/gates-final.txt` verification on PostgreSQL 17
+
+**Tool** Antigravity (Gemini), PowerShell, Git, Node.js `v25.1.0`, npm `11.6.2`, and disposable PostgreSQL `17.12`.
+
+**Asked for** Execute the `HARNESS.md §3` fresh-copy install and gate commands against a disposable PostgreSQL 17 `clubflow_pa5_test` database, save the unmodified transcript to `checks/gates-final.txt`, update the references in `HARNESS.md`, `SELF_ASSESSMENT_REPORT.md`, and `brief.md`, and re-verify the committed tree while reserving `git tag final`, `git push`, and ZIP packaging for human execution.
+
+**Kept** Preserved `AI-LOG.md` lines 1–733 byte-for-byte unchanged, `server/`, `client/src/`, `mock/`, `docs/api/`, `tools/`, `AGENTS.md`, `.env.example`, and all `refs/evidence/pa5-*` anchors.
+
+**Changed** Exported a clean `git archive` copy to a temporary directory, ran all three `npm ci --ignore-scripts` installs and all three gates (`npm run format:check`, `npm run lint`, `npm run test:all`: `28/28` client, `3/3` mock, `77/77` PA#4 server, `0` skipped, all exit `0`), wrote the unmodified transcript to [checks/gates-final.txt](checks/gates-final.txt), linked it in `HARNESS.md` and `SELF_ASSESSMENT_REPORT.md`, and appended the prompt to `brief.md`.
+
+**Rejected** Running `git tag final`, `git push`, or `git merge`, or writing real local database credentials into `checks/gates-final.txt`.

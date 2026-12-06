@@ -415,3 +415,29 @@ Documentation alignment scope:
 3. `HARNESS.md` & `SELF_ASSESSMENT_REPORT.md`: update `AGENTS.md (Server Never List)` to `AGENTS.md (Never List)` in `HARNESS.md` line 165, and document `.git/refs/evidence/` offline resolution for the six CI probe commits in `HARNESS.md` line 58 and `SELF_ASSESSMENT_REPORT.md` line 22.
 4. `brief.md` & `AI-LOG.md`: append `## PA5 — Hoàng Quang Trung (24127576)` to `brief.md`, preserve `AI-LOG.md` lines 1–733 byte-for-byte unchanged, verify all line-number citations in `HARNESS.md`, and append a brief dated note at the bottom of `AI-LOG.md`.
 ```
+
+### Prompt 3 — Fresh-copy `checks/gates-final.txt` verification (`pa5`)
+
+```text
+Generate and verify the required `checks/gates-final.txt` transcript from a clean fresh copy on branch `pa5` (currently at `49b0c10`) for Hoàng Quang Trung (24127576), leaving the branch ready for human `git tag final` and ZIP packaging.
+
+Constraints & safety:
+- Do NOT touch `server/`, `client/src/`, `mock/`, `docs/api/`, `tools/`, `AGENTS.md`, `.env.example`, or any test files.
+- Preserve `AI-LOG.md` lines 1–733 (`origin/pa2`, `origin/pa3`, and `f437e82` prefixes) strictly byte-for-byte unchanged, and keep `refs/evidence/pa5-format`, `refs/evidence/pa5-lint`, and `refs/evidence/pa5-test` intact.
+- Do NOT run `git tag final`, `git push`, or `git merge` (reserved for human execution per `HARNESS.md §6`). Use author `Hoàng Quang Trung <24127576@student.hcmus.edu.vn>` when committing.
+
+Steps to execute:
+1. Provision a disposable local PostgreSQL 17 cluster using the installed `C:\Program Files\PostgreSQL\17\bin` binaries (`initdb`, `pg_ctl`, `createdb`) in a temporary directory outside the repository (not inside tracked paths), bound to `127.0.0.1` on an unused high port with an empty test database `clubflow_pa5_test` whose role can create schemas. Always stop and remove this temporary cluster and temp directories in cleanup after verification finishes.
+2. Export a clean fresh copy of the current `pa5` tree into a separate temporary folder outside the repository (no `node_modules/`, no `.env`, no `.local/`). Inside that fresh copy, with `TEST_DATABASE_URL` exported to the disposable PostgreSQL 17 `clubflow_pa5_test` database, follow `HARNESS.md §3 (How to run them)` verbatim:
+   - `npm ci --ignore-scripts`
+   - `npm --prefix client ci --ignore-scripts`
+   - `npm --prefix server ci --ignore-scripts`
+   - `npm run format:check`
+   - `npm run lint`
+   - `npm run test:all`
+   Confirm all six commands exit `0` (`28/28` client, `3/3` mock, `77/77` PA#4 server tests, zero skips).
+3. Write the unmodified command transcript (OS/Node/npm/PostgreSQL versions, each command run, its full stdout/stderr, and its exit code — without hardcoding a pre-commit SHA that would drift on commit) to `checks/gates-final.txt` in the repository. Ensure no local secret or credential is written into `checks/gates-final.txt` (redact or use placeholder user/port if printing `TEST_DATABASE_URL`).
+4. Align the two references to `checks/gates-final.txt` in `HARNESS.md` line 61 and `SELF_ASSESSMENT_REPORT.md`, append this prompt verbatim under Trung's `## PA5` section in `brief.md`, and append one concise dated PA5 entry at the end of `AI-LOG.md`.
+5. Re-run `npm run format:check`, `npm run lint`, `git diff --check`, and `npm --prefix client run build` (so `client/dist/` is fresh on disk), verify `AI-LOG.md` lines 1–733 still match `f437e82:AI-LOG.md` byte-for-byte, and verify zero broken links/anchors across all root Markdown files.
+6. Commit the changes cleanly on `pa5` under `Hoàng Quang Trung <24127576@student.hcmus.edu.vn>`. Then export one more fresh copy of that committed `HEAD` into a clean temp folder and re-run `npm run format:check`, `npm run lint`, and `npm run test:all` against the disposable PostgreSQL 17 DB before shutting PostgreSQL down, confirming the committed tree (which will become `final`) passes identically. Clean up all temporary directories and stop the disposable PostgreSQL process. Report the final commit SHA, test counts, and confirm `git status -sb` is clean so the user can run `git tag final`.
+```

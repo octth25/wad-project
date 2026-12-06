@@ -122,3 +122,23 @@ Each of the three required gates has distinct, gate-specific local red failure o
 1. **[Blocking] Publish red/green CI evidence runs:** Run the human publication steps from `checks/pa5/phuc/HARNESS-handoff.md` for `codex/pa5-evidence-format`, `codex/pa5-evidence-lint`, and `codex/pa5-evidence-test` (pushing each red SHA first, waiting for `conclusion: failure` and inspecting the failed step log, then fast-forwarding to the green SHA and confirming `conclusion: success`). Send Trọng the exact live GitHub Actions run URLs, head SHAs, and job conclusions to replace the `[PENDING: Phúc]` markers in `HARNESS.md` Section 2.
 2. **[Blocking] Capture `checks/ci-runs.png`:** Capture the repository's authentic GitHub Actions page (`https://github.com/octth25/wad-project/actions`) into `checks/ci-runs.png` showing runs from more than one milestone (e.g., PA#2/PA#3 plus PA#5) including at least one red run followed by its green correction commit.
 3. **[Coordinate for `final` tag]:** Once all PA#5 deliverables are merged and approved, confirm the fresh-copy `npm ci --ignore-scripts` + `npm run format:check` + `npm run lint` + `npm run test:all` commands succeed cleanly on the `final` tag to generate `checks/gates-final.txt`.
+
+
+---
+
+## Post-Merge Verification (`2026-12-06`, revision `791c73f`)
+
+Re-verified after merging `origin/pa5` (`3764012`, incorporating PR #53 `ab0b7d3`, PR #54 `f7b342b`, and PR #55 `3764012`) into `Trọng` (`791c73f`):
+
+1. **Blocking Item 1 — Published red/green GitHub Actions runs: RESOLVED.**
+   - [checks/pa5/phuc/ci-runs.md](../phuc/ci-runs.md) and [checks/pa5/phuc/HARNESS-handoff.md](../phuc/HARNESS-handoff.md) record all six completed GitHub Actions runs from December 6, 2026:
+     - **Formatter:** [Red #40](https://github.com/octth25/wad-project/actions/runs/47639980915) (`6537c67`, `Formatter` failed on `client/src/features/auth/paths.js` while ESLint, Tests, and Build passed) → [Green #43](https://github.com/octth25/wad-project/actions/runs/47640209939) (`96f4be3`, all 4 jobs passed).
+     - **ESLint:** [Red #41](https://github.com/octth25/wad-project/actions/runs/47639984166) (`29fda7e`, `ESLint` failed on `pa5LintProbe` `no-unused-vars` while Formatter, Tests, and Build passed) → [Green #44](https://github.com/octth25/wad-project/actions/runs/47640212691) (`f979b65`, all 4 jobs passed).
+     - **Tests:** [Red #42](https://github.com/octth25/wad-project/actions/runs/47639987741) (`66a3119`, `Client, mock, and PA4 HTTP tests` failed on client Apply link assertion while mock `3/3`, server `75/75`, Formatter, ESLint, and Build passed) → [Green #45](https://github.com/octth25/wad-project/actions/runs/47640216058) (`a277fc6`, all 4 jobs passed).
+   - *(Note: The three temporary `codex/pa5-evidence-*` branches were pruned from `origin` after the runs completed; the permanent GitHub Actions run URLs and `checks/pa5/phuc/ci-runs.md` retain the commit SHAs, conclusions, and failure logs.)*
+2. **Blocking Item 2 — Authentic `checks/ci-runs.png`: RESOLVED.**
+   - Visually inspected [checks/ci-runs.png](../../ci-runs.png) (`2545 × 2273` px, 1,321,581 bytes). Confirms authentic GitHub Actions UI in newest-first order showing PA#5 green corrections (`#45`–`#43`) directly above PA#5 red failures (`#42`–`#40`), alongside PA#4 runs (`#31`–`#36`) and PA#3 runs (`#21`–`#26`).
+3. **Pre-tag fresh-copy rehearsal & `HARNESS.md` formatter scope decision: CONFIRMED.**
+   - [checks/pa5/phuc/final-copy-rehearsal.txt](../phuc/final-copy-rehearsal.txt) confirms clean installs (`npm ci --ignore-scripts`) and all three gates passing on `fe912ce` (`28/28` client, `3/3` mock, `77/77` PA#4 server on PostgreSQL `17.12`, exit `0`).
+   - **Team decision on `HARNESS.md`:** Confirmed keeping `HARNESS.md` **outside** `npm run format:check` for this release (recorded in [HARNESS-handoff.md](../phuc/HARNESS-handoff.md) line 57 and `HARNESS.md` Section 2) so assembling and reviewing the final dossier does not expand Prettier scope or trigger late reformatting churn.
+4. **Updated Peer-Review Verdict:** **APPROVED for PA#5 consolidation.** Remaining release step is the human-executed `final` tag and fresh-copy capture into `checks/gates-final.txt`.

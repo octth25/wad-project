@@ -731,3 +731,15 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 **Changed** Commit `b806cab` (merged in PR #50 `7a7e5bd`) added executable HTTP setup blocks to `docs/api/05-screening.md` and `docs/api/08-results.md` and recorded full replay evidence in [trung-standalone-contract-replay.md](checks/pa4/trung-standalone-contract-replay.md). All 8/8 isolated fresh-seed runs exited 0 totaling 73/73 passed (`01` 5/5, `02` 6/6, `03` 2/2, `04` 6/6, `05` 7/7, `06` 13/13, `07` 13/13, `08` 21/21). The single-seed aggregate run exited 1 with 53/73 passed (`30/30` endpoints covered), failing only on standalone setup blocks in `05`, `07`, and `08` encountering already-created or locked state from earlier files.
 
 **Rejected** Modifying `tools/contract-check.mjs`, weakening `409` duplicate or `409 SCHEDULE_LOCKED` server guards, or citing an earlier Node 25.1.0 run that crashed on libuv shutdown instead of the clean Node 24.22.3 rerun.
+
+### 2026-12-06 — Trung — PA4 documentation alignment and client build
+
+**Date** 2026-12-06
+
+**Tool** Antigravity (Gemini 4 Hydrogen), Git, PowerShell, Node, Vite `7.3.8`. [Actual prompt](brief.md#december-6-2026--pa4-documentation-alignment-and-client-build).
+
+**Request** Align `BACKEND.md` (`## Not done`) and `checks/pa4/trung-review-closeout.md` anchors with the verified `pa4` contract-replay and Chromium walkthrough state, record the prompt verbatim in `brief.md`, append this entry to `AI-LOG.md` without modifying lines `1–733`, and rebuild `client/dist/` from `pa4`.
+
+**Changed** Updated `BACKEND.md` (`## Not done`) to record `8/8` isolated fresh-seed `contract-check.mjs --only` passes (`73/73` total), the `53/73` single-seed aggregate result (`30/30` endpoints covered), the historical `50/50` aggregate baseline at `06a5c97`, and the link to `checks/pa4/release/browser-walkthrough.md`. Updated the two stale `#standalone-replay-on-a-fresh-pa4-seed` anchors for `06-schedules.md` and `07-assessments.md` in `checks/pa4/trung-review-closeout.md` to `#pa4-example-setup`. Rebuilt `client/dist/` via `npm.cmd --prefix client run build` (`92` modules transformed in `3.43 s`, exit `0`).
+
+**Rejected** Modifying `server/`, `client/src/`, `mock/`, `docs/api/`, `tools/`, or test files, mixing PA5 edits into `pa4`, or altering `AI-LOG.md` lines `1–733`.

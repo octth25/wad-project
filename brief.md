@@ -237,6 +237,27 @@ Separately, do a brief read-only check of the 05/08 standalone replay proposal a
 
 Codex implemented and verified this change directly in the main chat. Agent Code's earlier assignment was limited to a read-only review of the 05/08 replay proposal (included in the PR #48 prompt above).
 
+### December 6, 2026 — PA4 documentation alignment and client build
+
+```text
+Finalize the ClubFlow PA4 documentation alignment and client build on branch `pa4` for Hoàng Quang Trung (24127576).
+
+Context and workspace safety:
+- The current checkout is on `Trung` with in-progress PA5 edits (such as `checks/pa5/trung-dossier-evidence.md`). Preserve all uncommitted PA5 work safely (e.g., stash or leave untouched before switching, and do not mix PA5-only files into `pa4`).
+- Fetch `origin` and fast-forward local `pa4` (`7a7e5bd`) to `origin/pa4` (`f437e82`). Work on `pa4`.
+- Read `AGENTS.md`, `BACKEND.md`, `SELF_ASSESSMENT_REPORT.md`, `checks/pa4/trung-standalone-contract-replay.md`, and `checks/pa4/trung-review-closeout.md`.
+
+Scope of changes on `pa4` (documentation and build only — do NOT touch `server/`, `client/src/`, `mock/`, `docs/api/`, `tools/`, or any test files):
+1. In `BACKEND.md` (`## Not done`, lines 1230–1234): align the contract-checker summary with the current `pa4` state recorded in `SELF_ASSESSMENT_REPORT.md` and `checks/pa4/trung-standalone-contract-replay.md`. State clearly that all 8/8 standalone fresh-seed replays (`node tools/contract-check.mjs --base http://localhost:3001 --only <resource.md>`) now run directly from a fresh standard seed with zero external preparation scripts and exit 0 (73/73 passed: `01` 5/5, `02` 6/6, `03` 2/2, `04` 6/6, `05` 7/7, `06` 13/13, `07` 13/13, `08` 21/21), while a single-seed aggregate run without `--only` exits 1 with 53/73 passed (covering 30/30 endpoints) because standalone HTTP setup blocks in `05-screening.md`, `07-assessments.md`, and `08-results.md` hit expected `409` duplicate/locked guards after earlier files (retaining the historical note that aggregate passed 50/50 at `06a5c97` before standalone setup blocks were embedded). Also link `checks/pa4/release/browser-walkthrough.md` alongside `checks/pa4/trung-review-closeout.md` for the integrated Chromium C1–C11 and restart-without-seed walkthrough.
+2. In `checks/pa4/trung-review-closeout.md` (line 38): update the two stale heading anchors `06-schedules.md#standalone-replay-on-a-fresh-pa4-seed` and `07-assessments.md#standalone-replay-on-a-fresh-pa4-seed` to `#pa4-example-setup` so all four contract setup links resolve cleanly (`05-screening.md#pa4-example-setup` and `08-results.md#standalone-replay-on-a-fresh-pa4-seed` remain unchanged).
+3. Record this prompt verbatim under Trung's `## PA#4` section in `brief.md`, and append one concise PA#4 entry at the end of `AI-LOG.md` documenting this documentation/anchor alignment and fresh `client/dist/` build. Preserve every existing byte of `AI-LOG.md` from line 1 through line 733 (`origin/pa2` and `origin/pa3` prefixes plus all prior `## PA#4` entries) strictly unchanged.
+
+Verification and handoff:
+- Run `npm run format:check`, `npm run lint`, and `git diff --check` and confirm exit 0 (if Prettier flags the edited Markdown files, format only the files touched in this task while verifying lines 1–733 of `AI-LOG.md` remain byte-for-byte identical to `f437e82:AI-LOG.md`).
+- Run `npm.cmd --prefix client run build` on `pa4` so `client/dist/` on disk is freshly built from the exact `pa4` tree as claimed in `SELF_ASSESSMENT_REPORT.md`.
+- Do NOT push, tag, open a PR, or modify `pa5` yet. Leave the changes committed locally on `pa4` (or staged for review if preferred) and report the exact commit SHA/diff, gate exit codes, `client/dist/` build output, and the SHA-256 + byte length of `AI-LOG.md` so we can package the PA4 ZIP first and then carry the exact frozen PA4 `AI-LOG.md` prefix into `pa5`.
+```
+
 ## PA#4 — Nguyễn Hải Trọng (24127311)
 
 These are the real verbatim prompts dispatched by Trọng in Antigravity (Gemini) for PA#4 (`C4`, `C8–C10`, `R5–R8`, `S1`/`S4`, peer review of Phúc, and release documentation), in chronological order (Vietnam time). If any separate planning or team-sync prompt was sent outside this Antigravity session, paste it directly under the placeholder note at the end rather than reconstructing it.

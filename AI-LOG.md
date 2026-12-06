@@ -769,3 +769,65 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 **Changed** Added the [PA5 evidence packet](checks/pa5/trung-dossier-evidence.md) for the PA2 Nu warnings, PA3 C7 Retry defect and PA4 attachment header mismatch. Verified the PA4 test's original failing output and fix linkage. Compared both local PA3 ZIPs with their packed Git revisions and the current log, and recorded the Phase 2 wording difference.
 
 **Rejected** Counting the planned missing-route TDD run as an assistant mistake, treating C7's reproduction as its original detection, or claiming a local ZIP matches Classroom without submission evidence.
+
+## PA#5
+
+### 2026-12-05 — PA5 — Trọng (24127311) — Rules timeline audit, secret-history scan, and initial `HARNESS.md` assembly (`cf8cbf4`)
+
+**Tool** Antigravity (Gemini), PowerShell, and Git (`git log --follow -p -- AGENTS.md`, `git log --all`).
+
+**Asked for** Execute PA#5 Part 1 for Nguyễn Hải Trọng (`24127311`): audit every `AGENTS.md` commit from creation to `HEAD`, scan tracked files and full Git history for real-service secrets without printing secret values, audit `AI-LOG.md` for `Tool: none` / `Rejected` entries, and assemble root `HARNESS.md` with all seven required rubric headings while leaving `AI-LOG.md`, `SELF_ASSESSMENT_REPORT.md`, and `.github/workflows/` untouched.
+
+**Kept** Preserved all historical `AI-LOG.md` lines (`1–733`), PA#4 `SELF_ASSESSMENT_REPORT.md`, `AGENTS.md`, `.github/workflows/ci.yml`, and teammates' files unchanged.
+
+**Changed** Audited all 7 `AGENTS.md` commits (`50a0918`, `4c74f54`, `04dc61c`, `08fe201`, `9f6d315`, `5a0af97`, `e2e6c03`), verified 4 chronological rule-to-incident/log links without false causation, ran a read-only working-tree and full `git log --all` real-service secret scan (0 hits; only `.env.example`, `apps/api/.env.example`, and `server/.env.example` ever tracked), audited `eslint-disable` (4 justified `no-control-regex` directives) and skipped tests (`0`), and created root `HARNESS.md` (`cf8cbf4`).
+
+**Rejected** Fabricating a `Tool: none` entry before one was genuinely recorded, claiming unpushed local probe SHAs were already in `origin`, or editing `AI-LOG.md` or `SELF_ASSESSMENT_REPORT.md` prior to PA#4 archive closeout.
+
+### 2026-12-06 — PA5 — Trọng (24127311) — Independent peer review of Phúc's PA#5 gates and CI (`a46d1da`)
+
+**Tool** Antigravity (Gemini), PowerShell, Git, Node.js `v24.21.0`, and npm `11.19.0`.
+
+**Asked for** Perform an independent read-only peer review of Phúc (`24127107`)'s PA#5 gate engineering and GitHub Actions setup on `Trọng` (`fe912ce`) and record PASS/FAIL/GAP findings in `checks/pa5/trong/review-phuc-gates.md`.
+
+**Kept** Preserved all config, workflow, source, test, and `AI-LOG.md` files unchanged (`git diff --stat` empty).
+
+**Changed** Audited `package.json`, `.prettierrc.json`, `.prettierignore`, `eslint.config.mjs`, `scripts/test-all.mjs`, `.github/workflows/ci.yml`, and commits `e373cbb`–`5a98267` and `cfe8999`. Verified exact local/CI command parity on every push, `AI-LOG.md` Prettier exclusion (`npx prettier --file-info` `ignored: true`; blob `442d1f56d78cbabdc8d8a3d23f27ce156a97d454` unchanged across `26aecac`), zero hidden gate weakening, `npm ci --ignore-scripts` (exit `0`), non-writing `npm run format:check` (exit `0`), `npm run lint` (exit `0`), `npm run test:all` missing-`TEST_DATABASE_URL` guard (exit `1`), `client` (`28/28`, exit `0`), and `mock` (`3/3`, exit `0`). Flagged the two blocking publication gaps before merge (unpushed CI probe runs and missing `checks/ci-runs.png`) and recorded local PostgreSQL service stopped (`NOT RUN`) in [review-phuc-gates.md](checks/pa5/trong/review-phuc-gates.md) (`a46d1da`).
+
+**Rejected** Claiming the PostgreSQL server test suite ran locally while `postgresql-x64-18` was stopped or approving CI evidence before live Actions runs and `checks/ci-runs.png` were merged.
+
+### 2026-12-06 — PA5 — Trung (24127576) — C5 evidence and PA4 archive verification (`3b3eb8b`, integrated from evidence packet)
+
+**Tool** Codex, Git, Google Drive and Python `zipfile`/`hashlib`.
+
+**Asked for** Review the PA5 closeout feedback, verify the newly uploaded PA4 ZIP and complete Trung's evidence packet.
+
+**Kept** The committed C5 HTTP regression (`4d78fc5`) and the earlier PA2–PA4 log entries.
+
+**Changed** Documented the C5 persisted-availability regression from `4d78fc5` to `c431fce` (`I-04`), its unchanged test, and the observed December 5 red/green reruns. Verified that the PA4 Drive ZIP (`24127107-24127311-24127576_98.zip`, SHA-256 `a8eb9b9de8bc5928d4fb6b19ed3acfe19bcd8cae01855ec3d156fafb951a4028`, packed at `95917fd`) matches the local archive and contains the exact PA2 (`38,212` bytes) and PA3 (`80,262` bytes) Drive log prefixes. [Evidence packet](checks/pa5/trung-dossier-evidence.md#pa4-drive-zip-verification--2026-12-06). *PA#4 archive provenance note:* Commit `95917fd` on `origin/pa4` appended one final PA#4 documentation entry (`2026-12-06 — Trung — PA4 documentation alignment and client build`) after `pa5` had branched from `f437e82`; that entry is preserved in Git at `95917fd` and recorded here append-only without altering any existing bytes of `AI-LOG.md`.
+
+**Rejected** Treating the older `f437e82` log as the full PA4 archive or using the Drive upload alone as confirmation of Classroom submission.
+
+### 2026-12-06 — PA5 — Trọng (24127311) — Human-only Git integration, PR merges, and release governance
+
+**Tool** none
+
+**Asked for** Human-only execution of irreversible repository history and release actions across PA#3–PA#5 without delegating Git write operations, PR merges, tag creation, or archive submission to an AI assistant.
+
+**Kept** Strict human control over all staging, commit boundaries, pull-request merges (`a3f439f` PR #21, `776f7f0` PR #44, `bfb7d0c` PR #45, `97debff` PR #51, `fe912ce` PR #52, `791c73f` merge `origin/pa5`), branch pushes (`cf8cbf4`, `a46d1da`), immutable `final` tagging, and Classroom submission ZIP packaging.
+
+**Changed** Reviewed every assistant-generated diff locally via `git status` and `git diff` before staging, committed under `24127311@student.hcmus.edu.vn`, resolved branch syncs/PR merges manually on GitHub and local PowerShell, and reserved `git tag final` and final ZIP verification exclusively for human execution.
+
+**Rejected** Allowing any AI assistant to run `git commit`, `git push`, `git merge`, `git tag final`, or package/upload submission archives autonomously.
+
+### 2026-12-06 — PA5 — Trọng (24127311) — Final PA#5 dossier consolidation and self-assessment
+
+**Tool** Antigravity (Gemini), PowerShell, Git, Node.js `v24.21.0`, and npm `11.19.0`.
+
+**Asked for** Finalize root `HARNESS.md` (closing all `[PENDING]` slots from Phúc's PR #53/#55 and Trung's PR #54), append post-merge closure to `checks/pa5/trong/review-phuc-gates.md`, append `## PA#5` entries to `AI-LOG.md` preserving the exact pre-edit byte prefix (`116,951` bytes, SHA-256 `5AB2B9A4AC7FEBFB57E61FB955C663630A223B9BBEFFB7D0B41968DD2606AFCC`), rewrite `SELF_ASSESSMENT_REPORT.md` for all 6 PA#5 rubric criteria, and run pre-tag gate checks and link/SHA verification while leaving Git commit, `final` tagging, and ZIP packaging to human execution.
+
+**Kept** Preserved `server/`, `client/`, `docs/api/`, `mock/`, `.github/workflows/`, `AGENTS.md`, `BACKEND.md`, teammates' evidence files, and all `116,951` existing bytes of `AI-LOG.md` untouched.
+
+**Changed** Finalized all 7 sections of `HARNESS.md` (integrating CI runs `#40`–`#45`, `checks/ci-runs.png`, `I-01`–`I-04`, Phúc's peer review of Trung, and the `Tool: none` human-gate record), added `## Post-Merge Verification` to `checks/pa5/trong/review-phuc-gates.md` resolving both blocking CI items and recording the decision to keep `HARNESS.md` outside `format:check`, appended `## PA#5` entries to `AI-LOG.md`, and wrote the calibrated 6-row PA#5 `SELF_ASSESSMENT_REPORT.md` (`90 / 100`).
+
+**Rejected** Rewriting historical `AI-LOG.md` lines to insert `95917fd` mid-file, overclaiming full `100 / 100` where real deductions exist (e.g., mixed harness commits and deliberate vs organic CI failures), or executing `git commit`/`git tag final` automatically.

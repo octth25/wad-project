@@ -91,7 +91,7 @@ Start one mock with `MOCK_SCENARIO=first-run` and `MOCK_MODE=normal`, then leave
 
 - **Phúc:** [C1](checks/pa3/phuc/c1-campaign.md), [C2](checks/pa3/phuc/c2-auth.md), [C3](checks/pa3/phuc/c3-campaign.md), [full C1–C11 walkthrough](checks/pa3/phuc/final-validation.md), [first-run browser evidence](checks/pa3/phuc/final-first-run.json), and [default-seed course checker output](checks/pa3/phuc/final-contract-normal.json).
 - **Trọng:** [C4 and C8–C10 self-checks](checks/pa3/trong/c4-c8-c9-c10-checks.md) and [Phúc's peer review of Trọng's C4 and C8–C10](checks/pa3/phuc/final-review.md), including confirmation locks and interview and CV permissions.
-- **Trung:** [Trọng's peer review of C5–C7 and C11](checks/pa3/trong/review-trung-c5-c6-c7-c11.md) and [Lead's integrated Chromium walkthrough entry](AI-LOG.md#pa3-integrated-walkthrough-a3f439f).
+- **Trung:** [Trọng's peer review of C5–C7 and C11](checks/pa3/trong/review-trung-c5-c6-c7-c11.md) and [Lead's integrated Chromium walkthrough entry](AI-LOG.md#november-28-2026--leads-integrated-chromium-walkthrough-a3f439f).
 
 ## Libraries
 
@@ -99,4 +99,4 @@ Node.js built-ins cover HTTP, filesystem loading and test execution without mock
 
 ## Not done
 
-None — all C1–C11 steps, final team release approval, and submission packaging are complete. The submission ZIP was extracted and its bundled build opened all 20 documented URLs at 360, 768 and 1280 px in headless Chromium, with no page-level horizontal overflow. Each C7 Retry button recovered the three failed reads without a reload. See the [self-assessment report](SELF_ASSESSMENT_REPORT.md#5-remaining-checks-and-limitations) for the scope of the smoke test.
+None — all C1–C11 steps, final team release approval, and submission packaging are complete. The submission ZIP was extracted and its bundled build opened all 20 documented URLs at 360, 768 and 1280 px in headless Chromium, with no page-level horizontal overflow. Each C7 Retry button recovered the three failed reads without a reload. See the [PA#3 verification summary](checks/pa3/README.md) for the scope of the smoke test (the PA#3 self-assessment report is preserved in Git at `6c27314:SELF_ASSESSMENT_REPORT.md`).

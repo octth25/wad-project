@@ -1,19 +1,22 @@
-# ClubFlow
+# ClubFlow — SAB Recruitment 2026
 
-Club recruitment management for campaign setup, application screening, interview scheduling, and results. The product specification is in [docs/ClubFlow-final-project-brief.pdf](docs/ClubFlow-final-project-brief.pdf); contributor instructions are in [AGENTS.md](AGENTS.md).
+Club recruitment management for campaign setup, application screening, interview scheduling, and results. The product specification is in [docs/ClubFlow-final-project-brief.pdf](docs/ClubFlow-final-project-brief.pdf); contributor rules and invariants are in [AGENTS.md](AGENTS.md).
 
-## Local development
+## Repository Architecture (PA#2–PA#5 Final Build)
 
-Requirements: Node.js 20+ and npm.
+- **Backend (`server/`):** Express 5 + PostgreSQL 17 API with ordered SQL migrations, transactional demo seeding, JWT authentication, and private CV upload storage. See [BACKEND.md](BACKEND.md) for local setup, `.env` variables, migrations, seeding, and verification.
+- **Frontend (`client/`) & Contract Mock (`mock/`):** React + Vite application (`BrowserRouter`, plain CSS, `/api` proxy) and dependency-free Node HTTP mock backed by [docs/api/README.md](docs/api/README.md). See [FRONTEND.md](FRONTEND.md) for routes, walkthroughs, and client checks.
+- **Preserved PA#2 Static Prototype & Scaffold:** Static HTML5 + plain CSS prototype at the repository root (`index.html`, `review.html`, `schedule.html`, `styles.css` — see [PROTOTYPE.md](PROTOTYPE.md)) and the preserved initial workspace scaffold in `apps/`.
+- **Engineering Harness & Quality Gates:** Complete rules timeline, self-review incidents, human gates, and CI evidence are documented in [HARNESS.md](HARNESS.md) and [SELF_ASSESSMENT_REPORT.md](SELF_ASSESSMENT_REPORT.md).
+
+## Root Quality Gates
+
+Run all three required gates from the repository root (mirrored on every push in [.github/workflows/ci.yml](.github/workflows/ci.yml)):
 
 ```sh
-npm install
-cp apps/api/.env.example apps/api/.env
-npm run db:generate
-npm run db:migrate
-npm run dev
+npm run format:check
+npm run lint
+npm run test:all
 ```
 
-The React app runs at http://localhost:5173 and the API at http://localhost:3001. `GET /api/health` is the API readiness endpoint. `npm run build` builds both apps. The database uses SQLite for local development; uploaded CV files must be stored outside the public web root.
-
-This is the initial project scaffold. Authentication, campaign workflows, file storage, and production database configuration still need implementation.
+- `npm run test:all` requires an isolated PostgreSQL 17 `TEST_DATABASE_URL` (see [HARNESS.md](HARNESS.md#3-how-to-run-them) and root [.env.example](.env.example)).

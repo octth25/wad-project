@@ -843,3 +843,15 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 **Changed** Anchored the three green CI probe commits (`96f4be3`, `f979b65`, `a277fc6`) under `refs/evidence/` so all six probe SHAs resolve offline; tightened `AGENTS.md` in a dedicated commit (`a841a37`, 610 words) mirroring `npm run format:check`, `npm run lint`, and `npm run test:all` verbatim from `HARNESS.md` plus explicit migrations-only and no-real-student-data Never List rules; updated root `.env.example` to list all required variables without values; synced the two `origin/pa4` (`95917fd`) doc fixes into `BACKEND.md` and `checks/pa4/trung-review-closeout.md`; aligned the `## PA#5` heading at line 735 of `AI-LOG.md`; updated `HARNESS.md` (§4 8-commit timeline and §6 line citations) and `SELF_ASSESSMENT_REPORT.md` (`91 / 100`); and verified `format:check`, `lint`, `git diff --check`, and `client` production build.
 
 **Rejected** Pushing to `origin`, merging to `main`, creating `git tag final`, or altering any `AI-LOG.md` bytes in lines 1–733.
+
+### 2026-12-06 — PA5 — Trung (24127576) — Final cross-document consistency alignment
+
+**Tool** Antigravity (Gemini), PowerShell, Git, Node.js, and npm.
+
+**Asked for** Align remaining cross-document references on `pa5` (`README.md`, `FRONTEND.md` PA#3 anchor, `HARNESS.md`, `SELF_ASSESSMENT_REPORT.md`, `brief.md`) and clean up the merged `codex/pa5-trung-dossier` branch while keeping `server/`, `client/src/`, `mock/`, `docs/api/`, `tools/`, and all tests untouched.
+
+**Kept** Preserved `AI-LOG.md` lines 1–733 byte-for-byte unchanged, all `refs/evidence/pa5-*` anchors, and the `91 / 100` score.
+
+**Changed** Replaced the stale November 6 `README.md` scaffold text with an accurate PA#2–PA#5 Final Build overview; updated `FRONTEND.md` line 102 to link `[PA#3 verification summary](checks/pa3/README.md)` (noting `6c27314:SELF_ASSESSMENT_REPORT.md`); updated `HARNESS.md` (`AGENTS.md (Never List)` and `.git/refs/evidence/` note) and `SELF_ASSESSMENT_REPORT.md` (Criterion 2 `.git/refs/evidence/` note); and appended `## PA5 — Hoàng Quang Trung (24127576)` to `brief.md`.
+
+**Rejected** Modifying any code/test directories, rewriting `AI-LOG.md` lines 1–733, or pushing / creating `git tag final`.

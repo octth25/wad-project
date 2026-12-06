@@ -368,3 +368,50 @@ The following request applies to the three action items in the team screenshot. 
 ```text
 hãy hoàn thành 3 task này, sau đó tổng hợp hết những thứ cần nộp theo yêu cầu của 3 task  (ảnh minh chứng, commit,) vào  folder C:\Users\Legion\Documents\javascript\wad-project>  để tôi push lên branch pa5
 ```
+
+## PA5 — Hoàng Quang Trung (24127576)
+
+### Prompt 1 — PA5 final polish (`a841a37`, `d4e1c15`)
+
+```text
+Finalize the remaining ClubFlow PA5 polish items on branch `pa5` (starting from `origin/pa5` at `25e8c18`) for Hoàng Quang Trung (24127576), keeping `server/`, `client/src/`, `mock/`, `docs/api/`, `tools/`, and all tests untouched.
+
+Branch & Git safety:
+- Fetch `origin`, checkout `pa5`, and fast-forward local `pa5` to `origin/pa5` (`25e8c18`). Do NOT push, merge to `main`, create `git tag final`, or package a ZIP yet.
+- Anchor the six published CI probe commits inside `.git/refs/evidence/` (not as branches or tags, so `git branch` and `git tag` stay clean) so `git show` works offline for every SHA named in `HARNESS.md`:
+  - `git update-ref refs/evidence/pa5-format 96f4be3`
+  - `git update-ref refs/evidence/pa5-lint f979b65`
+  - `git update-ref refs/evidence/pa5-test a277fc6`
+
+Commit 1 — Focused `AGENTS.md` PA5 update (separate commit for clean harness history):
+- Edit ONLY `AGENTS.md`.
+- Add a concise `## PA#5 Harness & Final Build` section at the top listing the exact three root gate commands mirrored verbatim from `HARNESS.md` (`npm run format:check`, `npm run lint`, `npm run test:all`) and stating that `.github/workflows/ci.yml` runs the same three commands on every push.
+- Ensure the Never List explicitly includes both PA5 rubric prohibitions alongside the existing four `Server Never List` rules:
+  - Never change the database schema outside an ordered migration in `server/db/migrations/`.
+  - Never put a real student's CV or personal data in a prompt, test, or seed data.
+- Condense the verbose legacy `## PA#2 Static Prototype` section into a crisp preservation summary (retaining all key PA2/PA3/PA4 invariants) so the entire `AGENTS.md` reads cleanly in under two minutes (~450–650 words total).
+- Commit with a clear message (e.g. `docs(pa5): tighten AGENTS.md and mirror root gate commands and never list`) and record its exact short SHA for `HARNESS.md §4`.
+
+Commit 2 — Root `.env.example`, PA4 doc sync, `AI-LOG.md` heading alignment, `HARNESS.md`, and `SELF_ASSESSMENT_REPORT.md`:
+1. Root `.env.example`: replace the stale legacy Prisma/SQLite lines (`DATABASE_URL="file:./dev.db"`, `API_PORT=3001`, `WEB_ORIGIN=http://localhost:5173`) with the actual ClubFlow/gate environment variable names without values. Leave `server/.env.example` completely unchanged.
+2. Sync the two minor PA4 release doc fixes from `origin/pa4` (`95917fd`) into `BACKEND.md` (`## Not done`, lines 1230–1234) and `checks/pa4/trung-review-closeout.md` (line 38 `#pa4-example-setup` anchors) so the PA5/PA6 final build matches the submitted PA4 documentation. Keep `BACKEND.md` Prettier-clean.
+3. In `AI-LOG.md`: preserve lines 1–733 (`origin/pa2`, `origin/pa3`, and `f437e82` prefixes) strictly byte-for-byte unchanged. Move the `## PA#5` heading from line 773 up to line 735 (immediately after line 733), remove the duplicate `## PA#5` line at 773, and append one concise final PA5 entry at the bottom of `AI-LOG.md` documenting these two commits.
+4. In `HARNESS.md`: add the new Commit 1 (`AGENTS.md`) row to `§4`, update `§6` (Secret & credential hygiene row), and update the `AI-LOG.md` line citations in `§6`.
+5. In `SELF_ASSESSMENT_REPORT.md`: update the self-assessed total from `90 / 100` to `91 / 100` and the ZIP filename to `24127107-24127311-24127576_91.zip`.
+```
+
+### Prompt 2 — Final cross-document consistency
+
+```text
+Resolve the final cross-document consistency items on branch `pa5` (currently at `d4e1c15`) for Hoàng Quang Trung (24127576), keeping `server/`, `client/src/`, `mock/`, `docs/api/`, `tools/`, and all tests untouched.
+
+Workspace & Git hygiene:
+- Stay on branch `pa5` (`d4e1c15`). Delete the already-merged local temporary branch `codex/pa5-trung-dossier` (`git branch -d codex/pa5-trung-dossier`) while keeping `refs/evidence/pa5-format`, `refs/evidence/pa5-lint`, and `refs/evidence/pa5-test` intact.
+- Use author `Hoàng Quang Trung <24127576@student.hcmus.edu.vn>` when committing. Do NOT push, merge to `main`, or create `git tag final` yet.
+
+Documentation alignment scope:
+1. `README.md`: Replace the outdated November 6 scaffold instructions with a concise, accurate overview of the ClubFlow Final Build across PA#2–PA#5.
+2. `FRONTEND.md` (line 102): Fix the broken anchor `SELF_ASSESSMENT_REPORT.md#5-remaining-checks-and-limitations` by linking to `[PA#3 verification summary](checks/pa3/README.md)` and noting that the PA#3 self-assessment report is preserved in Git at `6c27314:SELF_ASSESSMENT_REPORT.md`. Keep `FRONTEND.md` formatted with Prettier so `npm run format:check` exits 0.
+3. `HARNESS.md` & `SELF_ASSESSMENT_REPORT.md`: update `AGENTS.md (Server Never List)` to `AGENTS.md (Never List)` in `HARNESS.md` line 165, and document `.git/refs/evidence/` offline resolution for the six CI probe commits in `HARNESS.md` line 58 and `SELF_ASSESSMENT_REPORT.md` line 22.
+4. `brief.md` & `AI-LOG.md`: append `## PA5 — Hoàng Quang Trung (24127576)` to `brief.md`, preserve `AI-LOG.md` lines 1–733 byte-for-byte unchanged, verify all line-number citations in `HARNESS.md`, and append a brief dated note at the bottom of `AI-LOG.md`.
+```

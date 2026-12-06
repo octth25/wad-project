@@ -757,3 +757,15 @@ Dates use Vietnam time. The original Agent Code prompts are in [Trung’s sectio
 **Validation** From a separate clean copy of `fe912ce`, all three installs and all gates exited 0. Tests passed 28/28 client, 3/3 mock and 77/77 PA4 server. [Fresh-copy rehearsal](checks/pa5/phuc/final-copy-rehearsal.txt).
 
 **Pending** The approved `final` tag and its fresh-copy transcript. Publishing local `pa5` is reserved for the user.
+
+### December 4, 2026 — PA5 — Trung — Incident and AI log provenance review
+
+**Tool** Codex, PowerShell, Git, .NET ZIP inspection and the existing Agent Code execution record.
+
+**Asked for** Check Trung's remaining PA5 work and continue on branch `Trung` locally without pushing.
+
+**Kept** All earlier AI log bytes and the original C7 Retry evidence.
+
+**Changed** Added the [PA5 evidence packet](checks/pa5/trung-dossier-evidence.md) for the PA2 Nu warnings, PA3 C7 Retry defect and PA4 attachment header mismatch. Verified the PA4 test's original failing output and fix linkage. Compared both local PA3 ZIPs with their packed Git revisions and the current log, and recorded the Phase 2 wording difference.
+
+**Rejected** Counting the planned missing-route TDD run as an assistant mistake, treating C7's reproduction as its original detection, or claiming a local ZIP matches Classroom without submission evidence.
